@@ -11,22 +11,42 @@ class PointerSettingsState: ObservableObject {
 
     /// How pointer movement is converted to scrolling.
     ///
-    /// The stored configuration keeps its existing shape — `redirectsToScroll`
-    /// plus an optional `redirectsToScrollTrigger` — so this is a reading of
-    /// those two fields rather than a third one:
+    /// This reads the stored configuration fields — `redirectsToScroll`,
+    /// `redirectsToScrollTrigger`, and `redirectsToScrollTriggerMode`:
     ///
-    /// | mode | `redirectsToScroll` | `redirectsToScrollTrigger` |
-    /// | --- | --- | --- |
-    /// | `off` | `false` | ignored |
-    /// | `whileHoldingTrigger` | `true` | set |
-    /// | `always` | `true` | unset |
+    /// | mode | `redirectsToScroll` | `redirectsToScrollTrigger` | `redirectsToScrollTriggerMode` |
+    /// | --- | --- | --- | --- |
+    /// | `off` | `false` | ignored | ignored |
+    /// | `whileHoldingTrigger` | `true` | set | `nil` or `hold` |
+    /// | `toggleWithTrigger` | `true` | set | `toggle` |
+    /// | `stickyTrigger` | `true` | set | `sticky` |
+    /// | `always` | `true` | unset | ignored |
     enum RedirectsToScrollMode: Hashable, CaseIterable, Identifiable {
         case off
         case whileHoldingTrigger
+        case toggleWithTrigger
+        case stickyTrigger
         case always
 
         var id: Self {
             self
+        }
+
+        var triggerMode: Scheme.Pointer.RedirectsToScrollTriggerMode? {
+            switch self {
+            case .whileHoldingTrigger:
+                return .hold
+            case .toggleWithTrigger:
+                return .toggle
+            case .stickyTrigger:
+                return .sticky
+            case .off, .always:
+                return nil
+            }
+        }
+
+        var requiresTrigger: Bool {
+            triggerMode != nil
         }
     }
 
@@ -68,6 +88,7 @@ class PointerSettingsState: ObservableObject {
     private struct RedirectsToScrollState {
         var redirectsToScroll: Bool
         var trigger: Scheme.Trigger?
+        var triggerMode: Scheme.Pointer.RedirectsToScrollTriggerMode?
     }
 
     @Published private(set) var pointerHardwareDPIInfo: Device.HardwareDPIInfo?
@@ -188,23 +209,40 @@ extension PointerSettingsState {
         set { selectRedirectsToScrollMode(newValue) }
     }
 
+    var pointerRedirectsToScrollTriggerMode: Scheme.Pointer.RedirectsToScrollTriggerMode? {
+        mergedScheme.pointer.redirectsToScrollTriggerMode
+    }
+
     private var storedRedirectsToScrollMode: RedirectsToScrollMode {
         Self.redirectsToScrollMode(
             redirectsToScroll: pointerRedirectsToScroll,
-            trigger: pointerRedirectsToScrollTrigger
+            trigger: pointerRedirectsToScrollTrigger,
+            triggerMode: pointerRedirectsToScrollTriggerMode
         )
     }
 
-    /// Reads the mode out of the two stored fields.
+    /// Reads the mode out of the stored fields.
     static func redirectsToScrollMode(
         redirectsToScroll: Bool,
-        trigger: Scheme.Trigger?
+        trigger: Scheme.Trigger?,
+        triggerMode: Scheme.Pointer.RedirectsToScrollTriggerMode? = nil
     ) -> RedirectsToScrollMode {
         guard redirectsToScroll else {
             return .off
         }
 
-        return trigger == nil ? .always : .whileHoldingTrigger
+        guard trigger != nil else {
+            return .always
+        }
+
+        switch triggerMode ?? .hold {
+        case .hold:
+            return .whileHoldingTrigger
+        case .toggle:
+            return .toggleWithTrigger
+        case .sticky:
+            return .stickyTrigger
+        }
     }
 
     private func selectRedirectsToScrollMode(_ mode: RedirectsToScrollMode) {
@@ -219,27 +257,33 @@ extension PointerSettingsState {
         switch mode {
         case .off:
             pendingRedirectsToScrollMode = nil
-            applyRedirectsToScroll(false, trigger: pointerRedirectsToScrollTrigger)
+            applyRedirectsToScroll(
+                false,
+                trigger: pointerRedirectsToScrollTrigger,
+                triggerMode: pointerRedirectsToScrollTriggerMode
+            )
 
-        case .whileHoldingTrigger:
+        case .whileHoldingTrigger, .toggleWithTrigger, .stickyTrigger:
+            let triggerMode = mode.triggerMode
             guard let trigger = pointerRedirectsToScrollTrigger else {
                 // Turning redirecting on now would convert every movement until
                 // a trigger is recorded — exactly the trap this mode exists to
                 // avoid. Show the recorder and leave the pointer alone.
-                pendingRedirectsToScrollMode = .whileHoldingTrigger
-                applyRedirectsToScroll(false, trigger: nil)
+                pendingRedirectsToScrollMode = mode
+                applyRedirectsToScroll(false, trigger: nil, triggerMode: triggerMode)
                 return
             }
 
             pendingRedirectsToScrollMode = nil
-            applyRedirectsToScroll(true, trigger: trigger)
+            applyRedirectsToScroll(true, trigger: trigger, triggerMode: triggerMode)
 
         case .always:
             // This takes the pointer away from the selected device, so it is
             // confirmed first and then reverted unless it is confirmed again.
             redirectsToScrollStateBeforeAlways = RedirectsToScrollState(
                 redirectsToScroll: pointerRedirectsToScroll,
-                trigger: pointerRedirectsToScrollTrigger
+                trigger: pointerRedirectsToScrollTrigger,
+                triggerMode: pointerRedirectsToScrollTriggerMode
             )
             pendingRedirectsToScrollMode = .always
             redirectsToScrollAlwaysConfirmationPresented = true
@@ -250,7 +294,7 @@ extension PointerSettingsState {
     func confirmRedirectsToScrollAlways() {
         redirectsToScrollAlwaysConfirmationPresented = false
         pendingRedirectsToScrollMode = nil
-        applyRedirectsToScroll(true, trigger: nil)
+        applyRedirectsToScroll(true, trigger: nil, triggerMode: nil)
         startRedirectsToScrollAlwaysRevertCountdown()
     }
 
@@ -270,12 +314,20 @@ extension PointerSettingsState {
     func revertRedirectsToScrollAlways() {
         guard let previous = redirectsToScrollStateBeforeAlways else {
             cancelRedirectsToScrollAlwaysRevert()
-            applyRedirectsToScroll(false, trigger: pointerRedirectsToScrollTrigger)
+            applyRedirectsToScroll(
+                false,
+                trigger: pointerRedirectsToScrollTrigger,
+                triggerMode: pointerRedirectsToScrollTriggerMode
+            )
             return
         }
 
         cancelRedirectsToScrollAlwaysRevert()
-        applyRedirectsToScroll(previous.redirectsToScroll, trigger: previous.trigger)
+        applyRedirectsToScroll(
+            previous.redirectsToScroll,
+            trigger: previous.trigger,
+            triggerMode: previous.triggerMode
+        )
     }
 
     private func startRedirectsToScrollAlwaysRevertCountdown() {
@@ -319,12 +371,18 @@ extension PointerSettingsState {
         redirectsToScrollTriggerRecordingMapping = nil
     }
 
-    /// Writes both fields in one update so the scheme never passes through a
-    /// state the mode cannot describe. The event manager updates tap demand.
-    private func applyRedirectsToScroll(_ enabled: Bool, trigger: Scheme.Trigger?) {
+    /// Writes the redirect fields in one update so the scheme never passes
+    /// through a state the mode cannot describe. The event manager updates tap
+    /// demand.
+    private func applyRedirectsToScroll(
+        _ enabled: Bool,
+        trigger: Scheme.Trigger?,
+        triggerMode: Scheme.Pointer.RedirectsToScrollTriggerMode?
+    ) {
         var updated = scheme
         updated.pointer.redirectsToScroll = enabled
         updated.pointer.redirectsToScrollTrigger = trigger
+        updated.pointer.redirectsToScrollTriggerMode = triggerMode
         scheme = updated
     }
 
@@ -336,17 +394,23 @@ extension PointerSettingsState {
             guard let newValue else {
                 // Clearing the trigger must not leave `redirectsToScroll` on,
                 // or the mode would silently become "Always" and take the
-                // pointer over. Fall back to waiting for a new trigger.
-                pendingRedirectsToScrollMode = .whileHoldingTrigger
-                applyRedirectsToScroll(false, trigger: nil)
+                // pointer over. Fall back to waiting for a new trigger in the
+                // current trigger mode.
+                let fallbackMode = pointerRedirectsToScrollMode.requiresTrigger
+                    ? pointerRedirectsToScrollMode
+                    : .whileHoldingTrigger
+                pendingRedirectsToScrollMode = fallbackMode
+                applyRedirectsToScroll(false, trigger: nil, triggerMode: fallbackMode.triggerMode)
                 return
             }
 
-            // Recording a trigger is what completes a pending
-            // `whileHoldingTrigger` selection.
-            let enable = pendingRedirectsToScrollMode == .whileHoldingTrigger || pointerRedirectsToScroll
+            // Recording a trigger is what completes a pending trigger-mode
+            // selection.
+            let pendingTriggerMode = pendingRedirectsToScrollMode?.triggerMode
+            let enable = pendingRedirectsToScrollMode?.requiresTrigger == true || pointerRedirectsToScroll
+            let triggerMode = pendingTriggerMode ?? pointerRedirectsToScrollTriggerMode
             pendingRedirectsToScrollMode = nil
-            applyRedirectsToScroll(enable, trigger: newValue)
+            applyRedirectsToScroll(enable, trigger: newValue, triggerMode: triggerMode)
         }
     }
 

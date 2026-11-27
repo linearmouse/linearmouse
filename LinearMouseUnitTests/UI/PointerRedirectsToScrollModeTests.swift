@@ -22,16 +22,48 @@ final class PointerRedirectsToScrollModeTests: XCTestCase {
         )
     }
 
-    func testRedirectingOnWithATriggerIsHoldToConvert() {
+    func testRedirectingOnWithATriggerReadsTriggerMode() {
         XCTAssertEqual(
             PointerSettingsState.redirectsToScrollMode(redirectsToScroll: true, trigger: trigger),
             .whileHoldingTrigger
+        )
+        XCTAssertEqual(
+            PointerSettingsState.redirectsToScrollMode(
+                redirectsToScroll: true,
+                trigger: trigger,
+                triggerMode: .hold
+            ),
+            .whileHoldingTrigger
+        )
+        XCTAssertEqual(
+            PointerSettingsState.redirectsToScrollMode(
+                redirectsToScroll: true,
+                trigger: trigger,
+                triggerMode: .toggle
+            ),
+            .toggleWithTrigger
+        )
+        XCTAssertEqual(
+            PointerSettingsState.redirectsToScrollMode(
+                redirectsToScroll: true,
+                trigger: trigger,
+                triggerMode: .sticky
+            ),
+            .stickyTrigger
         )
     }
 
     func testRedirectingOnWithoutATriggerIsAlways() {
         XCTAssertEqual(
             PointerSettingsState.redirectsToScrollMode(redirectsToScroll: true, trigger: nil),
+            .always
+        )
+        XCTAssertEqual(
+            PointerSettingsState.redirectsToScrollMode(
+                redirectsToScroll: true,
+                trigger: nil,
+                triggerMode: .sticky
+            ),
             .always
         )
     }
@@ -48,16 +80,29 @@ final class PointerRedirectsToScrollModeTests: XCTestCase {
         XCTAssertEqual(
             PointerSettingsState.redirectsToScrollMode(
                 redirectsToScroll: scheme.pointer.redirectsToScroll ?? false,
-                trigger: scheme.pointer.redirectsToScrollTrigger
+                trigger: scheme.pointer.redirectsToScrollTrigger,
+                triggerMode: scheme.pointer.redirectsToScrollTriggerMode
             ),
             .always
         )
     }
 
     func testEveryModeIsReachableFromSomeStoredConfiguration() {
-        let stored: [(Bool, Scheme.Trigger?)] = [(false, nil), (true, trigger), (true, nil)]
+        let stored: [(Bool, Scheme.Trigger?, Scheme.Pointer.RedirectsToScrollTriggerMode?)] = [
+            (false, nil, nil),
+            (true, trigger, .hold),
+            (true, trigger, .toggle),
+            (true, trigger, .sticky),
+            (true, nil, nil)
+        ]
         let reachable = Set(
-            stored.map { PointerSettingsState.redirectsToScrollMode(redirectsToScroll: $0.0, trigger: $0.1) }
+            stored.map {
+                PointerSettingsState.redirectsToScrollMode(
+                    redirectsToScroll: $0.0,
+                    trigger: $0.1,
+                    triggerMode: $0.2
+                )
+            }
         )
 
         XCTAssertEqual(reachable, Set(PointerSettingsState.RedirectsToScrollMode.allCases))

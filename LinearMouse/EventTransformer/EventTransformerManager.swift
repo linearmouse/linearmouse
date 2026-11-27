@@ -922,13 +922,14 @@ class EventTransformerManager {
             eventTransformer.append(autoScrollTransformer)
         }
 
-        // A held redirects-to-scroll trigger is consumed before button mappings
-        // so the same button does not also click or run a mapping. A quick
-        // click is replayed through the mappings instead.
+        // A redirects-to-scroll trigger is consumed before button mappings
+        // so the same button does not also click or run a mapping. In hold
+        // mode, a quick click is replayed through the mappings instead.
         if scheme.pointer.redirectsToScroll == true,
            let trigger = scheme.pointer.redirectsToScrollTrigger,
            let transformer = PointerRedirectsToScrollTriggerTransformer(
                trigger: trigger,
+               mode: scheme.pointer.redirectsToScrollTriggerMode ?? .hold,
                warpPointer: warpPointer,
                eventSink: { [postEvent] in postEvent($0, .cgSessionEventTap) },
                redirect: redirectPointerToScroll
@@ -1235,6 +1236,13 @@ class EventTransformerManager {
 
     private func invalidateConfigurationState() {
         resetScrollState()
+        for (key, interaction) in activeInteractions {
+            if interaction.pinnedMouseButtons.isEmpty,
+               let redirectTrigger = interaction.transformer as? PointerRedirectsToScrollTriggerTransformer {
+                redirectTrigger.deactivate()
+                activeInteractions[key] = nil
+            }
+        }
         let oldAutoScroll = sharedAutoScrollTransformer
         let preservedAutoScrollTransformer = oldAutoScroll?.isAutoscrollActive == true
             ? oldAutoScroll

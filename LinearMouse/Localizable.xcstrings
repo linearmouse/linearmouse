@@ -15071,6 +15071,9 @@
         }
       }
     },
+    "Click the trigger to toggle converting on and off, or hold it to switch temporarily." : {
+      "comment" : "Description of the sticky trigger for converting pointer movement to scroll events."
+    },
     "Click to record" : {
       "localizations" : {
         "af" : {
@@ -49094,6 +49097,9 @@
         }
       }
     },
+    "Press the trigger to switch converting on and off." : {
+      "comment" : "Description of the toggle trigger for converting pointer movement to scroll events."
+    },
     "Press, hold, combine buttons, drag, or scroll; the recognized trigger updates live." : {
       "localizations" : {
         "af" : {
@@ -67310,6 +67316,9 @@
         }
       }
     },
+    "Sticky trigger" : {
+      "comment" : "Mode that toggles converting pointer movement to scroll events on click and switches temporarily while held."
+    },
     "Suppress unintended clicks caused by a worn or noisy mouse switch." : {
       "localizations" : {
         "af" : {
@@ -71904,6 +71913,9 @@
           }
         }
       }
+    },
+    "Toggle with a trigger" : {
+      "comment" : "Mode that switches converting pointer movement to scroll events on and off with each trigger press."
     },
     "Tracking speed" : {
       "localizations" : {

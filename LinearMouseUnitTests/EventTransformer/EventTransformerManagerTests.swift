@@ -533,6 +533,49 @@ final class EventTransformerManagerTests: XCTestCase {
         XCTAssertFalse(transformers.contains { $0 is PointerRedirectsToScrollTransformer })
     }
 
+    func testToggleRedirectsToScrollManagesMotionRequirementsAndResetsOnConfigChange() throws {
+        var scheme = Scheme()
+        scheme.pointer.redirectsToScroll = true
+        scheme.pointer.redirectsToScrollTrigger = .init(input: .button(.mouse(3)))
+        scheme.pointer.redirectsToScrollTriggerMode = .toggle
+        ConfigurationState.shared.configuration = .init(schemes: [scheme])
+
+        let manager = makeManager()
+        let button = try XCTUnwrap(CGMouseButton(rawValue: 3))
+        func send(_ event: CGEvent) -> CGEvent? {
+            manager.resolve(
+                withCGEvent: event,
+                withSourcePid: nil,
+                withTargetPid: nil,
+                withMouseLocationPid: nil,
+                withDisplay: nil
+            )
+            .transform(event) { _ in }
+        }
+
+        XCTAssertTrue(manager.pointerMotionRequirements.isEmpty)
+
+        // Toggle on: motion requirements stay active after trigger release.
+        XCTAssertNil(try send(mouseEvent(type: .otherMouseDown, button: button)))
+        XCTAssertEqual(manager.pointerMotionRequirements, .all)
+        XCTAssertNil(try send(mouseEvent(type: .otherMouseUp, button: button)))
+        XCTAssertEqual(manager.pointerMotionRequirements, .all)
+
+        let move = try mouseEvent(type: .mouseMoved, button: .left)
+        move.setDoubleValueField(.mouseEventDeltaY, value: -12)
+        XCTAssertNil(send(move))
+        XCTAssertEqual(postedEvents.count, 1)
+
+        // Turning the feature off in configuration ends the toggled session immediately.
+        scheme.pointer.redirectsToScroll = false
+        ConfigurationState.shared.configuration = .init(schemes: [scheme])
+        XCTAssertTrue(manager.pointerMotionRequirements.isEmpty)
+        let afterReset = try mouseEvent(type: .mouseMoved, button: .left)
+        afterReset.setDoubleValueField(.mouseEventDeltaY, value: -12)
+        XCTAssertNotNil(send(afterReset))
+        XCTAssertEqual(postedEvents.count, 1)
+    }
+
     func testStandaloneGestureDoesNotInterceptButtonMappingRecording() throws {
         var gesture = Scheme.Buttons.Gesture()
         gesture.enabled = true
