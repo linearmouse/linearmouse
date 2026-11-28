@@ -252,6 +252,96 @@ final class GATTBatteryTests: XCTestCase {
         XCTAssertEqual(published.last, [GATTBatteryMonitor.Value(targetID: "mouse", level: 90)])
     }
 
+    func testPeerWithAmbiguousTargetsIsNotCandidate() {
+        let pnpPeer = GATTBatteryIdentity(id: UUID(), vendorID: 1133, productID: 45_109)
+        XCTAssertTrue(pnpPeer.isCandidate(for: [target()]))
+        XCTAssertFalse(pnpPeer.isCandidate(for: [target(), target(id: "second")]))
+        XCTAssertFalse(pnpPeer.isCandidate(for: [target(product: 1234)]))
+
+        let serialPeer = GATTBatteryIdentity(id: UUID(), serialNumber: "TEST1234")
+        XCTAssertTrue(serialPeer.isCandidate(for: [target(serial: "TEST1234")]))
+        XCTAssertFalse(serialPeer.isCandidate(for: [
+            target(serial: "TEST1234"),
+            target(id: "second", serial: "TEST1234")
+        ]))
+        XCTAssertFalse(GATTBatteryIdentity(id: UUID()).isCandidate(for: [target()]))
+    }
+
+    func testCharacteristicDiscoveryIsRequestedOncePerServiceUUID() {
+        let id = UUID()
+        let central = MockGATTBatteryCentral(connectedIDs: [id])
+        let monitor = GATTBatteryMonitor(
+            centralFactory: { events in
+                central.events = events
+                return central
+            },
+            onChange: { _ in }
+        )
+
+        monitor.updateTargets([target(serial: "MOUSE-SN")])
+        central.powerOn()
+        central.events?.centralDidConnect(id)
+        central.events?.peripheralDidDiscoverServices(
+            id,
+            serviceUUIDs: [
+                GATTBatteryMonitor.batteryService,
+                GATTBatteryMonitor.batteryService,
+                GATTBatteryMonitor.informationService
+            ],
+            failed: false
+        )
+        XCTAssertEqual(
+            central.characteristicDiscoveries,
+            [GATTBatteryMonitor.batteryService, GATTBatteryMonitor.informationService]
+        )
+    }
+
+    func testPeripheralRejectedByTargetChangeIsNotReconnectedImmediately() {
+        let id = UUID()
+        let central = MockGATTBatteryCentral(connectedIDs: [id])
+        let monitor = GATTBatteryMonitor(
+            centralFactory: { events in
+                central.events = events
+                return central
+            },
+            onChange: { _ in }
+        )
+
+        monitor.updateTargets([target(id: "a", serial: "A-SN"), target(id: "b", serial: "B-SN")])
+        central.powerOn()
+        central.completeDiscovery(for: id, serial: "A-SN", pnp: nil)
+        XCTAssertTrue(central.canceledCalls.isEmpty)
+
+        // The peripheral is still connected to macOS, but it no longer matches any target.
+        monitor.updateTargets([target(id: "b", serial: "B-SN")])
+        XCTAssertEqual(central.canceledCalls, [id])
+        XCTAssertEqual(central.connectedCalls, [id])
+    }
+
+    func testFailedIdentityProbeIsRetriedThenSuppressed() {
+        let id = UUID()
+        let central = MockGATTBatteryCentral(connectedIDs: [id])
+        let monitor = GATTBatteryMonitor(
+            centralFactory: { events in
+                central.events = events
+                return central
+            },
+            onChange: { _ in }
+        )
+        let attempts = GATTBatteryMonitor.maxIdentityProbeAttempts
+
+        monitor.updateTargets([target(serial: "MOUSE-SN")])
+        central.powerOn()
+        for attempt in 1 ... attempts {
+            XCTAssertEqual(central.connectedCalls.count, attempt)
+            central.completeDiscovery(for: id, serial: "MOUSE-SN", pnp: nil, serialReadFails: true)
+            XCTAssertEqual(central.canceledCalls.count, attempt)
+            central.events?.centralDidDisconnect(id)
+            monitor.updateTargets([target(serial: "MOUSE-SN")])
+        }
+        XCTAssertEqual(central.connectedCalls.count, attempts)
+    }
+
     private func target(id: String = "mouse", serial: String? = nil, product: Int = 45_109) -> GATTBatteryTarget {
         GATTBatteryTarget(
             id: id,
@@ -276,6 +366,7 @@ private final class MockGATTBatteryCentral: GATTBatteryCentral {
     private(set) var canceledCalls = [UUID]()
     private(set) var batteryReads = [UUID]()
     private(set) var batterySubscriptions = [UUID]()
+    private(set) var characteristicDiscoveries = [CBUUID]()
 
     init(connectedIDs: [UUID]) {
         self.connectedIDs = connectedIDs
@@ -300,7 +391,9 @@ private final class MockGATTBatteryCentral: GATTBatteryCentral {
 
     func discoverServices(_: [CBUUID], for _: UUID) {}
 
-    func discoverCharacteristics(_: [CBUUID], for _: CBUUID, on _: UUID) {}
+    func discoverCharacteristics(_: [CBUUID], for serviceUUID: CBUUID, on _: UUID) {
+        characteristicDiscoveries.append(serviceUUID)
+    }
 
     func readBatteryValue(for id: UUID) {
         batteryReads.append(id)
@@ -320,7 +413,7 @@ private final class MockGATTBatteryCentral: GATTBatteryCentral {
         isPoweredOn = false
     }
 
-    func completeDiscovery(for id: UUID, serial: String?, pnp: Data?) {
+    func completeDiscovery(for id: UUID, serial: String?, pnp: Data?, serialReadFails: Bool = false) {
         events?.centralDidConnect(id)
         events?.peripheralDidDiscoverServices(
             id,
@@ -356,8 +449,8 @@ private final class MockGATTBatteryCentral: GATTBatteryCentral {
             events?.peripheralDidUpdateIdentityValue(
                 id,
                 characteristicUUID: GATTBatteryMonitor.serialNumber,
-                data: Data(serial.utf8),
-                failed: false
+                data: serialReadFails ? nil : Data(serial.utf8),
+                failed: serialReadFails
             )
         }
         if let pnp {

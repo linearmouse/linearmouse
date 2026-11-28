@@ -61,6 +61,7 @@ final class GATTBatteryMonitor: GATTBatteryCentralEvents {
         var battery: GATTCharacteristicDescriptor?
         var identityServicesPending = true
         var identityReads = Set<CBUUID>()
+        var identityProbeFailed = false
         var targetID: String?
 
         init(_ id: UUID) {
@@ -73,12 +74,16 @@ final class GATTBatteryMonitor: GATTBatteryCentralEvents {
     static let informationService = CBUUID(string: "180A")
     static let serialNumber = CBUUID(string: "2A25")
     static let pnpID = CBUUID(string: "2A50")
+    /// A failed Device Information probe is retried on later refreshes this
+    /// many times in total before the peer is treated as a non-match.
+    static let maxIdentityProbeAttempts = 3
 
     private let centralFactory: (GATTBatteryCentralEvents) -> GATTBatteryCentral
     private var central: GATTBatteryCentral?
     private var peers = [UUID: Peer]()
     private var attempted = Set<UUID>()
     private var rejectedIdentities = [UUID: GATTBatteryIdentity]()
+    private var identityProbeFailures = [UUID: Int]()
     private var targets = [GATTBatteryTarget]()
     private var lastValues = [Value]()
     private let onChange: ([Value]) -> Void
@@ -100,6 +105,7 @@ final class GATTBatteryMonitor: GATTBatteryCentralEvents {
         if targets != self.targets {
             attempted.removeAll()
             rejectedIdentities.removeAll()
+            identityProbeFailures.removeAll()
         }
         self.targets = targets
         guard !targets.isEmpty else {
@@ -108,12 +114,10 @@ final class GATTBatteryMonitor: GATTBatteryCentralEvents {
         }
         let validIDs = Set(targets.map(\.id))
         for (id, peer) in Array(peers) {
-            let unmatchedCandidate = !peer.identityServicesPending && peer.identityReads.isEmpty
-                && !peer.identity.isCandidate(for: targets)
-            if unmatchedCandidate {
-                rejectedIdentities[id] = peer.identity
-                retire(id, cancel: true, shouldPublish: false)
-            } else if peer.targetID.map({ !validIDs.contains($0) }) == true {
+            if releaseIfUnmatched(id, peer) {
+                continue
+            }
+            if peer.targetID.map({ !validIDs.contains($0) }) == true {
                 retire(id, cancel: true, shouldPublish: false)
             }
         }
@@ -135,6 +139,7 @@ final class GATTBatteryMonitor: GATTBatteryCentralEvents {
         peers.removeAll()
         attempted.removeAll()
         rejectedIdentities.removeAll()
+        identityProbeFailures.removeAll()
         targets.removeAll()
         lastValues = []
         onChange([])
@@ -152,6 +157,7 @@ final class GATTBatteryMonitor: GATTBatteryCentralEvents {
             peers.removeAll()
             attempted.removeAll()
             rejectedIdentities.removeAll()
+            identityProbeFailures.removeAll()
             publish()
             return
         }
@@ -197,7 +203,10 @@ final class GATTBatteryMonitor: GATTBatteryCentralEvents {
             retire(id, cancel: true)
             return
         }
-        for serviceUUID in serviceUUIDs {
+        // A peripheral may expose several instances of a service; the adapter
+        // visits all of them, so request each UUID only once.
+        var requested = Set<CBUUID>()
+        for serviceUUID in serviceUUIDs where requested.insert(serviceUUID).inserted {
             if serviceUUID == Self.batteryService {
                 central?.discoverCharacteristics([Self.batteryLevel], for: serviceUUID, on: id)
             } else if serviceUUID == Self.informationService {
@@ -218,6 +227,9 @@ final class GATTBatteryMonitor: GATTBatteryCentralEvents {
         }
         if serviceUUID == Self.informationService {
             peer.identityServicesPending = false
+            if failed {
+                peer.identityProbeFailed = true
+            }
             for characteristic in characteristics where !failed && characteristic.canRead {
                 peer.identityReads.insert(characteristic.uuid)
                 central?.readIdentityValue(for: characteristic.uuid, on: id)
@@ -247,11 +259,15 @@ final class GATTBatteryMonitor: GATTBatteryCentralEvents {
         guard let peer = current(id) else {
             return
         }
-        if peer.identityReads.remove(characteristicUUID) != nil, !failed, let data {
-            if characteristicUUID == Self.serialNumber {
-                peer.identity.serialNumber = String(data: data, encoding: .utf8)
-            } else if characteristicUUID == Self.pnpID {
-                peer.identity.setPnPID(data)
+        if peer.identityReads.remove(characteristicUUID) != nil {
+            if !failed, let data {
+                if characteristicUUID == Self.serialNumber {
+                    peer.identity.serialNumber = String(data: data, encoding: .utf8)
+                } else if characteristicUUID == Self.pnpID {
+                    peer.identity.setPnPID(data)
+                }
+            } else {
+                peer.identityProbeFailed = true
             }
         }
         publish()
@@ -281,6 +297,7 @@ final class GATTBatteryMonitor: GATTBatteryCentralEvents {
         peer.identity = GATTBatteryIdentity(id: id)
         peer.identityServicesPending = true
         peer.identityReads.removeAll()
+        peer.identityProbeFailed = false
         central?.resetPeripheralState(for: id)
         central?.discoverServices([Self.batteryService, Self.informationService], for: id)
         publish()
@@ -292,6 +309,7 @@ final class GATTBatteryMonitor: GATTBatteryCentralEvents {
         }
         let connected = central.connectedPeripheralIDs(withServices: [Self.batteryService])
         let connectedIDs = Set(connected)
+        identityProbeFailures = identityProbeFailures.filter { connectedIDs.contains($0.key) }
         let disconnectedRejected = Set(rejectedIdentities.keys).subtracting(connectedIDs)
         for id in disconnectedRejected {
             rejectedIdentities.removeValue(forKey: id)
@@ -299,7 +317,7 @@ final class GATTBatteryMonitor: GATTBatteryCentralEvents {
         }
         attempted.formIntersection(connectedIDs.union(peers.keys))
         for id in connected {
-            guard peers[id] == nil, attempted.insert(id).inserted else {
+            guard peers[id] == nil, rejectedIdentities[id] == nil, attempted.insert(id).inserted else {
                 continue
             }
             peers[id] = Peer(id)
@@ -344,12 +362,29 @@ final class GATTBatteryMonitor: GATTBatteryCentralEvents {
         }
     }
 
-    private func publish() {
-        for (id, peer) in Array(peers)
-            where !peer.identityServicesPending && peer.identityReads.isEmpty
-            && !peer.identity.isCandidate(for: targets) {
+    /// Cancels the connection of a peer whose identity probe finished without it
+    /// being able to match exactly one target. A completed non-match is
+    /// remembered until macOS reports it disconnected. A failed probe is
+    /// instead retried on a later refresh, up to `maxIdentityProbeAttempts`.
+    @discardableResult
+    private func releaseIfUnmatched(_ id: UUID, _ peer: Peer) -> Bool {
+        guard !peer.identityServicesPending, peer.identityReads.isEmpty,
+              !peer.identity.isCandidate(for: targets) else {
+            return false
+        }
+        if peer.identityProbeFailed, identityProbeFailures[id, default: 0] + 1 < Self.maxIdentityProbeAttempts {
+            identityProbeFailures[id, default: 0] += 1
+            attempted.remove(id)
+        } else {
             rejectedIdentities[id] = peer.identity
-            retire(id, cancel: true, shouldPublish: false)
+        }
+        retire(id, cancel: true, shouldPublish: false)
+        return true
+    }
+
+    private func publish() {
+        for (id, peer) in Array(peers) {
+            releaseIfUnmatched(id, peer)
         }
         let identities = Array(peers.values.map(\.identity)) + Array(rejectedIdentities.values)
         let complete = peers.values.allSatisfy { !$0.identityServicesPending && $0.identityReads.isEmpty }
