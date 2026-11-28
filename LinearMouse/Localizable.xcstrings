@@ -15083,13 +15083,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "انقر على المشغل لتبديل تشغيل التحويل وإيقافه، أو اضغط عليه مطولًا للتبديل مؤقتًا."
+            "value" : "انقر على المشغل لتبديل تشغيل التحويل وإيقافه، أو استمر في الضغط عليه للتبديل مؤقتًا."
           }
         },
         "bs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kliknite okidač da uključite ili isključite pretvaranje, ili ga držite za privremeno prebacivanje."
+            "value" : "Kliknite okidač da biste uključili i isključili pretvaranje, ili ga držite za privremeno prebacivanje."
           }
         },
         "ca" : {
@@ -15167,13 +15167,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "トリガーをクリックして変換のオンとオフを切り替えるか、長押しして一時的に切り替えます。"
+            "value" : "トリガーをクリックして変換のオンとオフを切り替えるか、押したままにして一時的に切り替えます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "트리거를 클릭하여 변환을 켜거나 끄고, 길게 눌러 일시적으로 전환합니다."
+            "value" : "트리거를 클릭하여 변환을 켜거나 끄거나, 누른 상태로 일시적으로 전환합니다."
           }
         },
         "my" : {
@@ -15221,7 +15221,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нажмите триггер, чтобы включать и выключать преобразование, или удерживайте его для временного переключения."
+            "value" : "Щёлкните триггер, чтобы включать и выключать преобразование, или удерживайте его для временного переключения."
           }
         },
         "sk" : {
@@ -67734,7 +67734,7 @@
         "af" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klewerige sneller"
+            "value" : "Blywende sneller"
           }
         },
         "ar" : {
@@ -67758,13 +67758,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lepivý spouštěč"
+            "value" : "Trvalý spouštěč"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klæbende udløser"
+            "value" : "Låsende udløser"
           }
         },
         "de" : {
@@ -67788,7 +67788,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tarttuva laukaisin"
+            "value" : "Lukittuva laukaisin"
           }
         },
         "fr" : {
@@ -67842,7 +67842,7 @@
         "nb-NO" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klebende utløser"
+            "value" : "Låsende utløser"
           }
         },
         "nl" : {
@@ -67854,7 +67854,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lepki wyzwalacz"
+            "value" : "Trwały wyzwalacz"
           }
         },
         "pt" : {
@@ -67872,7 +67872,7 @@
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Declanșator adeziv"
+            "value" : "Declanșator persistent"
           }
         },
         "ru" : {
@@ -67884,7 +67884,7 @@
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lepivý spúšťač"
+            "value" : "Trvalý spúšťač"
           }
         },
         "sr" : {
@@ -67896,7 +67896,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klistrig utlösare"
+            "value" : "Låsande utlösare"
           }
         },
         "tr" : {
@@ -67908,7 +67908,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Липкий тригер"
+            "value" : "Тригер із залипанням"
           }
         },
         "vi" : {
