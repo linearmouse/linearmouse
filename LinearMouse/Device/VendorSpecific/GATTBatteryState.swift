@@ -51,6 +51,20 @@ struct GATTBatteryIdentity {
         return matches.count == 1 ? matches[0].id : nil
     }
 
+    func isCandidate(for targets: [GATTBatteryTarget]) -> Bool {
+        if let serial = Self.normalizedSerial(serialNumber) {
+            return targets.contains {
+                Self.normalizedSerial($0.serialNumber) == serial
+                    && (vendorID == nil || $0.vendorID == nil || vendorID == $0.vendorID)
+                    && (productID == nil || $0.productID == nil || productID == $0.productID)
+            }
+        }
+        guard let vendor = vendorID, let product = productID else {
+            return false
+        }
+        return targets.contains { $0.vendorID == vendor && $0.productID == product }
+    }
+
     private static func normalizedSerial(_ serial: String?) -> String? {
         guard let serial = serial?.trimmingCharacters(in: .whitespacesAndNewlines), !serial.isEmpty,
               !serial.allSatisfy({ $0 == "0" }), !serial.uppercased().allSatisfy({ $0 == "F" }) else {
