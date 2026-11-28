@@ -207,6 +207,7 @@
 			knownRegions = (
 				en,
 				Base,
+				fa,
 				"zh-Hans",
 				"zh-Hant",
 				ru,
