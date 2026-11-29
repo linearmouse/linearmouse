@@ -372,7 +372,9 @@ final class GATTBatteryMonitor: GATTBatteryCentralEvents {
     }
 
     private func knownIdentities() -> [GATTBatteryIdentity] {
-        let failedIdentities = identityProbeFailures.filter { peers[$0.key] == nil }.map(\.value.identity)
+        let failedIdentities = identityProbeFailures
+            .filter { peers[$0.key] == nil && releasedIdentities[$0.key] == nil }
+            .map(\.value.identity)
         return Array(peers.values.map(\.identity)) + Array(releasedIdentities.values) + failedIdentities
     }
 

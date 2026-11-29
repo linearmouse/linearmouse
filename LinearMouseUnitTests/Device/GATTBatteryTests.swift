@@ -519,6 +519,42 @@ final class GATTBatteryTests: XCTestCase {
         XCTAssertEqual(published.last, [GATTBatteryMonitor.Value(targetID: "mouse", level: 70)])
     }
 
+    func testEarlierFailedProbeDoesNotBlockReleasedPeerOnceResolved() {
+        let firstID = UUID()
+        let secondID = UUID()
+        let pnp = Data([2, 0x6D, 0x04, 0x35, 0xB0, 9, 0])
+        let central = MockGATTBatteryCentral(connectedIDs: [firstID])
+        let monitor = GATTBatteryMonitor(
+            centralFactory: { events in
+                central.events = events
+                return central
+            },
+            onChange: { _ in }
+        )
+
+        monitor.updateTargets([target()])
+        central.powerOn()
+        central.completeDiscovery(for: firstID, serial: "MOUSE-SN", pnp: nil, serialReadFails: true)
+        XCTAssertEqual(central.canceledCalls, [firstID])
+        central.events?.centralDidDisconnect(firstID)
+
+        // The retry succeeds, but the peer is ambiguous with a second peripheral.
+        central.connectedIDs = [firstID, secondID]
+        monitor.updateTargets([target()])
+        central.completeDiscovery(for: firstID, serial: nil, pnp: pnp)
+        central.completeDiscovery(for: secondID, serial: nil, pnp: pnp)
+        XCTAssertEqual(Set(central.canceledCalls), [firstID, secondID])
+        central.events?.centralDidDisconnect(firstID)
+        central.events?.centralDidDisconnect(secondID)
+
+        // The earlier failure no longer counts once the second peripheral leaves.
+        central.connectedIDs = [firstID]
+        monitor.updateTargets([target()])
+        XCTAssertEqual(central.connectedCalls.filter { $0 == firstID }.count, 3)
+        central.completeDiscovery(for: firstID, serial: nil, pnp: pnp)
+        XCTAssertEqual(central.batteryReads, [firstID])
+    }
+
     func testFailedProbeIsNotRetriedBeforeItsDisconnectCallback() {
         let id = UUID()
         let central = MockGATTBatteryCentral(connectedIDs: [id])
