@@ -384,6 +384,57 @@ final class GATTBatteryTests: XCTestCase {
         XCTAssertTrue(central.canceledCalls.isEmpty)
     }
 
+    func testRepeatedIdentityReadsAreAllAwaitedBeforeRelease() {
+        let id = UUID()
+        let central = MockGATTBatteryCentral(connectedIDs: [id])
+        let monitor = GATTBatteryMonitor(
+            centralFactory: { events in
+                central.events = events
+                return central
+            },
+            onChange: { _ in }
+        )
+        let serialCharacteristic = [
+            GATTCharacteristicDescriptor(uuid: GATTBatteryMonitor.serialNumber, canRead: true, canNotify: false)
+        ]
+
+        monitor.updateTargets([target(serial: "MOUSE-SN")])
+        central.powerOn()
+        central.events?.centralDidConnect(id)
+        central.events?.peripheralDidDiscoverServices(
+            id,
+            serviceUUIDs: [
+                GATTBatteryMonitor.batteryService,
+                GATTBatteryMonitor.informationService,
+                GATTBatteryMonitor.informationService
+            ],
+            failed: false
+        )
+        for _ in 0 ..< 2 {
+            central.events?.peripheralDidDiscoverCharacteristics(
+                id,
+                serviceUUID: GATTBatteryMonitor.informationService,
+                characteristics: serialCharacteristic,
+                failed: false
+            )
+        }
+        central.events?.peripheralDidUpdateIdentityValue(
+            id,
+            characteristicUUID: GATTBatteryMonitor.serialNumber,
+            data: nil,
+            failed: true
+        )
+        XCTAssertTrue(central.canceledCalls.isEmpty)
+
+        central.events?.peripheralDidUpdateIdentityValue(
+            id,
+            characteristicUUID: GATTBatteryMonitor.serialNumber,
+            data: Data("MOUSE-SN".utf8),
+            failed: false
+        )
+        XCTAssertTrue(central.canceledCalls.isEmpty)
+    }
+
     func testFailedProbeStillBlocksPnPFallbackForOtherPeripherals() {
         let mouseID = UUID()
         let unknownID = UUID()

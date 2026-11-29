@@ -60,7 +60,7 @@ final class GATTBatteryMonitor: GATTBatteryCentralEvents {
         var state = GATTBatteryState()
         var battery: GATTCharacteristicDescriptor?
         var pendingIdentityServices = 1
-        var identityReads = Set<CBUUID>()
+        var identityReads = [CBUUID: Int]()
         var identityProbeFailed = false
         var targetID: String?
 
@@ -233,7 +233,7 @@ final class GATTBatteryMonitor: GATTBatteryCentralEvents {
                 peer.identityProbeFailed = true
             }
             for characteristic in characteristics where !failed && characteristic.canRead {
-                peer.identityReads.insert(characteristic.uuid)
+                peer.identityReads[characteristic.uuid, default: 0] += 1
                 central?.readIdentityValue(for: characteristic.uuid, on: id)
             }
             publish()
@@ -261,7 +261,8 @@ final class GATTBatteryMonitor: GATTBatteryCentralEvents {
         guard let peer = current(id) else {
             return
         }
-        if peer.identityReads.remove(characteristicUUID) != nil {
+        if let outstanding = peer.identityReads[characteristicUUID] {
+            peer.identityReads[characteristicUUID] = outstanding > 1 ? outstanding - 1 : nil
             if !failed, let data {
                 if characteristicUUID == Self.serialNumber {
                     peer.identity.serialNumber = String(data: data, encoding: .utf8)
