@@ -233,15 +233,25 @@ final class GATTBatteryTests: XCTestCase {
         )
         central.completeDiscovery(for: unknownID, serial: nil, pnp: nil)
 
-        // Unknown peripheral's connection is canceled immediately, while ambiguity still
-        // prevents PnP fallback until unknownID disconnects from macOS.
-        XCTAssertEqual(central.canceledCalls, [unknownID])
+        // Both probe connections are released: the unknown peripheral cannot match,
+        // and it makes the PnP fallback for the mouse ambiguous while it stays connected.
+        XCTAssertEqual(Set(central.canceledCalls), [unknownID, mouseID])
         central.events?.centralDidDisconnect(unknownID)
+        central.events?.centralDidDisconnect(mouseID)
         XCTAssertTrue(central.batteryReads.isEmpty)
+        monitor.updateTargets([target()])
+        XCTAssertEqual(central.connectedCalls, [mouseID, unknownID])
 
-        // Once unknownID is no longer connected to the system, mouseID matches and reads battery.
+        // Once unknownID is no longer connected to the system, mouseID is probed again,
+        // matches, and reads battery.
         central.connectedIDs = [mouseID]
         monitor.updateTargets([target()])
+        XCTAssertEqual(central.connectedCalls, [mouseID, unknownID, mouseID])
+        central.completeDiscovery(
+            for: mouseID,
+            serial: nil,
+            pnp: Data([2, 0x6D, 0x04, 0x35, 0xB0, 9, 0])
+        )
         XCTAssertEqual(central.batteryReads, [mouseID])
         central.events?.peripheralDidUpdateBatteryValue(
             mouseID,
@@ -455,11 +465,112 @@ final class GATTBatteryTests: XCTestCase {
             pnp: Data([2, 0x6D, 0x04, 0x35, 0xB0, 9, 0])
         )
         central.completeDiscovery(for: unknownID, serial: "UNKNOWN-SN", pnp: nil, serialReadFails: true)
-        XCTAssertEqual(central.canceledCalls, [unknownID])
+        XCTAssertEqual(Set(central.canceledCalls), [unknownID, mouseID])
         central.events?.centralDidDisconnect(unknownID)
+        central.events?.centralDidDisconnect(mouseID)
 
         monitor.updateTargets([target()])
         XCTAssertTrue(central.batteryReads.isEmpty)
+    }
+
+    func testAmbiguousPnPPeersAreReleasedUntilTheAmbiguityIsResolved() {
+        let firstID = UUID()
+        let secondID = UUID()
+        let pnp = Data([2, 0x6D, 0x04, 0x35, 0xB0, 9, 0])
+        let central = MockGATTBatteryCentral(connectedIDs: [firstID, secondID])
+        var published = [[GATTBatteryMonitor.Value]]()
+        let monitor = GATTBatteryMonitor(
+            centralFactory: { events in
+                central.events = events
+                return central
+            },
+            onChange: { published.append($0) }
+        )
+
+        monitor.updateTargets([target()])
+        central.powerOn()
+        central.completeDiscovery(for: firstID, serial: nil, pnp: pnp)
+        XCTAssertTrue(central.canceledCalls.isEmpty)
+        central.completeDiscovery(for: secondID, serial: nil, pnp: pnp)
+
+        // Both match the same mouse by VID/PID, so neither battery can be read.
+        XCTAssertEqual(Set(central.canceledCalls), [firstID, secondID])
+        XCTAssertTrue(central.batteryReads.isEmpty)
+        central.events?.centralDidDisconnect(firstID)
+        central.events?.centralDidDisconnect(secondID)
+
+        // Refreshes do not probe them again while both stay connected to macOS.
+        monitor.updateTargets([target()])
+        monitor.updateTargets([target()])
+        XCTAssertEqual(central.connectedCalls, [firstID, secondID])
+
+        // Once one disconnects from macOS, the other is probed again and read.
+        central.connectedIDs = [firstID]
+        monitor.updateTargets([target()])
+        XCTAssertEqual(central.connectedCalls, [firstID, secondID, firstID])
+        central.completeDiscovery(for: firstID, serial: nil, pnp: pnp)
+        XCTAssertEqual(central.batteryReads, [firstID])
+        central.events?.peripheralDidUpdateBatteryValue(
+            firstID,
+            data: Data([70]),
+            failed: false,
+            errorDescription: "nil"
+        )
+        XCTAssertEqual(published.last, [GATTBatteryMonitor.Value(targetID: "mouse", level: 70)])
+    }
+
+    func testFailedProbeIsNotRetriedBeforeItsDisconnectCallback() {
+        let id = UUID()
+        let central = MockGATTBatteryCentral(connectedIDs: [id])
+        let monitor = GATTBatteryMonitor(
+            centralFactory: { events in
+                central.events = events
+                return central
+            },
+            onChange: { _ in }
+        )
+
+        monitor.updateTargets([target(serial: "MOUSE-SN")])
+        central.powerOn()
+        central.completeDiscovery(for: id, serial: "MOUSE-SN", pnp: nil, serialReadFails: true)
+        XCTAssertEqual(central.canceledCalls, [id])
+
+        monitor.updateTargets([target(serial: "MOUSE-SN")])
+        XCTAssertEqual(central.connectedCalls, [id])
+
+        central.events?.centralDidDisconnect(id)
+        monitor.updateTargets([target(serial: "MOUSE-SN")])
+        XCTAssertEqual(central.connectedCalls, [id, id])
+
+        // The retry is not removed by a late callback for the earlier connection.
+        central.completeDiscovery(for: id, serial: "MOUSE-SN", pnp: nil)
+        XCTAssertEqual(central.batteryReads, [id])
+    }
+
+    func testTargetChangeDoesNotReconnectBeforeTheDisconnectCallback() {
+        let id = UUID()
+        let central = MockGATTBatteryCentral(connectedIDs: [id])
+        let monitor = GATTBatteryMonitor(
+            centralFactory: { events in
+                central.events = events
+                return central
+            },
+            onChange: { _ in }
+        )
+
+        monitor.updateTargets([target(id: "a", serial: "A-SN")])
+        central.powerOn()
+        central.completeDiscovery(for: id, serial: "A-SN", pnp: nil)
+        XCTAssertTrue(central.canceledCalls.isEmpty)
+
+        // A new target set clears earlier decisions, but not a pending cancellation.
+        monitor.updateTargets([target(id: "b", serial: "A-SN")])
+        XCTAssertEqual(central.canceledCalls, [id])
+        XCTAssertEqual(central.connectedCalls, [id])
+
+        central.events?.centralDidDisconnect(id)
+        monitor.updateTargets([target(id: "b", serial: "A-SN")])
+        XCTAssertEqual(central.connectedCalls, [id, id])
     }
 
     private func target(id: String = "mouse", serial: String? = nil, product: Int = 45_109) -> GATTBatteryTarget {
