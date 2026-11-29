@@ -342,6 +342,75 @@ final class GATTBatteryTests: XCTestCase {
         XCTAssertEqual(central.connectedCalls.count, attempts)
     }
 
+    func testAllDeviceInformationServiceInstancesAreAwaitedBeforeRelease() {
+        let id = UUID()
+        let central = MockGATTBatteryCentral(connectedIDs: [id])
+        let monitor = GATTBatteryMonitor(
+            centralFactory: { events in
+                central.events = events
+                return central
+            },
+            onChange: { _ in }
+        )
+
+        monitor.updateTargets([target(serial: "MOUSE-SN")])
+        central.powerOn()
+        central.events?.centralDidConnect(id)
+        central.events?.peripheralDidDiscoverServices(
+            id,
+            serviceUUIDs: [
+                GATTBatteryMonitor.batteryService,
+                GATTBatteryMonitor.informationService,
+                GATTBatteryMonitor.informationService
+            ],
+            failed: false
+        )
+        central.events?.peripheralDidDiscoverCharacteristics(
+            id,
+            serviceUUID: GATTBatteryMonitor.informationService,
+            characteristics: [],
+            failed: false
+        )
+        XCTAssertTrue(central.canceledCalls.isEmpty)
+
+        central.events?.peripheralDidDiscoverCharacteristics(
+            id,
+            serviceUUID: GATTBatteryMonitor.informationService,
+            characteristics: [
+                GATTCharacteristicDescriptor(uuid: GATTBatteryMonitor.serialNumber, canRead: true, canNotify: false)
+            ],
+            failed: false
+        )
+        XCTAssertTrue(central.canceledCalls.isEmpty)
+    }
+
+    func testFailedProbeStillBlocksPnPFallbackForOtherPeripherals() {
+        let mouseID = UUID()
+        let unknownID = UUID()
+        let central = MockGATTBatteryCentral(connectedIDs: [mouseID, unknownID])
+        let monitor = GATTBatteryMonitor(
+            centralFactory: { events in
+                central.events = events
+                return central
+            },
+            onChange: { _ in }
+        )
+
+        monitor.updateTargets([target()])
+        central.powerOn()
+        central.completeDiscovery(
+            for: mouseID,
+            serial: nil,
+            pnp: Data([2, 0x6D, 0x04, 0x35, 0xB0, 9, 0])
+        )
+        central.completeDiscovery(for: unknownID, serial: "UNKNOWN-SN", pnp: nil, serialReadFails: true)
+        XCTAssertEqual(central.canceledCalls, [unknownID])
+        central.events?.centralDidDisconnect(unknownID)
+
+        monitor.updateTargets([target()])
+        XCTAssertTrue(central.batteryReads.isEmpty)
+    }
+
     private func target(id: String = "mouse", serial: String? = nil, product: Int = 45_109) -> GATTBatteryTarget {
         GATTBatteryTarget(
             id: id,
