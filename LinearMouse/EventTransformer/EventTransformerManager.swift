@@ -1426,7 +1426,19 @@ final class ButtonMappingScrollRecordingTransformer: EventTransformer {
 
         if let multiplier, multiplier > 1, scroll == .up || scroll == .down {
             let view = ScrollWheelEventView(event)
-            if let input = ScrollInput.read(from: view, highResolutionMultiplier: multiplier, axis: .vertical),
+            // The high-resolution normalizer, when enabled, rewrites fractional
+            // fixed-point deltas into whole low-resolution steps. Those steps
+            // are already detents, so applying the device multiplier again here
+            // would need several events to record a single scroll action.
+            let normalized = view.deltaY != 0
+                && view.deltaYFixedPt == Double(view.deltaY)
+                && view.ioHidScrollY == Double(view.deltaY)
+                && view.deltaYPt == Double(view.deltaY) * 10
+            if let input = ScrollInput.read(
+                from: view,
+                highResolutionMultiplier: normalized ? nil : multiplier,
+                axis: .vertical
+            ),
                input.units == .detents {
                 // Match by-lines scrolling: require half a detent before recording,
                 // then a full detent between subsequent recognitions.
