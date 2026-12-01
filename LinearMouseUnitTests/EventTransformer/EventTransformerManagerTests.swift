@@ -2243,6 +2243,37 @@ final class EventTransformerManagerTests: XCTestCase {
         assertRecorded(expected)
     }
 
+    func testScrollButtonRecordingTreatsNormalizedStepsAsDetents() throws {
+        var time: UInt64 = 0
+        let transformer = ButtonMappingScrollRecordingTransformer(
+            highResolutionWheelMultiplier: { _ in 8 },
+            now: { time }
+        )
+        SettingsState.shared.beginButtonMappingRecording(sessionID: UUID())
+        let event = try XCTUnwrap(CGEvent(
+            scrollWheelEvent2Source: nil,
+            units: .line,
+            wheelCount: 2,
+            wheel1: 1,
+            wheel2: 0,
+            wheel3: 0
+        ))
+        let view = ScrollWheelEventView(event)
+        view.deltaY = 1
+        view.deltaYPt = 10
+        view.deltaYFixedPt = 1
+        view.ioHidScrollY = 1
+        let context = EventTransformerContext(device: nil)
+
+        XCTAssertNil(transformer.transform(event, in: context))
+        let drained = expectation(description: "Normalized step recorded as one detent")
+        DispatchQueue.main.async {
+            XCTAssertEqual(SettingsState.shared.recordedButtonMappingEvent?.scroll, .up)
+            drained.fulfill()
+        }
+        wait(for: [drained], timeout: 1)
+    }
+
     func testScrollButtonRecordingIgnoresStaleAsyncEventAfterSessionChanges() throws {
         let staleSessionID = UUID()
         let currentSessionID = UUID()
