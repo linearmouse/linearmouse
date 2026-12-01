@@ -35,11 +35,7 @@ struct GATTBatteryIdentity {
             guard peers.filter({ normalizedSerial($0.serialNumber) == serial }).count == 1 else {
                 return nil
             }
-            let matches = targets.filter {
-                normalizedSerial($0.serialNumber) == serial
-                    && (peer.vendorID == nil || $0.vendorID == nil || peer.vendorID == $0.vendorID)
-                    && (peer.productID == nil || $0.productID == nil || peer.productID == $0.productID)
-            }
+            let matches = peer.compatibleTargets(in: targets)
             return matches.count == 1 ? matches[0].id : nil
         }
         guard discoveryComplete, let vendor = peer.vendorID, let product = peer.productID,
@@ -47,8 +43,30 @@ struct GATTBatteryIdentity {
               peers.filter({ $0.vendorID == vendor && $0.productID == product }).count == 1 else {
             return nil
         }
-        let matches = targets.filter { $0.vendorID == vendor && $0.productID == product }
+        let matches = peer.compatibleTargets(in: targets)
         return matches.count == 1 ? matches[0].id : nil
+    }
+
+    /// Whether this peer can still become the battery source of exactly one
+    /// target. Other connected peers are deliberately ignored: they may
+    /// disconnect later and resolve an ambiguity, whereas ambiguous targets
+    /// cannot be resolved without a target change.
+    func isCandidate(for targets: [GATTBatteryTarget]) -> Bool {
+        compatibleTargets(in: targets).count == 1
+    }
+
+    private func compatibleTargets(in targets: [GATTBatteryTarget]) -> [GATTBatteryTarget] {
+        if let serial = Self.normalizedSerial(serialNumber) {
+            return targets.filter {
+                Self.normalizedSerial($0.serialNumber) == serial
+                    && (vendorID == nil || $0.vendorID == nil || vendorID == $0.vendorID)
+                    && (productID == nil || $0.productID == nil || productID == $0.productID)
+            }
+        }
+        guard let vendor = vendorID, let product = productID else {
+            return []
+        }
+        return targets.filter { $0.vendorID == vendor && $0.productID == product }
     }
 
     private static func normalizedSerial(_ serial: String?) -> String? {
