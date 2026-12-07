@@ -207,6 +207,7 @@
 			knownRegions = (
 				en,
 				Base,
+				fa,
 				"zh-Hans",
 				"zh-Hant",
 				ru,
@@ -624,10 +625,10 @@
 		};
 		B784292B278DB06600D207F0 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/lujjjh/Sparkle";
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
 			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 2.0.0;
+				kind = exactVersion;
+				version = 2.9.6;
 			};
 		};
 		B7F6C5F627A4F6A800E5400B /* XCRemoteSwiftPackageReference "LRUCache" */ = {
