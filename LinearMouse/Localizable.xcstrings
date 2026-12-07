@@ -15557,6 +15557,12 @@
             "value" : "Haz clic en el disparador para activar y desactivar la conversión, o mantenlo pulsado para cambiar temporalmente."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برای روشن و خاموش کردن تبدیل روی فعال‌ساز کلیک کنید، یا آن را نگه دارید تا به طور موقت تغییر کند."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -50767,6 +50773,12 @@
             "value" : "Pulsa el disparador para activar y desactivar la conversión."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برای روشن و خاموش کردن تبدیل، فعال‌ساز را فشار دهید."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -69714,6 +69726,12 @@
             "value" : "Disparador fijo"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فعال‌ساز ماندگار"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -74648,6 +74666,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alternar con un disparador"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تغییر وضعیت با یک فعال‌ساز"
           }
         },
         "fi" : {
