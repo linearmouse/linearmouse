@@ -19,18 +19,24 @@ extension Device: PointerSettingsTarget {}
 final class PointerSchemeApplicationState {
     private(set) var snapshot: Scheme?
     private let readinessLock = NSLock()
-    private var windowsAccelerationReady = false
+    private var appliedWindowsAcceleration: Scheme.Pointer.WindowsAcceleration?
 
-    /// EventThread may transform only after the native 1:1 baseline succeeded.
-    var isWindowsAccelerationReady: Bool {
+    /// The Windows acceleration settings of the scheme whose native 1:1 baseline
+    /// succeeded, or nil. EventThread transforms with these, so the curve always
+    /// follows the same scheme as the baseline, whichever app is under the pointer.
+    var activeWindowsAcceleration: Scheme.Pointer.WindowsAcceleration? {
         readinessLock.lock()
         defer { readinessLock.unlock() }
-        return windowsAccelerationReady
+        return appliedWindowsAcceleration
     }
 
-    private func setWindowsAccelerationReady(_ ready: Bool) {
+    var isWindowsAccelerationReady: Bool {
+        activeWindowsAcceleration != nil
+    }
+
+    private func setActiveWindowsAcceleration(_ settings: Scheme.Pointer.WindowsAcceleration?) {
         readinessLock.lock()
-        windowsAccelerationReady = ready
+        appliedWindowsAcceleration = settings
         readinessLock.unlock()
     }
 
@@ -43,7 +49,8 @@ final class PointerSchemeApplicationState {
             return false
         }
         snapshot = next
-        setWindowsAccelerationReady(next.pointer.windowsAcceleration?.enabled == true)
+        let windowsAcceleration = next.pointer.windowsAcceleration
+        setActiveWindowsAcceleration(windowsAcceleration?.enabled == true ? windowsAcceleration : nil)
         return true
     }
 
@@ -62,7 +69,7 @@ final class PointerSchemeApplicationState {
     }
 
     func invalidate() {
-        setWindowsAccelerationReady(false)
+        setActiveWindowsAcceleration(nil)
         snapshot = nil
     }
 }

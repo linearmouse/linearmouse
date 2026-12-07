@@ -37,6 +37,13 @@ final class WindowsPointerBallisticsTests: XCTestCase {
         )
     }
 
+    func testFractionalDisplayScaleIsRoundedInsteadOfFailingToDecode() throws {
+        let json = Data(#"{"enabled": true, "displayScale": 125.5}"#.utf8)
+        let settings = try JSONDecoder().decode(Scheme.Pointer.WindowsAcceleration.self, from: json)
+        XCTAssertEqual(settings.displayScale, 126)
+        XCTAssertTrue(try XCTUnwrap(settings.enabled))
+    }
+
     func testDefaultsAndClamping() {
         let defaults = Scheme.Pointer.WindowsAcceleration()
         XCTAssertEqual(defaults.effectiveSensitivity, 10)
@@ -60,7 +67,21 @@ final class WindowsPointerBallisticsTests: XCTestCase {
         engine.reset()
         _ = engine.transform(dx: 1, dy: 1)
         XCTAssertEqual(engine.transform(dx: 0, dy: 1).y, 1)
-        XCTAssertEqual(engine.transform(dx: 1, dy: 0).x, 0)
+        // The still x axis kept its leftover fraction.
+        XCTAssertEqual(engine.transform(dx: 1, dy: 0).x, 1)
+    }
+
+    func testSlowAlternatingAxesStillMove() {
+        var engine = WindowsPointerBallistics()
+        var total = (x: Int64(0), y: Int64(0))
+        for _ in 0 ..< 10 {
+            let horizontal = engine.transform(dx: 1, dy: 0)
+            let vertical = engine.transform(dx: 0, dy: 1)
+            total.x += horizontal.x + vertical.x
+            total.y += horizontal.y + vertical.y
+        }
+        XCTAssertEqual(total.x, 5)
+        XCTAssertEqual(total.y, 5)
     }
 
     func testRadialGainAndPacketDependence() {
@@ -75,9 +96,8 @@ final class WindowsPointerBallisticsTests: XCTestCase {
     func testMotionAndEveryDragRewriteLocationAndDeltas() throws {
         for type: CGEventType in [.mouseMoved, .leftMouseDragged, .rightMouseDragged, .otherMouseDragged] {
             let transformer = WindowsPointerBallisticsTransformer(
-                settings: .init(),
                 displayBounds: { [] },
-                isReady: { _ in true }
+                activeSettings: { _ in .init(enabled: true) }
             )
             let event = try XCTUnwrap(CGEvent(source: nil))
             event.type = type
@@ -132,7 +152,7 @@ final class WindowsPointerBallisticsTests: XCTestCase {
     }
 
     func testUnidentifiedOrUnpreparedDevicePassesThroughWithoutDoubleAcceleration() throws {
-        let transformer = WindowsPointerBallisticsTransformer(settings: .init()) { [] }
+        let transformer = WindowsPointerBallisticsTransformer { [] }
         let event = try XCTUnwrap(CGEvent(source: nil))
         event.type = .mouseMoved
         event.location = CGPoint(x: 110, y: 100)
@@ -140,6 +160,24 @@ final class WindowsPointerBallisticsTests: XCTestCase {
         _ = transformer.transform(event, in: .init(device: nil))
         XCTAssertEqual(event.getIntegerValueField(.mouseEventDeltaX), 10)
         XCTAssertEqual(event.location, CGPoint(x: 110, y: 100))
+    }
+
+    func testCurveFollowsTheDeviceAppliedSettingsNotTheRoute() throws {
+        var applied: Scheme.Pointer.WindowsAcceleration? = .init(enabled: true, sensitivity: 10)
+        let transformer = WindowsPointerBallisticsTransformer(displayBounds: { [] }) { _ in applied }
+        func move() throws -> Int64 {
+            let event = try XCTUnwrap(CGEvent(source: nil))
+            event.type = .mouseMoved
+            event.location = CGPoint(x: 100, y: 100)
+            event.setIntegerValueField(.mouseEventDeltaX, value: 10)
+            _ = transformer.transform(event, in: .init(device: nil))
+            return event.getIntegerValueField(.mouseEventDeltaX)
+        }
+        let atDefault = try move()
+        applied = .init(enabled: true, sensitivity: 20)
+        XCTAssertGreaterThan(try move(), atDefault)
+        applied = nil
+        XCTAssertEqual(try move(), 10)
     }
 
     func testSensitivityQuantizationBoundsAndDefault() {

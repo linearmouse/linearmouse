@@ -41,6 +41,17 @@ final class EventTransformerManagerTests: XCTestCase {
         XCTAssertTrue(manager.pointerMotionRequirements.isEmpty)
     }
 
+    func testWindowsAccelerationForOneAppIsInEveryRoute() throws {
+        // The native baseline follows the frontmost app, so routes for other apps
+        // under the pointer must still be able to apply the curve.
+        ConfigurationState.shared.configuration = .init(schemes: [
+            Scheme(if: [.init(app: "com.example.Game")], pointer: .init(windowsAcceleration: .init(enabled: true)))
+        ])
+        let manager = makeManager()
+        let route = try XCTUnwrap(manager.get(withDevice: nil, withPid: nil, withDisplay: nil) as? [EventTransformer])
+        XCTAssertTrue(route.contains { $0 is WindowsPointerBallisticsTransformer })
+    }
+
     func testRightSwipeEnablesMotionOnlyForItsTriggerAndDisablesOnRelease() throws {
         for lockPointer in [false, true] {
             warpedPositions.removeAll()

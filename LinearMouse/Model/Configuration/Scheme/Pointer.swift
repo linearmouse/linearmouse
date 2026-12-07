@@ -182,3 +182,20 @@ extension Scheme.Pointer {
         }
     }
 }
+
+extension Scheme.Pointer.WindowsAcceleration {
+    /// A hand-edited fractional `displayScale` (such as 125.5) is rounded rather than
+    /// failing to decode, which would reject the whole configuration file.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        enabled = try container.decodeIfPresent(Bool.self, forKey: .enabled)
+        sensitivity = try container.decodeIfPresent(Double.self, forKey: .sensitivity)
+        if let scale = try? container.decodeIfPresent(Int.self, forKey: .displayScale) {
+            displayScale = scale
+        } else if let scale = try container.decodeIfPresent(Double.self, forKey: .displayScale) {
+            displayScale = scale.isFinite ? Int(min(max(scale, 0), 10_000).rounded()) : nil
+        } else {
+            displayScale = nil
+        }
+    }
+}

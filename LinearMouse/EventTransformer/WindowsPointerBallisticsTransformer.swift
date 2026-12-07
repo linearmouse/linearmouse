@@ -55,8 +55,15 @@ struct WindowsPointerBallistics {
         remainder: inout Double,
         previousSign: inout Double
     ) -> Int64 {
-        let sign = delta == 0 ? 0.0 : (delta > 0 ? 1.0 : -1.0)
-        if sign == 0 || sign != previousSign { remainder = 0 }
+        // A still axis keeps its leftover fraction, so slow diagonal motion adds up.
+        // Only a change of direction discards it.
+        guard delta != 0 else {
+            return 0
+        }
+        let sign = delta > 0 ? 1.0 : -1.0
+        if sign != previousSign {
+            remainder = 0
+        }
         previousSign = sign
         let total = delta * gain + remainder
         // Guard conversion against malformed synthetic event fields.
@@ -77,31 +84,41 @@ struct WindowsPointerBallistics {
     }
 }
 
+/// Added to every route while any scheme enables Windows acceleration. Whether and
+/// how it transforms comes from the device's applied pointer scheme, which follows
+/// the frontmost app like the native baseline does, not from the route's scheme.
 final class WindowsPointerBallisticsTransformer: EventTransformer, Deactivatable {
-    private var ballistics: WindowsPointerBallistics
+    private var ballistics: WindowsPointerBallistics?
+    private var settings: Scheme.Pointer.WindowsAcceleration?
     private let displayBounds: () -> [CGRect]
-    private let isReady: (Device?) -> Bool
+    private let activeSettings: (Device?) -> Scheme.Pointer.WindowsAcceleration?
 
     init(
-        settings: Scheme.Pointer.WindowsAcceleration,
         displayBounds: @escaping () -> [CGRect] = { ScreenManager.shared.displayBoundsSnapshot },
-        isReady: @escaping (Device?) -> Bool = { $0?.pointerSchemeState.isWindowsAccelerationReady == true }
+        activeSettings: @escaping (Device?) -> Scheme.Pointer.WindowsAcceleration? = {
+            $0?.pointerSchemeState.activeWindowsAcceleration
+        }
     ) {
-        ballistics = .init(settings: settings)
         self.displayBounds = displayBounds
-        self.isReady = isReady
+        self.activeSettings = activeSettings
     }
 
     func transform(_ event: CGEvent, in context: EventTransformerContext) -> CGEvent? {
         guard event.type.isPointerMotion else {
             return event
         }
-        guard isReady(context.device) else {
-            ballistics.reset(); return event
+        guard let current = activeSettings(context.device) else {
+            reset(); return event
+        }
+        if current != settings || ballistics == nil {
+            settings = current
+            ballistics = .init(settings: current)
         }
         let dx = event.getIntegerValueField(.mouseEventDeltaX)
         let dy = event.getIntegerValueField(.mouseEventDeltaY)
-        let output = ballistics.transform(dx: Double(dx), dy: Double(dy))
+        guard let output = ballistics?.transform(dx: Double(dx), dy: Double(dy)) else {
+            return event
+        }
         let base = CGPoint(x: event.location.x - CGFloat(dx), y: event.location.y - CGFloat(dy))
         event.setIntegerValueField(.mouseEventDeltaX, value: output.x)
         event.setIntegerValueField(.mouseEventDeltaY, value: output.y)
@@ -128,6 +145,11 @@ final class WindowsPointerBallisticsTransformer: EventTransformer, Deactivatable
             .min { hypot($0.x - point.x, $0.y - point.y) < hypot($1.x - point.x, $1.y - point.y) } ?? point
     }
 
-    func deactivate() { ballistics.reset() }
-    func reactivate() { ballistics.reset() }
+    private func reset() {
+        ballistics = nil
+        settings = nil
+    }
+
+    func deactivate() { reset() }
+    func reactivate() { reset() }
 }

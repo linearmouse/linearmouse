@@ -482,7 +482,8 @@ declare namespace Scheme {
       sensitivity?: number;
 
       /**
-       * @description The scale of the Windows display being matched, in percent.
+       * @description The scale of the Windows display being matched, in percent. Must be a whole number.
+       * @asType integer
        * @minimum 100
        * @maximum 500
        * @default 100

@@ -1553,10 +1553,10 @@
       "properties": {
         "displayScale": {
           "default": 100,
-          "description": "The scale of the Windows display being matched, in percent.",
+          "description": "The scale of the Windows display being matched, in percent. Must be a whole number.",
           "maximum": 500,
           "minimum": 100,
-          "type": "number"
+          "type": "integer"
         },
         "enabled": {
           "default": false,
