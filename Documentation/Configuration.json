@@ -1510,6 +1510,11 @@
           "maximum": 1,
           "minimum": 0,
           "title": "Pointer speed"
+        },
+        "windowsAcceleration": {
+          "$ref": "#/definitions/Scheme.Pointer.WindowsAcceleration",
+          "description": "Opt-in. When enabled, the Windows \"Enhance pointer precision\" curve replaces macOS pointer acceleration, and acceleration, speed and disableAcceleration do not take effect.",
+          "title": "Windows pointer acceleration"
         }
       },
       "type": "object"
@@ -1541,6 +1546,31 @@
       "required": [
         "input"
       ],
+      "type": "object"
+    },
+    "Scheme.Pointer.WindowsAcceleration": {
+      "additionalProperties": false,
+      "properties": {
+        "displayScale": {
+          "default": 100,
+          "description": "The scale of the Windows display being matched, in percent.",
+          "maximum": 500,
+          "minimum": 100,
+          "type": "number"
+        },
+        "enabled": {
+          "default": false,
+          "description": "If the value is true, the Windows pointer acceleration curve is used.",
+          "type": "boolean"
+        },
+        "sensitivity": {
+          "default": 10,
+          "description": "The Windows pointer speed. 10 matches the Windows default (6/11).",
+          "maximum": 20,
+          "minimum": 1,
+          "type": "number"
+        }
+      },
       "type": "object"
     },
     "Scheme.Scrolling": {

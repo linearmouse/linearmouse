@@ -1075,6 +1075,10 @@ class EventTransformerManager {
             eventTransformer.append(PointerRedirectsToScrollTransformer(redirect: redirectPointerToScroll))
         }
 
+        if let acceleration = scheme.pointer.windowsAcceleration, acceleration.enabled == true {
+            eventTransformer.append(WindowsPointerBallisticsTransformer(settings: acceleration))
+        }
+
         let route = TransformerRoute(
             transformer: eventTransformer,
             autoScroll: autoScrollTransformer,

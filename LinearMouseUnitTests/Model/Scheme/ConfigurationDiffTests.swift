@@ -95,4 +95,19 @@ final class ConfigurationDiffTests: XCTestCase {
         XCTAssertTrue(conditional.affectsEventTransformers)
         XCTAssertTrue(conditional.affectsFocusFollowsMouse)
     }
+
+    func testWindowsAccelerationInvalidatesRoutesForTogglesValuesAndRemoval() {
+        var enabled = Scheme(pointer: .init(windowsAcceleration: .init(enabled: true)))
+        XCTAssertTrue(diff(Scheme(), enabled).affectsEventTransformers)
+        var custom = enabled
+        custom.pointer.windowsAcceleration?.sensitivity = 15
+        XCTAssertTrue(diff(enabled, custom).affectsEventTransformers)
+        enabled = custom
+        custom.pointer.windowsAcceleration?.displayScale = 150
+        XCTAssertTrue(diff(enabled, custom).affectsEventTransformers)
+        enabled = custom
+        custom.pointer.windowsAcceleration?.enabled = false
+        XCTAssertTrue(diff(enabled, custom).affectsEventTransformers)
+        XCTAssertTrue(diff(custom, Scheme()).affectsEventTransformers)
+    }
 }

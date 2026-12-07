@@ -446,6 +446,12 @@ declare namespace Scheme {
     disableAcceleration?: boolean;
 
     /**
+     * @title Windows pointer acceleration
+     * @description Opt-in. When enabled, the Windows "Enhance pointer precision" curve replaces macOS pointer acceleration, and acceleration, speed and disableAcceleration do not take effect.
+     */
+    windowsAcceleration?: Pointer.WindowsAcceleration;
+
+    /**
      * @title Redirects to scroll
      * @description If the value is true, pointer movements will be redirected to scroll events.
      * @default false
@@ -460,6 +466,30 @@ declare namespace Scheme {
   };
 
   namespace Pointer {
+    type WindowsAcceleration = {
+      /**
+       * @description If the value is true, the Windows pointer acceleration curve is used.
+       * @default false
+       */
+      enabled?: boolean;
+
+      /**
+       * @description The Windows pointer speed. 10 matches the Windows default (6/11).
+       * @minimum 1
+       * @maximum 20
+       * @default 10
+       */
+      sensitivity?: number;
+
+      /**
+       * @description The scale of the Windows display being matched, in percent.
+       * @minimum 100
+       * @maximum 500
+       * @default 100
+       */
+      displayScale?: number;
+    };
+
     /**
      * @description A mouse button, optionally with modifier keys. The primary button requires at least one modifier key.
      */

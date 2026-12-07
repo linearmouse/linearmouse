@@ -18,6 +18,21 @@ extension Device: PointerSettingsTarget {}
 /// invalidates the snapshot, including when the next request returns to an older scheme.
 final class PointerSchemeApplicationState {
     private(set) var snapshot: Scheme?
+    private let readinessLock = NSLock()
+    private var windowsAccelerationReady = false
+
+    /// EventThread may transform only after the native 1:1 baseline succeeded.
+    var isWindowsAccelerationReady: Bool {
+        readinessLock.lock()
+        defer { readinessLock.unlock() }
+        return windowsAccelerationReady
+    }
+
+    private func setWindowsAccelerationReady(_ ready: Bool) {
+        readinessLock.lock()
+        windowsAccelerationReady = ready
+        readinessLock.unlock()
+    }
 
     @discardableResult
     func apply(_ scheme: Scheme, to target: PointerSettingsTarget) -> Bool {
@@ -28,6 +43,7 @@ final class PointerSchemeApplicationState {
             return false
         }
         snapshot = next
+        setWindowsAccelerationReady(next.pointer.windowsAcceleration?.enabled == true)
         return true
     }
 
@@ -46,6 +62,7 @@ final class PointerSchemeApplicationState {
     }
 
     func invalidate() {
+        setWindowsAccelerationReady(false)
         snapshot = nil
     }
 }
@@ -55,7 +72,25 @@ enum PointerSchemeApplier {
     static func apply(_ diff: SchemeDiff, to device: PointerSettingsTarget) -> Bool {
         let pointer = diff.current.pointer
         let disabled = pointer.disableAcceleration == true
-        let modeChanged = diff.changed(\.pointer.disableAcceleration)
+        let windowsEnabled = pointer.windowsAcceleration?.enabled == true
+        let windowsModeChanged = diff.previous == nil ||
+            (diff.previous?.pointer.windowsAcceleration?.enabled == true) != windowsEnabled
+        if windowsEnabled {
+            // Native linear tracking at 1 gives the transformer a 1:1 baseline.
+            // Legacy drivers use -1 to bypass both acceleration and sensitivity.
+            guard windowsModeChanged || diff.changed(\.pointer.disableAcceleration) ||
+                diff.changed(\.pointer.acceleration) || diff.changed(\.pointer.speed) else {
+                return true
+            }
+            if device.supportsLinearPointerScaling {
+                guard device.setDisablePointerAcceleration(true) else {
+                    return false
+                }
+                return device.setPointerAcceleration(1)
+            }
+            return device.setPointerAcceleration(-1)
+        }
+        let modeChanged = diff.changed(\.pointer.disableAcceleration) || windowsModeChanged
         if device.supportsLinearPointerScaling, modeChanged {
             guard device.setDisablePointerAcceleration(disabled) else {
                 return false
