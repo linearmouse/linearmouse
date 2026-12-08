@@ -241,13 +241,17 @@ class EventTransformerManager {
             }
         }
 
-        if let interaction = activeInteractions[deviceKey] {
+        for key in [deviceKey, .unidentified] {
+            guard let interaction = activeInteractions[key] else {
+                continue
+            }
             if let redirectTrigger = interaction.transformer as? PointerRedirectsToScrollTriggerTransformer {
                 redirectTrigger.deactivate()
-                activeInteractions[deviceKey] = nil
+                activeInteractions[key] = nil
                 deactivateRetiredRouteIfIdle(interaction.route)
                 didChange = true
-            } else if let routeRedirect = pointerRedirectsToScrollTrigger(in: interaction.route.transformer),
+            } else if key == deviceKey,
+                      let routeRedirect = pointerRedirectsToScrollTrigger(in: interaction.route.transformer),
                       routeRedirect.isToggledActive || routeRedirect.hasActiveInteraction {
                 routeRedirect.deactivate()
                 didChange = true

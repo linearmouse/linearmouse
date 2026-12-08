@@ -967,6 +967,12 @@ final class EventTransformerManagerTests: XCTestCase {
         scheme.pointer.redirectsToScroll = true
         scheme.pointer.redirectsToScrollTrigger = .init(input: .button(.mouse(3)))
         scheme.pointer.redirectsToScrollTriggerMode = .toggle
+        scheme.buttons.mappings = [
+            .init(
+                trigger: .init(input: .button(.mouse(4))),
+                outcomes: .init(shortPress: .arg0(.none))
+            )
+        ]
         ConfigurationState.shared.configuration = .init(schemes: [scheme])
 
         var activeDeviceID: Int32? = 1
@@ -976,6 +982,7 @@ final class EventTransformerManagerTests: XCTestCase {
             deviceIDForEvent: { _ in activeDeviceID }
         )
         let triggerButton = try XCTUnwrap(CGMouseButton(rawValue: 3))
+        let mappedButton = try XCTUnwrap(CGMouseButton(rawValue: 4))
         func send(_ event: CGEvent, deviceID: Int32?) -> CGEvent? {
             activeDeviceID = deviceID
             return manager.resolve(
@@ -1022,6 +1029,22 @@ final class EventTransformerManagerTests: XCTestCase {
         unidentifiedMove.setDoubleValueField(.mouseEventDeltaY, value: -10)
         XCTAssertNotNil(send(unidentifiedMove, deviceID: nil))
         XCTAssertEqual(postedEvents.count, 1)
+
+        // An unidentified held redirect lease (down without up) is also cleared on disconnect.
+        XCTAssertNil(try send(mouseEvent(type: .otherMouseDown, button: triggerButton), deviceID: nil))
+        XCTAssertEqual(manager.pointerMotionRequirements, .all)
+        manager.clearToggledPointerRedirect(forDeviceID: 99)
+        XCTAssertTrue(manager.pointerMotionRequirements.isEmpty)
+        XCTAssertNotNil(send(unidentifiedMove, deviceID: nil))
+        XCTAssertEqual(postedEvents.count, 1)
+
+        // An unidentified non-redirect mapping owner is left intact on disconnect.
+        XCTAssertNil(try send(mouseEvent(type: .otherMouseDown, button: mappedButton), deviceID: nil))
+        XCTAssertEqual(manager.pointerMotionRequirements, .all)
+        manager.clearToggledPointerRedirect(forDeviceID: 99)
+        XCTAssertEqual(manager.pointerMotionRequirements, .all)
+        XCTAssertNil(try send(mouseEvent(type: .otherMouseUp, button: mappedButton), deviceID: nil))
+        XCTAssertTrue(manager.pointerMotionRequirements.isEmpty)
     }
 
     func testStandaloneGestureDoesNotInterceptButtonMappingRecording() throws {
