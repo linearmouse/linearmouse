@@ -55,9 +55,9 @@ class PointerSettingsState: ObservableObject {
     private var subscriptions = Set<AnyCancellable>()
 
     /// Held while the user has picked a mode the configuration cannot represent
-    /// yet: `whileHoldingTrigger` before a trigger has been recorded, and
-    /// `always` while it waits to be confirmed. Cleared once the configuration
-    /// catches up, after which the mode is read back from the scheme.
+    /// yet: a trigger mode before a trigger has been recorded, and `always`
+    /// while it waits to be confirmed. Cleared once the configuration catches
+    /// up, after which the mode is read back from the scheme.
     @Published private var pendingRedirectsToScrollMode: RedirectsToScrollMode?
 
     /// Set while the "Always" confirmation is on screen.

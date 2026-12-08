@@ -576,6 +576,238 @@ final class EventTransformerManagerTests: XCTestCase {
         XCTAssertEqual(postedEvents.count, 1)
     }
 
+    func testDisablingRedirectsToScrollWhileTriggerIsHeldDoesNotReenterToggled() throws {
+        for mode in [
+            Scheme.Pointer.RedirectsToScrollTriggerMode.toggle,
+            Scheme.Pointer.RedirectsToScrollTriggerMode.sticky
+        ] {
+            var scheme = Scheme()
+            scheme.pointer.redirectsToScroll = true
+            scheme.pointer.redirectsToScrollTrigger = .init(input: .button(.mouse(3)))
+            scheme.pointer.redirectsToScrollTriggerMode = mode
+            ConfigurationState.shared.configuration = .init(schemes: [scheme])
+
+            let manager = makeManager()
+            let button = try XCTUnwrap(CGMouseButton(rawValue: 3))
+            func send(_ event: CGEvent) -> CGEvent? {
+                manager.resolve(
+                    withCGEvent: event,
+                    withSourcePid: nil,
+                    withTargetPid: nil,
+                    withMouseLocationPid: nil,
+                    withDisplay: nil
+                )
+                .transform(event) { _ in }
+            }
+
+            if mode == .sticky {
+                // First toggle on, then hold the sticky trigger to temporarily move the pointer.
+                XCTAssertNil(try send(mouseEvent(type: .otherMouseDown, button: button)))
+                XCTAssertNil(try send(mouseEvent(type: .otherMouseUp, button: button)))
+                XCTAssertEqual(manager.pointerMotionRequirements, .all)
+
+                XCTAssertNil(try send(mouseEvent(type: .otherMouseDown, button: button)))
+                let drag = try mouseEvent(type: .otherMouseDragged, button: button)
+                drag.setDoubleValueField(.mouseEventDeltaX, value: 25)
+                XCTAssertEqual(send(drag)?.type, .mouseMoved)
+            } else {
+                // Press the toggle trigger without releasing yet (`.togglingOn`).
+                XCTAssertNil(try send(mouseEvent(type: .otherMouseDown, button: button)))
+                XCTAssertEqual(manager.pointerMotionRequirements, .all)
+            }
+
+            // Disable redirects-to-scroll in configuration while the trigger is still down.
+            scheme.pointer.redirectsToScroll = false
+            ConfigurationState.shared.configuration = .init(schemes: [scheme])
+
+            // Release must still be consumed, but must NOT enter `.toggled`.
+            XCTAssertNil(try send(mouseEvent(type: .otherMouseUp, button: button)))
+            XCTAssertTrue(manager.pointerMotionRequirements.isEmpty)
+
+            let move = try mouseEvent(type: .mouseMoved, button: .left)
+            move.setDoubleValueField(.mouseEventDeltaY, value: -12)
+            XCTAssertNotNil(send(move))
+        }
+    }
+
+    func testToggledRedirectsToScrollUsesCurrentSchemeForNewButtonStreams() throws {
+        var displayA = Scheme()
+        displayA.if = [.init(display: "Display A")]
+        displayA.pointer.redirectsToScroll = true
+        displayA.pointer.redirectsToScrollTrigger = .init(input: .button(.mouse(3)))
+        displayA.pointer.redirectsToScrollTriggerMode = .toggle
+
+        var displayB = Scheme()
+        displayB.if = [.init(display: "Display B")]
+        displayB.pointer.redirectsToScroll = true
+        displayB.pointer.redirectsToScrollTrigger = .init(input: .button(.mouse(3)))
+        displayB.pointer.redirectsToScrollTriggerMode = .toggle
+        displayB.buttons.mappings = [
+            .init(
+                trigger: .init(input: .button(.mouse(4))),
+                outcomes: .init(shortPress: .arg0(.none))
+            )
+        ]
+
+        ConfigurationState.shared.configuration = .init(schemes: [displayA, displayB])
+
+        let manager = makeManager()
+        let triggerButton = try XCTUnwrap(CGMouseButton(rawValue: 3))
+        let mappedButton = try XCTUnwrap(CGMouseButton(rawValue: 4))
+        func send(_ event: CGEvent, display: String) -> CGEvent? {
+            manager.resolve(
+                withCGEvent: event,
+                withSourcePid: nil,
+                withTargetPid: nil,
+                withMouseLocationPid: nil,
+                withDisplay: display
+            )
+            .transform(event) { _ in }
+        }
+
+        // Toggle on in Display A.
+        XCTAssertNil(try send(mouseEvent(type: .otherMouseDown, button: triggerButton), display: "Display A"))
+        XCTAssertNil(try send(mouseEvent(type: .otherMouseUp, button: triggerButton), display: "Display A"))
+        XCTAssertEqual(manager.pointerMotionRequirements, .all)
+
+        // Move to Display B: scrolling stays active AND Display B's button 4 mapping (`.none`) runs.
+        let moveInB = try mouseEvent(type: .mouseMoved, button: .left)
+        moveInB.setDoubleValueField(.mouseEventDeltaY, value: -10)
+        XCTAssertNil(send(moveInB, display: "Display B"))
+        XCTAssertEqual(postedEvents.count, 1)
+
+        XCTAssertNil(try send(mouseEvent(type: .otherMouseDown, button: mappedButton), display: "Display B"))
+        XCTAssertNil(try send(mouseEvent(type: .otherMouseUp, button: mappedButton), display: "Display B"))
+        XCTAssertEqual(manager.pointerMotionRequirements, .all)
+
+        // Toggling off in Display B cleanly ends the toggled session.
+        XCTAssertNil(try send(mouseEvent(type: .otherMouseDown, button: triggerButton), display: "Display B"))
+        XCTAssertNil(try send(mouseEvent(type: .otherMouseUp, button: triggerButton), display: "Display B"))
+        XCTAssertTrue(manager.pointerMotionRequirements.isEmpty)
+
+        let afterOff = try mouseEvent(type: .mouseMoved, button: .left)
+        afterOff.setDoubleValueField(.mouseEventDeltaY, value: -10)
+        XCTAssertNotNil(send(afterOff, display: "Display B"))
+        XCTAssertEqual(postedEvents.count, 1)
+    }
+
+    func testRecordingCancellationDropsToggledMotionRequirements() throws {
+        defer { SettingsState.shared.endButtonMappingRecording() }
+
+        var scheme = Scheme()
+        scheme.pointer.redirectsToScroll = true
+        scheme.pointer.redirectsToScrollTrigger = .init(input: .button(.mouse(3)))
+        scheme.pointer.redirectsToScrollTriggerMode = .sticky
+        ConfigurationState.shared.configuration = .init(schemes: [scheme])
+
+        let manager = makeManager()
+        let triggerButton = try XCTUnwrap(CGMouseButton(rawValue: 3))
+        func send(_ event: CGEvent) -> CGEvent? {
+            manager.resolve(
+                withCGEvent: event,
+                withSourcePid: nil,
+                withTargetPid: nil,
+                withMouseLocationPid: nil,
+                withDisplay: nil
+            )
+            .transform(event) { _ in }
+        }
+
+        XCTAssertNil(try send(mouseEvent(type: .otherMouseDown, button: triggerButton)))
+        XCTAssertNil(try send(mouseEvent(type: .otherMouseUp, button: triggerButton)))
+        XCTAssertEqual(manager.pointerMotionRequirements, .all)
+
+        SettingsState.shared.beginButtonMappingRecording(sessionID: UUID())
+        XCTAssertNotNil(try send(mouseEvent(type: .otherMouseDown, button: triggerButton)))
+        XCTAssertTrue(manager.pointerMotionRequirements.isEmpty)
+    }
+
+    func testStickyTriggerPressedDuringMappingInteractionStaysRoutedUntilRelease() throws {
+        var displayA = Scheme()
+        displayA.if = [.init(display: "Display A")]
+        displayA.pointer.redirectsToScroll = true
+        displayA.pointer.redirectsToScrollTrigger = .init(input: .button(.mouse(3)))
+        displayA.pointer.redirectsToScrollTriggerMode = .sticky
+
+        var displayB = Scheme()
+        displayB.if = [.init(display: "Display B")]
+        displayB.pointer.redirectsToScroll = true
+        displayB.pointer.redirectsToScrollTrigger = .init(input: .button(.mouse(3)))
+        displayB.pointer.redirectsToScrollTriggerMode = .sticky
+        displayB.buttons.mappings = [
+            .init(
+                trigger: .init(input: .button(.mouse(4))),
+                outcomes: .init(shortPress: .arg0(.none))
+            )
+        ]
+
+        ConfigurationState.shared.configuration = .init(schemes: [displayA, displayB])
+
+        let manager = makeManager()
+        let triggerButton = try XCTUnwrap(CGMouseButton(rawValue: 3))
+        let mappedButton = try XCTUnwrap(CGMouseButton(rawValue: 4))
+        func send(_ event: CGEvent, display: String) -> CGEvent? {
+            manager.resolve(
+                withCGEvent: event,
+                withSourcePid: nil,
+                withTargetPid: nil,
+                withMouseLocationPid: nil,
+                withDisplay: display
+            )
+            .transform(event) { _ in }
+        }
+
+        // Toggle sticky scrolling on in Display A.
+        XCTAssertNil(try send(mouseEvent(type: .otherMouseDown, button: triggerButton), display: "Display A"))
+        XCTAssertNil(try send(mouseEvent(type: .otherMouseUp, button: triggerButton), display: "Display A"))
+        XCTAssertEqual(manager.pointerMotionRequirements, .all)
+
+        // In Display B, hold mapped button 4, then hold & drag sticky trigger 3, then release both.
+        XCTAssertNil(try send(mouseEvent(type: .otherMouseDown, button: mappedButton), display: "Display B"))
+        XCTAssertNil(try send(mouseEvent(type: .otherMouseDown, button: triggerButton), display: "Display B"))
+        let drag = try mouseEvent(type: .otherMouseDragged, button: triggerButton)
+        drag.setDoubleValueField(.mouseEventDeltaX, value: 25)
+        XCTAssertEqual(send(drag, display: "Display B")?.type, .mouseMoved)
+
+        // Release sticky trigger 3 while button 4 is still held: must consume up and restore scrolling.
+        XCTAssertNil(try send(mouseEvent(type: .otherMouseUp, button: triggerButton), display: "Display B"))
+        XCTAssertNil(try send(mouseEvent(type: .otherMouseUp, button: mappedButton), display: "Display B"))
+        XCTAssertEqual(manager.pointerMotionRequirements, .all)
+
+        let move = try mouseEvent(type: .mouseMoved, button: .left)
+        move.setDoubleValueField(.mouseEventDeltaY, value: -10)
+        XCTAssertNil(send(move, display: "Display B"))
+        XCTAssertEqual(postedEvents.count, 1)
+    }
+
+    func testPendingHoldTriggerDoesNotLeakWhenManagerIsDiscarded() throws {
+        var scheme = Scheme()
+        scheme.pointer.redirectsToScroll = true
+        scheme.pointer.redirectsToScrollTrigger = .init(input: .button(.mouse(3)))
+        ConfigurationState.shared.configuration = .init(schemes: [scheme])
+
+        weak var weakTrigger: PointerRedirectsToScrollTriggerTransformer?
+        try autoreleasepool {
+            let manager = makeManager()
+            let button = try XCTUnwrap(CGMouseButton(rawValue: 3))
+            let down = try mouseEvent(type: .otherMouseDown, button: button)
+            let resolution = manager.resolve(
+                withCGEvent: down,
+                withSourcePid: nil,
+                withTargetPid: nil,
+                withMouseLocationPid: nil,
+                withDisplay: nil
+            )
+            let transformers = resolution.transformer as? [EventTransformer] ?? [resolution.transformer]
+            weakTrigger = transformers.first { $0 is PointerRedirectsToScrollTriggerTransformer }
+                as? PointerRedirectsToScrollTriggerTransformer
+            XCTAssertNotNil(weakTrigger)
+            XCTAssertNil(resolution.transform(down) { _ in })
+        }
+
+        XCTAssertNil(weakTrigger)
+    }
+
     func testStandaloneGestureDoesNotInterceptButtonMappingRecording() throws {
         var gesture = Scheme.Buttons.Gesture()
         gesture.enabled = true

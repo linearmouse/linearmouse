@@ -4,10 +4,11 @@
 @testable import LinearMouse
 import XCTest
 
-/// The picker offers three modes, but the configuration still stores two
-/// fields. These cover the reading between them, including the combination
-/// that used to be reachable by clearing a trigger and silently meant
-/// "convert everything".
+/// The picker offers five modes backed by three stored fields
+/// (`redirectsToScroll`, `redirectsToScrollTrigger`, and
+/// `redirectsToScrollTriggerMode`). These cover the reading between them,
+/// including the combination that used to be reachable by clearing a trigger
+/// and silently meant "convert everything".
 final class PointerRedirectsToScrollModeTests: XCTestCase {
     private let trigger = Scheme.Trigger(input: .button(.mouse(3)))
 

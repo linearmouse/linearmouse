@@ -81,6 +81,10 @@ class EventTransformerManager {
     }
 
     private var activeInteractions = [InteractionKey: ActiveInteraction]()
+    /// Persistently toggled pointer-to-scroll transformers, tracked per physical
+    /// device independently of unfinished button-stream leases so new button
+    /// streams use the current Scheme's mappings and recognizers.
+    private var toggledPointerRedirects = [InteractionKey: PointerRedirectsToScrollTriggerTransformer]()
     /// Switching Spaces can select a different app route during one wheel stroke.
     /// Share its cooldown by physical device rather than by app/display configuration.
     private var scrollThrottles = [InteractionKey: ScrollActionThrottle]()
@@ -136,7 +140,9 @@ class EventTransformerManager {
     private var publishedMotionRequirements: PointerMotionRequirements = []
 
     var pointerMotionRequirements: PointerMotionRequirements {
-        if !activeInteractions.isEmpty || sharedAutoScrollTransformer?.needsPointerMotion == true {
+        if !activeInteractions.isEmpty
+            || !toggledPointerRedirects.isEmpty
+            || sharedAutoScrollTransformer?.needsPointerMotion == true {
             return .all
         }
         return configuredMotionRequirements
@@ -281,6 +287,10 @@ class EventTransformerManager {
             allowsUnidentifiedOwnerForIdentifiedSelection: isInteractionContinuation(cgEvent)
         )
         let effectiveSelection = selection.mergingDevice(from: activeInteraction?.1.selection)
+        let toggledRedirect = toggledPointerRedirect(
+            for: effectiveSelection,
+            allowsUnidentifiedOwnerForIdentifiedSelection: true
+        )
         let mouseButtonTransition = mouseButtonTransition(for: cgEvent)
 
         if sourcePid != nil, bypassEventsFromOtherApplications, !cgEvent.isLinearMouseSyntheticEvent {
@@ -291,7 +301,10 @@ class EventTransformerManager {
                 // route for this exceptional event so its preprocessing stays
                 // identical to the accepted press.
                 return drainingResolution(
-                    transformer: interaction.route.transformer,
+                    transformer: pinnedButtonTransformer(
+                        for: interaction,
+                        toggledRedirect: toggledRedirect?.1
+                    ),
                     interaction: interaction,
                     selection: effectiveSelection,
                     mouseButtonTransition: mouseButtonTransition
@@ -310,7 +323,10 @@ class EventTransformerManager {
             if let (_, interaction) = activeInteraction,
                interactionOwnsContinuation(cgEvent, interaction: interaction) {
                 return drainingResolution(
-                    transformer: interaction.route.transformer,
+                    transformer: pinnedButtonTransformer(
+                        for: interaction,
+                        toggledRedirect: toggledRedirect?.1
+                    ),
                     interaction: interaction,
                     selection: effectiveSelection,
                     mouseButtonTransition: mouseButtonTransition
@@ -340,7 +356,10 @@ class EventTransformerManager {
                 // button identities. Newly pressed, unclaimed buttons are pinned
                 // here as well so their pass-through down/up pair stays balanced.
                 return drainingResolution(
-                    transformer: interaction.route.transformer,
+                    transformer: pinnedButtonTransformer(
+                        for: interaction,
+                        toggledRedirect: toggledRedirect?.1
+                    ),
                     interaction: interaction,
                     selection: effectiveSelection,
                     mouseButtonTransition: mouseButtonTransition
@@ -350,37 +369,66 @@ class EventTransformerManager {
                 // Only manager-owned pass-through buttons remain. Keep their
                 // mouse stream pinned, but do not let the now-idle old mapping
                 // recognizer claim unrelated input from the latest Scheme.
+                var resolved = transformerWithoutInteractionTrackers(in: route)
+                if let (_, activeToggle) = toggledRedirect {
+                    resolved = transformer(
+                        in: resolved,
+                        withToggledPointerRedirect: activeToggle
+                    )
+                }
                 return drainingResolution(
-                    transformer: transformerWithoutInteractionTrackers(in: route),
+                    transformer: resolved,
                     interaction: interaction,
                     selection: effectiveSelection
                 )
             }
+            var resolved = transformer(
+                in: route,
+                replacingInteractionTrackersWith: interaction.transformer
+            )
+            if let (_, activeToggle) = toggledRedirect,
+               !sameTransformer(activeToggle, interaction.transformer) {
+                resolved = transformer(
+                    in: resolved,
+                    withToggledPointerRedirect: activeToggle
+                )
+            }
             return drainingResolution(
-                transformer: transformer(
-                    in: route,
-                    replacingInteractionTrackersWith: interaction.transformer
-                ),
+                transformer: resolved,
                 interaction: interaction,
                 selection: effectiveSelection
             )
         }
+        let resolvedTransformer: EventTransformer = if let (_, activeToggle) = toggledRedirect {
+            transformer(in: route.transformer, withToggledPointerRedirect: activeToggle)
+        } else {
+            route.transformer
+        }
         return resolution(
             for: route,
+            transformer: resolvedTransformer,
             selection: selection,
+            toggledRedirectKey: toggledRedirect?.0,
+            toggledRedirect: toggledRedirect?.1,
             mouseButtonTransition: mouseButtonTransition
         )
     }
 
     private func resolution(
         for route: TransformerRoute,
+        transformer: EventTransformer,
         selection: RouteSelection,
+        toggledRedirectKey: InteractionKey? = nil,
+        toggledRedirect: PointerRedirectsToScrollTriggerTransformer? = nil,
         mouseButtonTransition: MouseButtonTransition? = nil
     ) -> EventTransformerResolution {
+        // Do not strongly retain `transformer` or `toggledRedirect` here: a
+        // pending hold-mode press stores the deferred sink, which retains this
+        // completion and would otherwise form a retain cycle.
         EventTransformerResolution(
-            transformer: route.transformer,
+            transformer: transformer,
             context: .init(device: selection.device)
-        ) { [weak self, weak route] in
+        ) { [weak self, weak route, weak toggledRedirect] in
             guard let route else {
                 return
             }
@@ -388,6 +436,8 @@ class EventTransformerManager {
                 on: route,
                 selection: selection,
                 interactionKey: selection.interactionKey,
+                toggledRedirectKey: toggledRedirectKey,
+                toggledRedirect: toggledRedirect,
                 mouseButtonTransition: mouseButtonTransition
             )
         }
@@ -428,9 +478,18 @@ class EventTransformerManager {
         on route: TransformerRoute,
         selection: RouteSelection,
         interactionKey: InteractionKey,
+        toggledRedirectKey: InteractionKey? = nil,
+        toggledRedirect: PointerRedirectsToScrollTriggerTransformer? = nil,
         mouseButtonTransition: MouseButtonTransition? = nil
     ) {
         defer { publishPointerMotionRequirements() }
+        if let toggledRedirectKey, let toggledRedirect {
+            syncToggledPointerRedirect(
+                toggledRedirect,
+                fromKey: toggledRedirectKey,
+                selection: selection
+            )
+        }
         // A delayed down/up can return here after the initial resolution has
         // already established an owner. Update its lease instead of replacing
         // it and losing the other physical buttons pinned to that route.
@@ -443,8 +502,16 @@ class EventTransformerManager {
             )
             return
         }
-        guard let transformer = firstActiveInteractionTransformer(in: route.transformer) else {
+        let activeTransformer: EventTransformer? = if let toggledRedirect, toggledRedirect.hasActiveInteraction {
+            toggledRedirect
+        } else {
+            firstActiveInteractionTransformer(in: route.transformer)
+        }
+        guard let transformer = activeTransformer else {
             return
+        }
+        if let redirectTrigger = transformer as? PointerRedirectsToScrollTriggerTransformer {
+            removeToggledPointerRedirect(matching: redirectTrigger)
         }
         var pinnedMouseButtons = Set<CGMouseButton>()
         if case let .pressed(button) = mouseButtonTransition {
@@ -480,14 +547,36 @@ class EventTransformerManager {
             break
         }
 
+        updated.selection = selection
+        let updatedKey = selection.interactionKey
+
+        if let redirectTrigger = interaction.transformer as? PointerRedirectsToScrollTriggerTransformer {
+            if redirectTrigger.isToggledActive {
+                removeToggledPointerRedirect(matching: redirectTrigger)
+                toggledPointerRedirects[updatedKey] = redirectTrigger
+            } else if !redirectTrigger.hasActiveInteraction {
+                removeToggledPointerRedirect(matching: redirectTrigger)
+            }
+        } else if let (toggledKey, activeToggle) = toggledPointerRedirect(
+            for: selection,
+            allowsUnidentifiedOwnerForIdentifiedSelection: true
+        ) {
+            // Keep an injected scroll trigger routed alongside an active mapping
+            // interaction until the trigger button releases.
+            syncToggledPointerRedirect(
+                activeToggle,
+                fromKey: toggledKey,
+                selection: selection,
+                preserveWhileHeld: true
+            )
+        }
+
         guard hasActiveInteraction(in: interaction.transformer) || !updated.pinnedMouseButtons.isEmpty else {
             activeInteractions[interactionKey] = nil
             deactivateRetiredRouteIfIdle(interaction.route)
             return
         }
 
-        updated.selection = selection
-        let updatedKey = selection.interactionKey
         if interactionKey == .unidentified,
            updatedKey != .unidentified,
            activeInteractions[updatedKey] == nil {
@@ -496,6 +585,110 @@ class EventTransformerManager {
         } else {
             activeInteractions[interactionKey] = updated
         }
+    }
+
+    private func toggledPointerRedirect(
+        for selection: RouteSelection,
+        allowsUnidentifiedOwnerForIdentifiedSelection: Bool = false
+    ) -> (InteractionKey, PointerRedirectsToScrollTriggerTransformer)? {
+        let interactionKey = selection.interactionKey
+        if let transformer = toggledPointerRedirects[interactionKey] {
+            return (interactionKey, transformer)
+        }
+
+        if allowsUnidentifiedOwnerForIdentifiedSelection,
+           interactionKey != .unidentified,
+           let transformer = toggledPointerRedirects[.unidentified] {
+            return (.unidentified, transformer)
+        }
+
+        guard interactionKey == .unidentified,
+              toggledPointerRedirects.count == 1,
+              let entry = toggledPointerRedirects.first else {
+            return nil
+        }
+        return entry
+    }
+
+    private func syncToggledPointerRedirect(
+        _ redirectTrigger: PointerRedirectsToScrollTriggerTransformer,
+        fromKey key: InteractionKey,
+        selection: RouteSelection,
+        preserveWhileHeld: Bool = false
+    ) {
+        guard let current = toggledPointerRedirects[key], current === redirectTrigger else {
+            return
+        }
+
+        guard redirectTrigger.isToggledActive || (preserveWhileHeld && redirectTrigger.hasActiveInteraction) else {
+            toggledPointerRedirects[key] = nil
+            return
+        }
+
+        let updatedKey = selection.interactionKey
+        if key == .unidentified,
+           updatedKey != .unidentified,
+           toggledPointerRedirects[updatedKey] == nil {
+            toggledPointerRedirects[key] = nil
+            toggledPointerRedirects[updatedKey] = redirectTrigger
+        }
+    }
+
+    private func removeToggledPointerRedirect(matching redirectTrigger: PointerRedirectsToScrollTriggerTransformer) {
+        for (key, candidate) in toggledPointerRedirects where candidate === redirectTrigger {
+            toggledPointerRedirects[key] = nil
+        }
+    }
+
+    private func pinnedButtonTransformer(
+        for interaction: ActiveInteraction,
+        toggledRedirect: PointerRedirectsToScrollTriggerTransformer? = nil
+    ) -> EventTransformer {
+        if let redirectTrigger = interaction.transformer as? PointerRedirectsToScrollTriggerTransformer {
+            return transformer(in: interaction.route.transformer, withToggledPointerRedirect: redirectTrigger)
+        }
+        if let toggledRedirect {
+            return transformer(in: interaction.route.transformer, withToggledPointerRedirect: toggledRedirect)
+        }
+        return interaction.route.transformer
+    }
+
+    private func transformer(
+        in base: EventTransformer,
+        withToggledPointerRedirect toggledRedirect: PointerRedirectsToScrollTriggerTransformer
+    ) -> EventTransformer {
+        guard let transformers = base as? [EventTransformer] else {
+            if sameTransformer(base, toggledRedirect) {
+                return base
+            }
+            return [toggledRedirect, base]
+        }
+
+        if transformers.contains(where: { sameTransformer($0, toggledRedirect) }) {
+            return base
+        }
+
+        var result = [EventTransformer]()
+        var inserted = false
+        for transformer in transformers {
+            if transformer is PointerRedirectsToScrollTriggerTransformer {
+                if !inserted {
+                    result.append(toggledRedirect)
+                    inserted = true
+                }
+                continue
+            }
+            result.append(transformer)
+        }
+
+        if !inserted {
+            let insertionIndex = result.firstIndex {
+                $0 is ButtonMappingTransformer
+                    || $0 is ButtonMappingScrollRecordingTransformer
+            } ?? result.endIndex
+            result.insert(toggledRedirect, at: insertionIndex)
+        }
+        return result
     }
 
     private func activeInteraction(
@@ -1199,7 +1392,11 @@ class EventTransformerManager {
                     interactionTransformers: preservedInteractionTransformers(in: previous)
                 )
             } else {
-                deactivate(previous.transformer, excluding: preservedAutoScrollTransformer)
+                deactivate(
+                    previous.transformer,
+                    excluding: preservedAutoScrollTransformer,
+                    interactionTransformers: Array(toggledPointerRedirects.values)
+                )
             }
         }
 
@@ -1217,7 +1414,7 @@ class EventTransformerManager {
         let owned = activeInteractions.values
             .filter { $0.route.id == route.id }
             .map(\.transformer)
-        return owned + activeInteractionTransformers(in: route.transformer)
+        return owned + activeInteractionTransformers(in: route.transformer) + Array(toggledPointerRedirects.values)
     }
 
     private func deactivateRetiredRouteIfIdle(_ route: TransformerRoute) {
@@ -1231,16 +1428,27 @@ class EventTransformerManager {
         let preservedAutoScrollTransformer = sharedAutoScrollTransformer?.isAutoscrollActive == true
             ? sharedAutoScrollTransformer
             : nil
-        deactivate(route.transformer, excluding: preservedAutoScrollTransformer)
+        deactivate(
+            route.transformer,
+            excluding: preservedAutoScrollTransformer,
+            interactionTransformers: Array(toggledPointerRedirects.values)
+        )
     }
 
     private func invalidateConfigurationState() {
         resetScrollState()
+        for (key, redirectTrigger) in toggledPointerRedirects {
+            redirectTrigger.retireForConfigurationChange()
+            if !redirectTrigger.hasActiveInteraction {
+                toggledPointerRedirects[key] = nil
+            }
+        }
         for (key, interaction) in activeInteractions {
-            if interaction.pinnedMouseButtons.isEmpty,
-               let redirectTrigger = interaction.transformer as? PointerRedirectsToScrollTriggerTransformer {
-                redirectTrigger.deactivate()
-                activeInteractions[key] = nil
+            if let redirectTrigger = interaction.transformer as? PointerRedirectsToScrollTriggerTransformer {
+                redirectTrigger.retireForConfigurationChange()
+                if !redirectTrigger.hasActiveInteraction, interaction.pinnedMouseButtons.isEmpty {
+                    activeInteractions[key] = nil
+                }
             }
         }
         let oldAutoScroll = sharedAutoScrollTransformer
@@ -1317,6 +1525,10 @@ class EventTransformerManager {
         }
 
         sharedAutoScrollTransformer = nil
+        for redirectTrigger in toggledPointerRedirects.values {
+            redirectTrigger.deactivate()
+        }
+        toggledPointerRedirects.removeAll()
         activeInteractions.removeAll()
         activeRoute = nil
         eventTransformerCache.removeAllValues()

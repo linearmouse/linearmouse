@@ -28,7 +28,7 @@ final class PointerRedirectsToScrollTriggerTransformer {
 
     private struct Pending {
         var button: CGMouseButton
-        var press: DeferredEvent
+        var press: DeferredEvent?
         var pressedAt: UInt64
         var anchor: CGPoint
         var deltaX: Double = 0
@@ -104,16 +104,46 @@ final class PointerRedirectsToScrollTriggerTransformer {
         fallbackEventSink = eventSink
         self.redirect = redirect
     }
+
+    /// Whether scroll redirection is persistently toggled on with no trigger
+    /// button currently pressed.
+    var isToggledActive: Bool {
+        if case .toggled = state {
+            return true
+        }
+        return false
+    }
+
+    /// Cancels any active toggled session and ensures any currently pressed
+    /// toggle or sticky trigger consumes its matching release and finishes in
+    /// `.idle` rather than entering `.toggled`. Live hold gestures (`.holdingOn`
+    /// and `.pending(_, .hold)`) already finish in `.idle` on release, so they
+    /// are allowed to finish scrolling cleanly until the button is released.
+    func retireForConfigurationChange() {
+        switch state {
+        case .idle, .holdingOn, .suppressingRelease:
+            break
+        case .toggled:
+            state = .idle
+        case let .togglingOn(button), let .holdingOff(button):
+            state = .suppressingRelease(button)
+        case let .pending(pending, origin):
+            switch origin {
+            case .hold:
+                break
+            case .stickyFromIdle, .stickyFromToggled:
+                state = .suppressingRelease(pending.button)
+            }
+        }
+    }
 }
 
 extension PointerRedirectsToScrollTriggerTransformer: EventTransformer {
     var handlesPointerMotion: Bool {
-        switch state {
-        case .idle, .holdingOff, .suppressingRelease:
+        if case .idle = state {
             return false
-        case .pending, .holdingOn, .togglingOn, .toggled:
-            return true
         }
+        return true
     }
 
     func needsDeferredEventContinuation(for event: CGEvent) -> Bool {
@@ -161,14 +191,19 @@ extension PointerRedirectsToScrollTriggerTransformer: EventTransformer {
     private func makePending(
         button: CGMouseButton,
         event: CGEvent,
-        in context: EventTransformerContext
+        in context: EventTransformerContext,
+        capturePress: Bool
     ) -> Pending {
-        Pending(
-            button: button,
-            press: .init(
+        let press: DeferredEvent? = capturePress
+            ? .init(
                 event: event.copy() ?? event,
                 sink: context.deferredEventSink ?? fallbackEventSink
-            ),
+            )
+            : nil
+
+        return Pending(
+            button: button,
+            press: press,
             pressedAt: monotonicClock(),
             anchor: event.location
         )
@@ -185,11 +220,17 @@ extension PointerRedirectsToScrollTriggerTransformer: EventTransformer {
 
             switch mode {
             case .hold:
-                state = .pending(makePending(button: triggerButton, event: event, in: context), origin: .hold)
+                state = .pending(
+                    makePending(button: triggerButton, event: event, in: context, capturePress: true),
+                    origin: .hold
+                )
             case .toggle:
                 state = .togglingOn(triggerButton)
             case .sticky:
-                state = .pending(makePending(button: triggerButton, event: event, in: context), origin: .stickyFromIdle)
+                state = .pending(
+                    makePending(button: triggerButton, event: event, in: context, capturePress: false),
+                    origin: .stickyFromIdle
+                )
             }
             return nil
 
@@ -207,7 +248,7 @@ extension PointerRedirectsToScrollTriggerTransformer: EventTransformer {
                 return nil
             case .sticky:
                 state = .pending(
-                    makePending(button: triggerButton, event: event, in: context),
+                    makePending(button: triggerButton, event: event, in: context, capturePress: false),
                     origin: .stickyFromToggled
                 )
                 return nil
@@ -243,27 +284,28 @@ extension PointerRedirectsToScrollTriggerTransformer: EventTransformer {
 
             let heldNanoseconds = monotonicClock() &- pending.pressedAt
             let isClick = heldNanoseconds < clickDurationNanoseconds
+            let recording = SettingsState.shared.recording
 
             switch origin {
             case .hold:
                 state = .idle
-                guard isClick else {
+                guard isClick, let press = pending.press else {
                     return nil
                 }
 
                 // Replay through the deferred sink so the press and release reach
                 // the remaining stages and the system in order.
-                pending.press.sink(pending.press.event)
+                press.sink(press.event)
                 let releaseSink = context.deferredEventSink ?? fallbackEventSink
                 releaseSink(event.copy() ?? event)
                 return nil
 
             case .stickyFromIdle:
-                state = isClick ? .toggled : .idle
+                state = (!recording && isClick) ? .toggled : .idle
                 return nil
 
             case .stickyFromToggled:
-                state = isClick ? .idle : .toggled
+                state = (!recording && !isClick) ? .toggled : .idle
                 return nil
             }
 
@@ -280,15 +322,18 @@ extension PointerRedirectsToScrollTriggerTransformer: EventTransformer {
                 return event
             }
 
-            state = .toggled
+            state = SettingsState.shared.recording ? .idle : .toggled
             return nil
         }
     }
 
     private func handlePointerMoved(_ event: CGEvent) -> CGEvent? {
         switch state {
-        case .idle, .holdingOff, .suppressingRelease:
+        case .idle:
             return event
+
+        case let .holdingOff(button), let .suppressingRelease(button):
+            return normalizeSuppressedTriggerDrag(event, triggerButton: button)
 
         case var .pending(pending, origin):
             pending.deltaX += event.getDoubleValueField(.mouseEventDeltaX)
@@ -316,13 +361,39 @@ extension PointerRedirectsToScrollTriggerTransformer: EventTransformer {
 
             case .stickyFromToggled:
                 state = .holdingOff(pending.button)
+                return normalizeSuppressedTriggerDrag(event, triggerButton: pending.button)
+            }
+
+        case .holdingOn, .togglingOn:
+            redirect(event)
+            return nil
+
+        case .toggled:
+            // Match always-on redirects-to-scroll: only redirect plain pointer
+            // movement so dragging with other buttons (e.g. text selection) works.
+            guard event.type == .mouseMoved else {
                 return event
             }
 
-        case .holdingOn, .togglingOn, .toggled:
             redirect(event)
             return nil
         }
+    }
+
+    /// Rewrites drag events generated by the consumed trigger button into plain
+    /// `.mouseMoved` events so applications do not see orphaned drags without a
+    /// matching press/release.
+    private func normalizeSuppressedTriggerDrag(
+        _ event: CGEvent,
+        triggerButton: CGMouseButton
+    ) -> CGEvent {
+        guard event.type == triggerButton.fixedCGEventType(of: .otherMouseDragged),
+              MouseEventView(event).mouseButton == triggerButton else {
+            return event
+        }
+
+        event.type = .mouseMoved
+        return event
     }
 
     private func isMouseDown(_ event: CGEvent) -> Bool {
@@ -346,10 +417,12 @@ extension PointerRedirectsToScrollTriggerTransformer: EventTransformer {
 
 extension PointerRedirectsToScrollTriggerTransformer: EventTransformerInteractionTracking {
     var hasActiveInteraction: Bool {
-        if case .idle = state {
+        switch state {
+        case .idle, .toggled:
             return false
+        case .pending, .holdingOn, .togglingOn, .holdingOff, .suppressingRelease:
+            return true
         }
-        return true
     }
 }
 

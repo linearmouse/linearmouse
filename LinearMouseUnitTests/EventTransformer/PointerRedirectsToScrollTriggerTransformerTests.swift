@@ -293,35 +293,42 @@ final class PointerRedirectsToScrollTriggerTransformerTests: XCTestCase {
 
         XCTAssertNotNil(try transform(transformer, movedEvent()))
         XCTAssertFalse(transformer.hasActiveInteraction)
+        XCTAssertFalse(transformer.isToggledActive)
 
         // First press turns scrolling on immediately and consumes press and release.
         XCTAssertNil(try transform(transformer, buttonEvent(.otherMouseDown, button: 3)))
         XCTAssertTrue(transformer.hasActiveInteraction)
+        XCTAssertFalse(transformer.isToggledActive)
         XCTAssertTrue(transformer.handlesPointerMotion)
         XCTAssertNil(try transform(transformer, buttonEvent(.otherMouseDragged, button: 3, deltaY: 4)))
         XCTAssertEqual(redirectedEvents.count, 1)
 
         XCTAssertNil(try transform(transformer, buttonEvent(.otherMouseUp, button: 3)))
-        XCTAssertTrue(transformer.hasActiveInteraction)
+        XCTAssertFalse(transformer.hasActiveInteraction)
+        XCTAssertTrue(transformer.isToggledActive)
         XCTAssertTrue(transformer.handlesPointerMotion)
         XCTAssertTrue(sentEvents.isEmpty)
 
-        // Movement keeps scrolling after release, and other buttons pass through.
+        // Plain movement keeps scrolling after release, while other buttons and drags pass through.
         XCTAssertNil(try transform(transformer, movedEvent(deltaX: 2, deltaY: -8)))
         XCTAssertEqual(redirectedEvents.count, 2)
         XCTAssertNotNil(try transform(transformer, buttonEvent(.leftMouseDown, button: 0)))
+        XCTAssertNotNil(try transform(transformer, buttonEvent(.leftMouseDragged, button: 0, deltaY: 10)))
         XCTAssertNotNil(try transform(transformer, buttonEvent(.leftMouseUp, button: 0)))
-        XCTAssertTrue(transformer.hasActiveInteraction)
+        XCTAssertEqual(redirectedEvents.count, 2)
+        XCTAssertTrue(transformer.isToggledActive)
 
-        // Second press switches scrolling off immediately and consumes its release.
+        // Second press switches scrolling off immediately, normalizes trigger drags, and consumes release.
         XCTAssertNil(try transform(transformer, buttonEvent(.otherMouseDown, button: 3)))
         XCTAssertTrue(transformer.hasActiveInteraction)
-        XCTAssertFalse(transformer.handlesPointerMotion)
-        XCTAssertNotNil(try transform(transformer, buttonEvent(.otherMouseDragged, button: 3, deltaY: 5)))
+        XCTAssertFalse(transformer.isToggledActive)
+        let dragAfterOff = try transform(transformer, buttonEvent(.otherMouseDragged, button: 3, deltaY: 5))
+        XCTAssertEqual(dragAfterOff?.type, .mouseMoved)
         XCTAssertEqual(redirectedEvents.count, 2)
 
         XCTAssertNil(try transform(transformer, buttonEvent(.otherMouseUp, button: 3)))
         XCTAssertFalse(transformer.hasActiveInteraction)
+        XCTAssertFalse(transformer.isToggledActive)
         XCTAssertNotNil(try transform(transformer, movedEvent()))
         XCTAssertEqual(redirectedEvents.count, 2)
         XCTAssertTrue(sentEvents.isEmpty)
@@ -335,17 +342,18 @@ final class PointerRedirectsToScrollTriggerTransformerTests: XCTestCase {
 
         XCTAssertNil(try transform(transformer, buttonEvent(.leftMouseDown, button: 0, flags: .maskCommand)))
         XCTAssertNil(try transform(transformer, buttonEvent(.leftMouseUp, button: 0)))
-        XCTAssertTrue(transformer.hasActiveInteraction)
+        XCTAssertTrue(transformer.isToggledActive)
 
         // Plain left click passes through while toggled on.
         XCTAssertNotNil(try transform(transformer, buttonEvent(.leftMouseDown, button: 0)))
         XCTAssertNotNil(try transform(transformer, buttonEvent(.leftMouseUp, button: 0)))
-        XCTAssertTrue(transformer.hasActiveInteraction)
+        XCTAssertTrue(transformer.isToggledActive)
 
         // Matching Command + left click toggles scrolling off.
         XCTAssertNil(try transform(transformer, buttonEvent(.leftMouseDown, button: 0, flags: .maskCommand)))
         XCTAssertNil(try transform(transformer, buttonEvent(.leftMouseUp, button: 0)))
         XCTAssertFalse(transformer.hasActiveInteraction)
+        XCTAssertFalse(transformer.isToggledActive)
     }
 
     func testRecordingCancelsToggledRedirect() throws {
@@ -353,11 +361,12 @@ final class PointerRedirectsToScrollTriggerTransformerTests: XCTestCase {
 
         XCTAssertNil(try transform(transformer, buttonEvent(.otherMouseDown, button: 3)))
         XCTAssertNil(try transform(transformer, buttonEvent(.otherMouseUp, button: 3)))
-        XCTAssertTrue(transformer.hasActiveInteraction)
+        XCTAssertTrue(transformer.isToggledActive)
 
         SettingsState.shared.beginButtonMappingRecording(sessionID: UUID())
         XCTAssertNotNil(try transform(transformer, buttonEvent(.otherMouseDown, button: 3)))
         XCTAssertFalse(transformer.hasActiveInteraction)
+        XCTAssertFalse(transformer.isToggledActive)
     }
 
     func testStickyModeClickTogglesOnAndOff() throws {
@@ -372,7 +381,8 @@ final class PointerRedirectsToScrollTriggerTransformerTests: XCTestCase {
         advance(by: 0.2)
         XCTAssertNil(try transform(transformer, buttonEvent(.otherMouseUp, button: 3)))
 
-        XCTAssertTrue(transformer.hasActiveInteraction)
+        XCTAssertFalse(transformer.hasActiveInteraction)
+        XCTAssertTrue(transformer.isToggledActive)
         XCTAssertTrue(transformer.handlesPointerMotion)
         XCTAssertTrue(sentEvents.isEmpty)
         XCTAssertNil(try transform(transformer, movedEvent(deltaX: 1, deltaY: 2)))
@@ -384,6 +394,7 @@ final class PointerRedirectsToScrollTriggerTransformerTests: XCTestCase {
         XCTAssertNil(try transform(transformer, buttonEvent(.otherMouseUp, button: 3)))
 
         XCTAssertFalse(transformer.hasActiveInteraction)
+        XCTAssertFalse(transformer.isToggledActive)
         XCTAssertNotNil(try transform(transformer, movedEvent()))
         XCTAssertEqual(redirectedEvents.count, 1)
         XCTAssertTrue(sentEvents.isEmpty)
@@ -402,6 +413,7 @@ final class PointerRedirectsToScrollTriggerTransformerTests: XCTestCase {
         // Releasing after holding switches back off.
         XCTAssertNil(try transform(transformer, buttonEvent(.otherMouseUp, button: 3)))
         XCTAssertFalse(transformer.hasActiveInteraction)
+        XCTAssertFalse(transformer.isToggledActive)
         XCTAssertNotNil(try transform(transformer, movedEvent()))
         XCTAssertEqual(redirectedEvents.count, 2)
         XCTAssertTrue(sentEvents.isEmpty)
@@ -415,30 +427,48 @@ final class PointerRedirectsToScrollTriggerTransformerTests: XCTestCase {
         XCTAssertNil(try transform(transformer, buttonEvent(.otherMouseUp, button: 3)))
 
         XCTAssertFalse(transformer.hasActiveInteraction)
+        XCTAssertFalse(transformer.isToggledActive)
         XCTAssertTrue(redirectedEvents.isEmpty)
         XCTAssertTrue(sentEvents.isEmpty)
     }
 
-    func testStickyModeHoldFromOnSwitchesOffTemporarily() throws {
+    func testStickyModeOtherButtonDuringPendingFromOffReturnsToOff() throws {
+        let transformer = try makeTransformer(mode: .sticky)
+
+        XCTAssertNil(try transform(transformer, buttonEvent(.otherMouseDown, button: 3)))
+        XCTAssertNotNil(try transform(transformer, buttonEvent(.leftMouseDown, button: 0)))
+        XCTAssertNotNil(try transform(transformer, buttonEvent(.leftMouseUp, button: 0)))
+        XCTAssertNil(try transform(transformer, buttonEvent(.otherMouseUp, button: 3)))
+
+        XCTAssertFalse(transformer.hasActiveInteraction)
+        XCTAssertFalse(transformer.isToggledActive)
+    }
+
+    func testStickyModeHoldFromOnSwitchesOffTemporarilyAndNormalizesTriggerDrags() throws {
         let transformer = try makeTransformer(mode: .sticky)
 
         // Click to toggle scrolling on.
         XCTAssertNil(try transform(transformer, buttonEvent(.otherMouseDown, button: 3)))
         XCTAssertNil(try transform(transformer, buttonEvent(.otherMouseUp, button: 3)))
-        XCTAssertTrue(transformer.hasActiveInteraction)
+        XCTAssertTrue(transformer.isToggledActive)
 
         // Hold and move past tolerance to temporarily return to normal pointer movement.
         XCTAssertNil(try transform(transformer, buttonEvent(.otherMouseDown, button: 3)))
-        XCTAssertNil(try transform(transformer, movedEvent(deltaX: 0, deltaY: 6)))
+        XCTAssertNil(try transform(transformer, buttonEvent(.otherMouseDragged, button: 3, deltaX: 0, deltaY: 6)))
         XCTAssertTrue(redirectedEvents.isEmpty)
-        XCTAssertNotNil(try transform(transformer, movedEvent(deltaX: 0, deltaY: 6)))
-        XCTAssertFalse(transformer.handlesPointerMotion)
-        XCTAssertNotNil(try transform(transformer, movedEvent(deltaX: 3, deltaY: 3)))
+        let crossed = try transform(transformer, buttonEvent(.otherMouseDragged, button: 3, deltaX: 0, deltaY: 6))
+        XCTAssertEqual(crossed?.type, .mouseMoved)
+        let continued = try transform(transformer, buttonEvent(.otherMouseDragged, button: 3, deltaX: 3, deltaY: 3))
+        XCTAssertEqual(continued?.type, .mouseMoved)
+        // Unrelated drags (e.g. left mouse dragging while holding sticky trigger) keep their type.
+        let leftDrag = try transform(transformer, buttonEvent(.leftMouseDragged, button: 0, deltaX: 5, deltaY: 5))
+        XCTAssertEqual(leftDrag?.type, .leftMouseDragged)
         XCTAssertTrue(redirectedEvents.isEmpty)
 
         // Releasing switches back to scrolling.
         XCTAssertNil(try transform(transformer, buttonEvent(.otherMouseUp, button: 3)))
-        XCTAssertTrue(transformer.hasActiveInteraction)
+        XCTAssertFalse(transformer.hasActiveInteraction)
+        XCTAssertTrue(transformer.isToggledActive)
         XCTAssertTrue(transformer.handlesPointerMotion)
         XCTAssertNil(try transform(transformer, movedEvent(deltaX: 4, deltaY: 5)))
         XCTAssertEqual(redirectedEvents.count, 1)
@@ -457,7 +487,7 @@ final class PointerRedirectsToScrollTriggerTransformerTests: XCTestCase {
         advance(by: 0.5)
         XCTAssertNotNil(try transform(transformer, movedEvent(deltaX: 2, deltaY: 2)))
         XCTAssertNil(try transform(transformer, buttonEvent(.otherMouseUp, button: 3)))
-        XCTAssertTrue(transformer.hasActiveInteraction)
+        XCTAssertTrue(transformer.isToggledActive)
         XCTAssertNil(try transform(transformer, movedEvent(deltaX: 1, deltaY: 1)))
         XCTAssertEqual(redirectedEvents.count, 1)
 
@@ -465,6 +495,68 @@ final class PointerRedirectsToScrollTriggerTransformerTests: XCTestCase {
         XCTAssertNotNil(try transform(transformer, buttonEvent(.leftMouseDown, button: 0)))
         XCTAssertNotNil(try transform(transformer, buttonEvent(.leftMouseUp, button: 0)))
         XCTAssertNil(try transform(transformer, buttonEvent(.otherMouseUp, button: 3)))
-        XCTAssertTrue(transformer.hasActiveInteraction)
+        XCTAssertTrue(transformer.isToggledActive)
+    }
+
+    func testStickyModeWithModifiersAndRecordingCancellationOnRelease() throws {
+        let transformer = try makeTransformer(
+            .init(input: .button(.mouse(3)), modifiers: [.option]),
+            mode: .sticky
+        )
+
+        // Wrong modifier passes through.
+        XCTAssertNotNil(try transform(transformer, buttonEvent(.otherMouseDown, button: 3)))
+        XCTAssertNotNil(try transform(transformer, buttonEvent(.otherMouseUp, button: 3)))
+        XCTAssertFalse(transformer.isToggledActive)
+
+        // Matching modifier toggles on.
+        XCTAssertNil(try transform(transformer, buttonEvent(.otherMouseDown, button: 3, flags: .maskAlternate)))
+        XCTAssertNil(try transform(transformer, buttonEvent(.otherMouseUp, button: 3)))
+        XCTAssertTrue(transformer.isToggledActive)
+
+        // Hold to temporarily move pointer, start recording while held, then release -> immediately idle.
+        XCTAssertNil(try transform(transformer, buttonEvent(.otherMouseDown, button: 3, flags: .maskAlternate)))
+        XCTAssertNotNil(try transform(transformer, movedEvent(deltaX: 20, deltaY: 0)))
+        SettingsState.shared.beginButtonMappingRecording(sessionID: UUID())
+        XCTAssertNil(try transform(transformer, buttonEvent(.otherMouseUp, button: 3)))
+        XCTAssertFalse(transformer.hasActiveInteraction)
+        XCTAssertFalse(transformer.isToggledActive)
+    }
+
+    func testRetireForConfigurationChangeDrainsHeldStatesToIdle() throws {
+        // Toggle mode: retired while trigger is down in togglingOn.
+        let toggle = try makeTransformer(mode: .toggle)
+        XCTAssertNil(try transform(toggle, buttonEvent(.otherMouseDown, button: 3)))
+        toggle.retireForConfigurationChange()
+        XCTAssertTrue(toggle.hasActiveInteraction)
+        XCTAssertFalse(toggle.isToggledActive)
+        XCTAssertNil(try transform(toggle, buttonEvent(.otherMouseUp, button: 3)))
+        XCTAssertFalse(toggle.hasActiveInteraction)
+        XCTAssertFalse(toggle.isToggledActive)
+
+        // Sticky mode: retired while trigger is held in holdingOff.
+        let sticky = try makeTransformer(mode: .sticky)
+        XCTAssertNil(try transform(sticky, buttonEvent(.otherMouseDown, button: 3)))
+        XCTAssertNil(try transform(sticky, buttonEvent(.otherMouseUp, button: 3)))
+        XCTAssertTrue(sticky.isToggledActive)
+        XCTAssertNil(try transform(sticky, buttonEvent(.otherMouseDown, button: 3)))
+        XCTAssertNotNil(try transform(sticky, movedEvent(deltaX: 20, deltaY: 0)))
+        sticky.retireForConfigurationChange()
+        XCTAssertNil(try transform(sticky, buttonEvent(.otherMouseUp, button: 3)))
+        XCTAssertFalse(sticky.hasActiveInteraction)
+        XCTAssertFalse(sticky.isToggledActive)
+
+        // Hold mode: retiring during an active `.holdingOn` keeps scrolling until release, then ends in `.idle`.
+        let hold = try makeTransformer(mode: .hold)
+        XCTAssertNil(try transform(hold, buttonEvent(.otherMouseDown, button: 3)))
+        XCTAssertNil(try transform(hold, buttonEvent(.otherMouseDragged, button: 3, deltaY: 20)))
+        XCTAssertEqual(redirectedEvents.count, 1)
+        hold.retireForConfigurationChange()
+        XCTAssertTrue(hold.hasActiveInteraction)
+        XCTAssertNil(try transform(hold, buttonEvent(.otherMouseDragged, button: 3, deltaY: 15)))
+        XCTAssertEqual(redirectedEvents.count, 2)
+        XCTAssertNil(try transform(hold, buttonEvent(.otherMouseUp, button: 3)))
+        XCTAssertFalse(hold.hasActiveInteraction)
+        XCTAssertFalse(hold.isToggledActive)
     }
 }
