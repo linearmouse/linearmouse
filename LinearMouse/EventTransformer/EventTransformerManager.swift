@@ -92,20 +92,35 @@ class EventTransformerManager {
 
     private struct RouteSelection {
         var device: Device?
+        var deviceID: Int32?
         var process: ProcessIdentity?
         var display: String?
 
+        init(
+            device: Device?,
+            deviceID: Int32? = nil,
+            process: ProcessIdentity?,
+            display: String?
+        ) {
+            self.device = device
+            self.deviceID = deviceID ?? device?.id
+            self.process = process
+            self.display = display
+        }
+
         var interactionKey: InteractionKey {
-            device.map { .device($0.id) } ?? .unidentified
+            deviceID.map { .device($0) } ?? .unidentified
         }
 
         func mergingDevice(from previous: Self?) -> Self {
-            guard device == nil, let previousDevice = previous?.device else {
+            guard device == nil, deviceID == nil, let previous,
+                  previous.device != nil || previous.deviceID != nil else {
                 return self
             }
 
             return .init(
-                device: previousDevice,
+                device: previous.device,
+                deviceID: previous.deviceID,
                 process: process,
                 display: display
             )
@@ -159,13 +174,16 @@ class EventTransformerManager {
 
     private let warpPointer: (CGPoint) -> Void
     private let postEvent: (CGEvent, CGEventTapLocation) -> Void
+    private let deviceIDForEvent: ((CGEvent) -> Int32?)?
 
     init(
         warpPointer: @escaping (CGPoint) -> Void = { CGWarpMouseCursorPosition($0) },
-        postEvent: @escaping (CGEvent, CGEventTapLocation) -> Void = { $0.post(tap: $1) }
+        postEvent: @escaping (CGEvent, CGEventTapLocation) -> Void = { $0.post(tap: $1) },
+        deviceIDForEvent: ((CGEvent) -> Int32?)? = nil
     ) {
         self.warpPointer = warpPointer
         self.postEvent = postEvent
+        self.deviceIDForEvent = deviceIDForEvent
         ConfigurationState.shared
             .$configuration
             .removeDuplicates()
@@ -201,6 +219,44 @@ class EventTransformerManager {
     /// Called from `EventThread.onWillStop` on the event thread.
     func resetForRestart() {
         forceResetState()
+    }
+
+    func clearToggledPointerRedirect(forDeviceID deviceID: Int32) {
+        let cleanup: () -> Void = { [weak self] in
+            self?.clearToggledPointerRedirectOnCurrentThread(forDeviceID: deviceID)
+        }
+        if EventThread.shared.isCurrent || !EventThread.shared.perform(cleanup) {
+            cleanup()
+        }
+    }
+
+    private func clearToggledPointerRedirectOnCurrentThread(forDeviceID deviceID: Int32) {
+        var didChange = false
+        let deviceKey = InteractionKey.device(deviceID)
+
+        for key in [deviceKey, .unidentified] {
+            if let redirectTrigger = toggledPointerRedirects.removeValue(forKey: key) {
+                redirectTrigger.deactivate()
+                didChange = true
+            }
+        }
+
+        if let interaction = activeInteractions[deviceKey] {
+            if let redirectTrigger = interaction.transformer as? PointerRedirectsToScrollTriggerTransformer {
+                redirectTrigger.deactivate()
+                activeInteractions[deviceKey] = nil
+                deactivateRetiredRouteIfIdle(interaction.route)
+                didChange = true
+            } else if let routeRedirect = pointerRedirectsToScrollTrigger(in: interaction.route.transformer),
+                      routeRedirect.isToggledActive || routeRedirect.hasActiveInteraction {
+                routeRedirect.deactivate()
+                didChange = true
+            }
+        }
+
+        if didChange {
+            publishPointerMotionRequirements()
+        }
     }
 
     private static let sourceBundleIdentifierBypassSet: Set<String> = [
@@ -278,6 +334,7 @@ class EventTransformerManager {
         let pid = mouseLocationPid ?? targetPid
         let selection = RouteSelection(
             device: device,
+            deviceID: device?.id ?? deviceIDForEvent?(cgEvent),
             process: pid?.processIdentity,
             display: display
         )
@@ -343,6 +400,7 @@ class EventTransformerManager {
 
         let route = getRoute(
             withDevice: effectiveSelection.device,
+            withDeviceID: effectiveSelection.deviceID,
             withProcess: effectiveSelection.process,
             withDisplay: effectiveSelection.display,
             updateActiveRoute: true
@@ -365,15 +423,17 @@ class EventTransformerManager {
                     mouseButtonTransition: mouseButtonTransition
                 )
             }
+            let activeRedirect = toggledRedirect?.1
+                ?? activePointerRedirectsToScrollTrigger(in: interaction.route.transformer)
             if !hasActiveInteraction(in: interaction.transformer) {
                 // Only manager-owned pass-through buttons remain. Keep their
                 // mouse stream pinned, but do not let the now-idle old mapping
                 // recognizer claim unrelated input from the latest Scheme.
                 var resolved = transformerWithoutInteractionTrackers(in: route)
-                if let (_, activeToggle) = toggledRedirect {
+                if let activeRedirect {
                     resolved = transformer(
                         in: resolved,
-                        withToggledPointerRedirect: activeToggle
+                        withToggledPointerRedirect: activeRedirect
                     )
                 }
                 return drainingResolution(
@@ -386,11 +446,11 @@ class EventTransformerManager {
                 in: route,
                 replacingInteractionTrackersWith: interaction.transformer
             )
-            if let (_, activeToggle) = toggledRedirect,
-               !sameTransformer(activeToggle, interaction.transformer) {
+            if let activeRedirect,
+               !sameTransformer(activeRedirect, interaction.transformer) {
                 resolved = transformer(
                     in: resolved,
-                    withToggledPointerRedirect: activeToggle
+                    withToggledPointerRedirect: activeRedirect
                 )
             }
             return drainingResolution(
@@ -569,6 +629,10 @@ class EventTransformerManager {
                 selection: selection,
                 preserveWhileHeld: true
             )
+        } else if let routeRedirect = pointerRedirectsToScrollTrigger(in: interaction.route.transformer),
+                  routeRedirect.isToggledActive {
+            removeToggledPointerRedirect(matching: routeRedirect)
+            toggledPointerRedirects[updatedKey] = routeRedirect
         }
 
         guard hasActiveInteraction(in: interaction.transformer) || !updated.pinnedMouseButtons.isEmpty else {
@@ -637,6 +701,44 @@ class EventTransformerManager {
     private func removeToggledPointerRedirect(matching redirectTrigger: PointerRedirectsToScrollTriggerTransformer) {
         for (key, candidate) in toggledPointerRedirects where candidate === redirectTrigger {
             toggledPointerRedirects[key] = nil
+        }
+    }
+
+    private func pointerRedirectsToScrollTrigger(
+        in transformer: EventTransformer
+    ) -> PointerRedirectsToScrollTriggerTransformer? {
+        if let redirectTrigger = transformer as? PointerRedirectsToScrollTriggerTransformer {
+            return redirectTrigger
+        }
+        if let transformers = transformer as? [EventTransformer] {
+            for child in transformers {
+                if let found = pointerRedirectsToScrollTrigger(in: child) {
+                    return found
+                }
+            }
+        }
+        return nil
+    }
+
+    private func activePointerRedirectsToScrollTrigger(
+        in transformer: EventTransformer
+    ) -> PointerRedirectsToScrollTriggerTransformer? {
+        guard let redirectTrigger = pointerRedirectsToScrollTrigger(in: transformer),
+              redirectTrigger.isToggledActive || redirectTrigger.hasActiveInteraction else {
+            return nil
+        }
+        return redirectTrigger
+    }
+
+    private func retirePointerRedirectsToScrollTriggers(in transformer: EventTransformer) {
+        if let redirectTrigger = transformer as? PointerRedirectsToScrollTriggerTransformer {
+            redirectTrigger.retireForConfigurationChange()
+            return
+        }
+        if let transformers = transformer as? [EventTransformer] {
+            for child in transformers {
+                retirePointerRedirectsToScrollTriggers(in: child)
+            }
         }
     }
 
@@ -994,6 +1096,7 @@ class EventTransformerManager {
 
         let route = getRoute(
             withDevice: effectiveSelection.device,
+            withDeviceID: effectiveSelection.deviceID,
             withProcess: effectiveSelection.process,
             withDisplay: effectiveSelection.display,
             updateActiveRoute: true
@@ -1017,6 +1120,7 @@ class EventTransformerManager {
 
     private func getRoute(
         withDevice device: Device?,
+        withDeviceID deviceID: Int32? = nil,
         withProcess process: ProcessIdentity?,
         withDisplay display: String?,
         updateActiveRoute: Bool
@@ -1032,7 +1136,7 @@ class EventTransformerManager {
         }
 
         let cacheKey = CacheKey(
-            deviceID: device?.id,
+            deviceID: deviceID ?? device?.id,
             deviceMatcher: device.map { DeviceMatcher(activeOf: $0) },
             process: process,
             screen: display
@@ -1444,12 +1548,19 @@ class EventTransformerManager {
             }
         }
         for (key, interaction) in activeInteractions {
+            retirePointerRedirectsToScrollTriggers(in: interaction.route.transformer)
             if let redirectTrigger = interaction.transformer as? PointerRedirectsToScrollTriggerTransformer {
                 redirectTrigger.retireForConfigurationChange()
                 if !redirectTrigger.hasActiveInteraction, interaction.pinnedMouseButtons.isEmpty {
                     activeInteractions[key] = nil
                 }
             }
+        }
+        if let activeRoute {
+            retirePointerRedirectsToScrollTriggers(in: activeRoute.transformer)
+        }
+        for route in retiredRoutes.values {
+            retirePointerRedirectsToScrollTriggers(in: route.transformer)
         }
         let oldAutoScroll = sharedAutoScrollTransformer
         let preservedAutoScrollTransformer = oldAutoScroll?.isAutoscrollActive == true

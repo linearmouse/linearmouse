@@ -533,6 +533,11 @@ final class PointerRedirectsToScrollTriggerTransformerTests: XCTestCase {
         XCTAssertNil(try transform(toggle, buttonEvent(.otherMouseUp, button: 3)))
         XCTAssertFalse(toggle.hasActiveInteraction)
         XCTAssertFalse(toggle.isToggledActive)
+        // Once retired, new trigger presses pass through without toggling on.
+        XCTAssertNotNil(try transform(toggle, buttonEvent(.otherMouseDown, button: 3)))
+        XCTAssertNotNil(try transform(toggle, buttonEvent(.otherMouseUp, button: 3)))
+        XCTAssertFalse(toggle.hasActiveInteraction)
+        XCTAssertFalse(toggle.isToggledActive)
 
         // Sticky mode: retired while trigger is held in holdingOff.
         let sticky = try makeTransformer(mode: .sticky)
@@ -546,17 +551,50 @@ final class PointerRedirectsToScrollTriggerTransformerTests: XCTestCase {
         XCTAssertFalse(sticky.hasActiveInteraction)
         XCTAssertFalse(sticky.isToggledActive)
 
+        // Sticky mode: retired while trigger is held in holdingOn stops scrolling and drains release.
+        let stickyHold = try makeTransformer(mode: .sticky)
+        XCTAssertNil(try transform(stickyHold, buttonEvent(.otherMouseDown, button: 3)))
+        XCTAssertNil(try transform(stickyHold, buttonEvent(.otherMouseDragged, button: 3, deltaY: 20)))
+        XCTAssertEqual(redirectedEvents.count, 1)
+        stickyHold.retireForConfigurationChange()
+        XCTAssertTrue(stickyHold.hasActiveInteraction)
+        let normalizedDrag = try transform(stickyHold, buttonEvent(.otherMouseDragged, button: 3, deltaY: 15))
+        XCTAssertEqual(normalizedDrag?.type, .mouseMoved)
+        XCTAssertEqual(redirectedEvents.count, 1)
+        XCTAssertNil(try transform(stickyHold, buttonEvent(.otherMouseUp, button: 3)))
+        XCTAssertFalse(stickyHold.hasActiveInteraction)
+        XCTAssertFalse(stickyHold.isToggledActive)
+
         // Hold mode: retiring during an active `.holdingOn` keeps scrolling until release, then ends in `.idle`.
         let hold = try makeTransformer(mode: .hold)
         XCTAssertNil(try transform(hold, buttonEvent(.otherMouseDown, button: 3)))
         XCTAssertNil(try transform(hold, buttonEvent(.otherMouseDragged, button: 3, deltaY: 20)))
-        XCTAssertEqual(redirectedEvents.count, 1)
+        XCTAssertEqual(redirectedEvents.count, 2)
         hold.retireForConfigurationChange()
         XCTAssertTrue(hold.hasActiveInteraction)
         XCTAssertNil(try transform(hold, buttonEvent(.otherMouseDragged, button: 3, deltaY: 15)))
-        XCTAssertEqual(redirectedEvents.count, 2)
+        XCTAssertEqual(redirectedEvents.count, 3)
         XCTAssertNil(try transform(hold, buttonEvent(.otherMouseUp, button: 3)))
         XCTAssertFalse(hold.hasActiveInteraction)
         XCTAssertFalse(hold.isToggledActive)
+        // Once idle after retirement, new trigger presses pass through.
+        XCTAssertNotNil(try transform(hold, buttonEvent(.otherMouseDown, button: 3)))
+        XCTAssertNotNil(try transform(hold, buttonEvent(.otherMouseUp, button: 3)))
+        XCTAssertFalse(hold.hasActiveInteraction)
+    }
+
+    func testHoldModeLongHoldBelowMovementThresholdDiscardsWithoutScrolling() throws {
+        let transformer = try makeTransformer(mode: .hold)
+
+        XCTAssertNil(try transform(transformer, buttonEvent(.otherMouseDown, button: 3)))
+        advance(by: 0.6)
+        XCTAssertNil(try transform(transformer, buttonEvent(.otherMouseDragged, button: 3, deltaX: 3, deltaY: 0)))
+        XCTAssertTrue(redirectedEvents.isEmpty)
+        XCTAssertEqual(warpedPoints.count, 1)
+
+        XCTAssertNil(try transform(transformer, buttonEvent(.otherMouseUp, button: 3)))
+        XCTAssertTrue(redirectedEvents.isEmpty)
+        XCTAssertTrue(sentEvents.isEmpty)
+        XCTAssertFalse(transformer.hasActiveInteraction)
     }
 }

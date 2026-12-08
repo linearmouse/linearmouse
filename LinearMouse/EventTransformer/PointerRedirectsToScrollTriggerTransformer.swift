@@ -79,6 +79,7 @@ final class PointerRedirectsToScrollTriggerTransformer {
     private let fallbackEventSink: (CGEvent) -> Void
 
     private var state = State.idle
+    private var isRetiredForConfigurationChange = false
 
     /// Returns nil unless `trigger` is a valid redirects-to-scroll trigger.
     init?(
@@ -114,15 +115,21 @@ final class PointerRedirectsToScrollTriggerTransformer {
         return false
     }
 
-    /// Cancels any active toggled session and ensures any currently pressed
-    /// toggle or sticky trigger consumes its matching release and finishes in
-    /// `.idle` rather than entering `.toggled`. Live hold gestures (`.holdingOn`
-    /// and `.pending(_, .hold)`) already finish in `.idle` on release, so they
-    /// are allowed to finish scrolling cleanly until the button is released.
+    /// Cancels any active toggled session, stops any in-flight toggle or sticky
+    /// gesture by converting it to `.suppressingRelease` so its release is
+    /// consumed without entering `.toggled`, and prevents retired triggers from
+    /// starting a new gesture while their route remains pinned. Live `.hold`
+    /// gestures (`.holdingOn` and `.pending(_, .hold)`) finish in `.idle` on
+    /// release and are allowed to complete until the button is released.
     func retireForConfigurationChange() {
+        isRetiredForConfigurationChange = true
         switch state {
-        case .idle, .holdingOn, .suppressingRelease:
+        case .idle, .suppressingRelease:
             break
+        case let .holdingOn(button):
+            if mode == .sticky {
+                state = .suppressingRelease(button)
+            }
         case .toggled:
             state = .idle
         case let .togglingOn(button), let .holdingOff(button):
@@ -214,7 +221,8 @@ extension PointerRedirectsToScrollTriggerTransformer: EventTransformer {
 
         switch state {
         case .idle:
-            guard let triggerButton = matchesTrigger(event) else {
+            guard !isRetiredForConfigurationChange,
+                  let triggerButton = matchesTrigger(event) else {
                 return event
             }
 
@@ -342,8 +350,9 @@ extension PointerRedirectsToScrollTriggerTransformer: EventTransformer {
                 pending.bufferedMoves.append(event.copy() ?? event)
             }
 
-            let heldNanoseconds = monotonicClock() &- pending.pressedAt
-            guard pending.exceedsClickMovementTolerance || heldNanoseconds >= clickDurationNanoseconds else {
+            let heldPastClickDuration = origin != .hold
+                && (monotonicClock() &- pending.pressedAt) >= clickDurationNanoseconds
+            guard pending.exceedsClickMovementTolerance || heldPastClickDuration else {
                 state = .pending(pending, origin: origin)
                 // Dropping the event does not stop the cursor, so hold it at
                 // the press location until the gesture is decided.
