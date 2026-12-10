@@ -891,6 +891,7 @@ class DeviceManager: ObservableObject {
         receiverWakeHardwareSuspensions.removeValue(forKey: ObjectIdentifier(device))
         pointerDeviceToDevice.removeValue(forKey: pointerDevice)
         refreshVisibleDevices()
+        EventTransformerManager.shared.clearToggledPointerRedirect(forDeviceID: device.id)
 
         os_log(
             "Device removed: %{public}@",

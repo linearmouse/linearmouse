@@ -193,6 +193,10 @@ struct PointerSettings: View {
                         .tag(PointerSettingsState.RedirectsToScrollMode.off)
                     Text("While holding a trigger")
                         .tag(PointerSettingsState.RedirectsToScrollMode.whileHoldingTrigger)
+                    Text("Toggle with a trigger")
+                        .tag(PointerSettingsState.RedirectsToScrollMode.toggleWithTrigger)
+                    Text("Sticky trigger")
+                        .tag(PointerSettingsState.RedirectsToScrollMode.stickyTrigger)
                     Text("Always")
                         .tag(PointerSettingsState.RedirectsToScrollMode.always)
                 } label: {
@@ -204,7 +208,7 @@ struct PointerSettings: View {
                 .modifier(PickerViewModifier())
             }
 
-            if state.pointerRedirectsToScrollMode == .whileHoldingTrigger {
+            if state.pointerRedirectsToScrollMode.requiresTrigger {
                 pointerRedirectsToScrollTriggerControl
             }
 
@@ -291,9 +295,20 @@ struct PointerSettings: View {
                 Text("Record a trigger to start converting. Until then, pointer movement is left alone.")
                     .settingsDescriptionStyle()
             } else {
-                Text("Convert only while the trigger is held.")
+                pointerRedirectsToScrollTriggerDescription
                     .settingsDescriptionStyle()
             }
+        }
+    }
+
+    private var pointerRedirectsToScrollTriggerDescription: Text {
+        switch state.pointerRedirectsToScrollMode {
+        case .toggleWithTrigger:
+            return Text("Press the trigger to switch converting on and off.")
+        case .stickyTrigger:
+            return Text("Click the trigger to toggle converting on and off, or hold it to switch temporarily.")
+        case .off, .whileHoldingTrigger, .always:
+            return Text("Convert only while the trigger is held.")
         }
     }
 
