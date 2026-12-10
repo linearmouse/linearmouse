@@ -384,6 +384,60 @@ extension PointerSettingsState {
         pointerRedirectsToScrollTrigger?.isValidRedirectsToScrollTrigger ?? true
     }
 
+    var windowsAccelerationEnabled: Bool {
+        get { mergedScheme.pointer.windowsAcceleration?.enabled ?? false }
+        set { editWindowsAcceleration { $0.enabled = newValue } }
+    }
+
+    var windowsAccelerationSensitivity: Double {
+        get {
+            Scheme.Pointer.WindowsAcceleration
+                .normalizedSensitivity(mergedScheme.pointer.windowsAcceleration?.sensitivity)
+        }
+        set {
+            guard newValue.isFinite else {
+                return
+            }
+            editWindowsAcceleration {
+                $0.sensitivity = Scheme.Pointer.WindowsAcceleration.normalizedSensitivity(newValue)
+            }
+        }
+    }
+
+    var windowsAccelerationDisplayScale: Int {
+        get {
+            Scheme.Pointer.WindowsAcceleration
+                .normalizedDisplayScale(mergedScheme.pointer.windowsAcceleration?.displayScale)
+        }
+        set {
+            editWindowsAcceleration {
+                $0.displayScale = Scheme.Pointer.WindowsAcceleration.normalizedDisplayScale(newValue)
+            }
+        }
+    }
+
+    /// The display scales Windows offers, plus the configured one if it is not among them.
+    var windowsAccelerationDisplayScaleOptions: [Int] {
+        let options = [100, 125, 150, 175, 200, 225, 250, 300, 350]
+        let current = windowsAccelerationDisplayScale
+        return options.contains(current) ? options : (options + [current]).sorted()
+    }
+
+    var windowsAccelerationSensitivityFormatter: NumberFormatter {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = NumberFormatter.Style.decimal
+        formatter.roundingMode = NumberFormatter.RoundingMode.halfUp
+        formatter.maximumFractionDigits = 2
+        formatter.thousandSeparator = ""
+        return formatter
+    }
+
+    private func editWindowsAcceleration(_ edit: (inout Scheme.Pointer.WindowsAcceleration) -> Void) {
+        var value = scheme.pointer.windowsAcceleration ?? .init()
+        edit(&value)
+        scheme.pointer.windowsAcceleration = value
+    }
+
     var pointerAcceleration: Double {
         get {
             mergedScheme.pointer.acceleration?.unwrapped?.asTruncatedDouble
@@ -627,6 +681,7 @@ extension PointerSettingsState {
             pointer: Scheme.Pointer(
                 acceleration: .unset,
                 speed: .unset,
+                windowsAcceleration: windowsAccelerationEnabled ? .init(enabled: false) : nil,
                 disableAcceleration: false
             )
         )

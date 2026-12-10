@@ -215,6 +215,7 @@
         }
       }
     },
+    "(1–20, 10 matches the Windows default)" : {},
     "(active)" : {
       "localizations" : {
         "af" : {
@@ -21929,6 +21930,7 @@
         }
       }
     },
+    "Display scale" : {},
     "Distance" : {
       "localizations" : {
         "af" : {
@@ -54570,6 +54572,7 @@
         }
       }
     },
+    "Replaces macOS pointer acceleration and speed with the Windows “Enhance pointer precision” curve." : {},
     "Reset" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -64948,6 +64951,7 @@
         }
       }
     },
+    "Sensitivity" : {},
     "Settings" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -72895,6 +72899,7 @@
         }
       }
     },
+    "The scale of the Windows display you are matching." : {},
     "The trigger is already assigned." : {
       "localizations" : {
         "af" : {
@@ -76749,6 +76754,7 @@
         }
       }
     },
+    "Use Windows pointer acceleration (Beta)" : {},
     "Uses the same long-press threshold as button mappings." : {
       "comment" : "Explains the autoscroll long-press timing.",
       "localizations" : {

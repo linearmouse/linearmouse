@@ -1075,6 +1075,13 @@ class EventTransformerManager {
             eventTransformer.append(PointerRedirectsToScrollTransformer(redirect: redirectPointerToScroll))
         }
 
+        // The native baseline follows the frontmost app, while routes follow the
+        // app under the pointer, so the curve is added to every route and decides
+        // from the device's applied scheme.
+        if configuration.schemes.contains(where: { $0.pointer.windowsAcceleration?.enabled == true }) {
+            eventTransformer.append(WindowsPointerBallisticsTransformer())
+        }
+
         let route = TransformerRoute(
             transformer: eventTransformer,
             autoScroll: autoScrollTransformer,
