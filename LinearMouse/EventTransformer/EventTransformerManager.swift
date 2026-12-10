@@ -55,6 +55,11 @@ class EventTransformerManager {
     private var activeRoute: TransformerRoute?
     private var retiredRoutes = [UUID: TransformerRoute]()
     private var sharedAutoScrollTransformer: AutoScrollTransformer?
+    /// Every route with the same redirects-to-scroll trigger shares one
+    /// transformer, so a trigger held on one device also redirects pointer
+    /// movement from another device.
+    private var sharedPointerRedirectsToScrollTriggerTransformers =
+        [Scheme.Trigger: PointerRedirectsToScrollTriggerTransformer]()
 
     /// A stateful transformer remains alive until the interaction it claimed
     /// has fully drained. It is injected into the newest matching route so the
@@ -73,6 +78,13 @@ class EventTransformerManager {
     private enum MouseButtonTransition {
         case pressed(CGMouseButton)
         case released(CGMouseButton)
+
+        var button: CGMouseButton {
+            switch self {
+            case let .pressed(button), let .released(button):
+                button
+            }
+        }
     }
 
     private enum InteractionKey: Hashable {
@@ -153,13 +165,18 @@ class EventTransformerManager {
 
     private let warpPointer: (CGPoint) -> Void
     private let postEvent: (CGEvent, CGEventTapLocation) -> Void
+    private let isMouseButtonDown: (CGMouseButton) -> Bool
 
     init(
         warpPointer: @escaping (CGPoint) -> Void = { CGWarpMouseCursorPosition($0) },
-        postEvent: @escaping (CGEvent, CGEventTapLocation) -> Void = { $0.post(tap: $1) }
+        postEvent: @escaping (CGEvent, CGEventTapLocation) -> Void = { $0.post(tap: $1) },
+        isMouseButtonDown: @escaping (CGMouseButton) -> Bool = {
+            CGEventSource.buttonState(.combinedSessionState, button: $0)
+        }
     ) {
         self.warpPointer = warpPointer
         self.postEvent = postEvent
+        self.isMouseButtonDown = isMouseButtonDown
         ConfigurationState.shared
             .$configuration
             .removeDuplicates()
@@ -275,6 +292,10 @@ class EventTransformerManager {
             process: pid?.processIdentity,
             display: display
         )
+
+        if let transition = self.mouseButtonTransition(for: cgEvent) {
+            releaseStalePinnedButtons(except: transition.button)
+        }
 
         let activeInteraction = activeInteraction(
             for: selection,
@@ -443,7 +464,16 @@ class EventTransformerManager {
             )
             return
         }
-        guard let transformer = firstActiveInteractionTransformer(in: route.transformer) else {
+        // A transformer shared across routes, such as a redirects-to-scroll
+        // trigger held on a keyboard while a trackball moves, is already owned
+        // by the holding device's lease. Leasing it again for the borrowing
+        // device would leave two owners, and a release that arrives without a
+        // device could no longer find the holder.
+        guard let transformer = activeInteractionTransformers(in: route.transformer).first(where: { candidate in
+            !activeInteractions.contains { key, lease in
+                key != interactionKey && sameTransformer(lease.transformer, candidate)
+            }
+        }) else {
             return
         }
         var pinnedMouseButtons = Set<CGMouseButton>()
@@ -495,6 +525,37 @@ class EventTransformerManager {
             activeInteractions[updatedKey] = updated
         } else {
             activeInteractions[interactionKey] = updated
+        }
+    }
+
+    /// A button event without a sender is attributed to the last active device,
+    /// so with two devices in use a release can be credited to a different
+    /// device than its press. The press's lease then never sees the release and
+    /// keeps pointer motion tracking on. Drop pins for buttons that are no
+    /// longer held, and the lease with them once nothing else keeps it.
+    /// `current` is the button of the event being resolved, whose own state
+    /// may not be settled yet.
+    private func releaseStalePinnedButtons(except current: CGMouseButton) {
+        var changed = false
+        for (key, interaction) in activeInteractions {
+            let stale = interaction.pinnedMouseButtons.filter { $0 != current && !isMouseButtonDown($0) }
+            guard !stale.isEmpty else {
+                continue
+            }
+
+            changed = true
+            var updated = interaction
+            updated.pinnedMouseButtons.subtract(stale)
+            if updated.pinnedMouseButtons.isEmpty, !hasActiveInteraction(in: interaction.transformer) {
+                activeInteractions[key] = nil
+                deactivateRetiredRouteIfIdle(interaction.route)
+            } else {
+                activeInteractions[key] = updated
+            }
+        }
+
+        if changed {
+            publishPointerMotionRequirements()
         }
     }
 
@@ -570,20 +631,6 @@ class EventTransformerManager {
         default:
             return nil
         }
-    }
-
-    private func firstActiveInteractionTransformer(in transformer: EventTransformer) -> EventTransformer? {
-        if let tracker = transformer as? EventTransformerInteractionTracking, tracker.hasActiveInteraction {
-            return transformer
-        }
-        if let transformers = transformer as? [EventTransformer] {
-            for transformer in transformers {
-                if let active = firstActiveInteractionTransformer(in: transformer) {
-                    return active
-                }
-            }
-        }
-        return nil
     }
 
     private func activeInteractionTransformers(in transformer: EventTransformer) -> [EventTransformer] {
@@ -927,12 +974,7 @@ class EventTransformerManager {
         // click is replayed through the mappings instead.
         if scheme.pointer.redirectsToScroll == true,
            let trigger = scheme.pointer.redirectsToScrollTrigger,
-           let transformer = PointerRedirectsToScrollTriggerTransformer(
-               trigger: trigger,
-               warpPointer: warpPointer,
-               eventSink: { [postEvent] in postEvent($0, .cgSessionEventTap) },
-               redirect: redirectPointerToScroll
-           ) {
+           let transformer = pointerRedirectsToScrollTriggerTransformer(for: trigger) {
             eventTransformer.append(transformer)
         }
 
@@ -1099,6 +1141,26 @@ class EventTransformerManager {
         return route
     }
 
+    private func pointerRedirectsToScrollTriggerTransformer(
+        for trigger: Scheme.Trigger
+    ) -> PointerRedirectsToScrollTriggerTransformer? {
+        if let transformer = sharedPointerRedirectsToScrollTriggerTransformers[trigger] {
+            return transformer
+        }
+
+        guard let transformer = PointerRedirectsToScrollTriggerTransformer(
+            trigger: trigger,
+            warpPointer: warpPointer,
+            eventSink: { [postEvent] in postEvent($0, .cgSessionEventTap) },
+            redirect: redirectPointerToScroll
+        ) else {
+            return nil
+        }
+
+        sharedPointerRedirectsToScrollTriggerTransformers[trigger] = transformer
+        return transformer
+    }
+
     private var redirectPointerToScroll: (CGEvent) -> Void {
         { [warpPointer, postEvent] event in
             PointerRedirectsToScrollTransformer.redirectToScroll(
@@ -1263,6 +1325,10 @@ class EventTransformerManager {
 
         activeRoute = nil
         eventTransformerCache.removeAllValues()
+        // Keep a held trigger, so routes rebuilt for other devices still see
+        // the hold and its release still reaches it. Idle ones start fresh.
+        sharedPointerRedirectsToScrollTriggerTransformers = sharedPointerRedirectsToScrollTriggerTransformers
+            .filter(\.value.hasActiveInteraction)
 
         if preservedAutoScrollTransformer == nil {
             sharedAutoScrollTransformer = nil
@@ -1307,6 +1373,10 @@ class EventTransformerManager {
         for route in routesByID.values {
             deactivate(route.transformer, excluding: oldAutoScroll)
         }
+        for transformer in sharedPointerRedirectsToScrollTriggerTransformers.values {
+            transformer.deactivate()
+        }
+        sharedPointerRedirectsToScrollTriggerTransformers.removeAll()
 
         sharedAutoScrollTransformer = nil
         activeInteractions.removeAll()
