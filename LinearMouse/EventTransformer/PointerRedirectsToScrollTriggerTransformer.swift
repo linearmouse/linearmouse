@@ -10,6 +10,12 @@ import Foundation
 /// keeps its own function. Once the pointer moves past a small tolerance, or the
 /// button is held longer than a long press, the press is consumed: releasing it
 /// then never clicks, even if nothing was scrolled.
+///
+/// One instance is shared by every route with the same trigger, so holding the
+/// trigger on one device also redirects movement from another, such as a
+/// keyboard's mouse button with a trackball. The release is matched by button
+/// only: a button event without a sender is attributed to the last active
+/// device, which during the hold is usually the other device.
 final class PointerRedirectsToScrollTriggerTransformer {
     typealias Redirect = (CGEvent) -> Void
     typealias MonotonicClock = () -> UInt64
