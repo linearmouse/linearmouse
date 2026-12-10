@@ -106,7 +106,7 @@ extension PointerRedirectsToScrollTriggerTransformer: EventTransformer {
         }
 
         if isMouseUp(event) {
-            return handleMouseUp(event, in: context)
+            return handleMouseUp(event)
         }
 
         switch event.type {
@@ -152,7 +152,7 @@ extension PointerRedirectsToScrollTriggerTransformer: EventTransformer {
         }
     }
 
-    private func handleMouseUp(_ event: CGEvent, in context: EventTransformerContext) -> CGEvent? {
+    private func handleMouseUp(_ event: CGEvent) -> CGEvent? {
         switch state {
         case .idle:
             return event
@@ -168,11 +168,12 @@ extension PointerRedirectsToScrollTriggerTransformer: EventTransformer {
                 return nil
             }
 
-            // Replay through the deferred sink so the press and release reach
-            // the remaining stages and the system in order.
+            // Replay both halves through the press's deferred sink so they reach
+            // the remaining stages and the system in order, on one route. The
+            // release can arrive through another device's route, whose later
+            // stages never saw the press.
             pending.press.sink(pending.press.event)
-            let releaseSink = context.deferredEventSink ?? fallbackEventSink
-            releaseSink(event.copy() ?? event)
+            pending.press.sink(event.copy() ?? event)
             return nil
 
         case let .redirecting(button):

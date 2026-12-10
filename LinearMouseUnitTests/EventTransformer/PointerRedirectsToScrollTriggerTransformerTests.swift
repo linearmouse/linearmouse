@@ -262,6 +262,24 @@ final class PointerRedirectsToScrollTriggerTransformerTests: XCTestCase {
         XCTAssertTrue(sentEvents.isEmpty)
     }
 
+    func testReplayedClickSendsBothHalvesThroughThePressRoute() throws {
+        // With one transformer shared across routes, the release can arrive
+        // through another device's route, whose later stages never saw the press.
+        let transformer = try makeTransformer()
+        var pressRoute = [CGEventType]()
+        var releaseRoute = [CGEventType]()
+        let pressContext = EventTransformerContext(device: nil) { pressRoute.append($0.type) }
+        let releaseContext = EventTransformerContext(device: nil) { releaseRoute.append($0.type) }
+
+        XCTAssertNil(try transformer.transform(buttonEvent(.otherMouseDown, button: 3), in: pressContext))
+        advance(by: 0.2)
+        XCTAssertNil(try transformer.transform(buttonEvent(.otherMouseUp, button: 3), in: releaseContext))
+
+        XCTAssertEqual(pressRoute, [.otherMouseDown, .otherMouseUp])
+        XCTAssertTrue(releaseRoute.isEmpty)
+        XCTAssertTrue(sentEvents.isEmpty)
+    }
+
     func testReplayedClickReachesLaterStages() throws {
         final class Recorder: EventTransformer {
             var events = [CGEvent]()
