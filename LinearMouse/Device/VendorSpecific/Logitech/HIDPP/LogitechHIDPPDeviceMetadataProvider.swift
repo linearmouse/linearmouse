@@ -549,18 +549,20 @@ struct LogitechHIDPPDeviceMetadataProvider: VendorSpecificDeviceMetadataProvider
         let activeSlots = Set(discovery.connectionSnapshots.compactMap { slot, snapshot in
             snapshot.isConnected ? slot : nil
         }).union(discovery.liveReachableSlots)
-        let activeKinds = Dictionary(uniqueKeysWithValues: activeSlots.compactMap { slot -> (
-            UInt8,
-            ReceiverLogicalDeviceKind
-        )? in
-            guard let kind = resolveReceiverLogicalDeviceKind(
-                snapshotRaw: discovery.connectionSnapshots[slot]?.kind,
-                pairingRaw: discovery.observedSlotKinds[slot]
-            ) else {
-                return nil
+        let activeKinds = Dictionary(
+            uniqueKeysWithValues: activeSlots.compactMap { slot -> (
+                UInt8,
+                ReceiverLogicalDeviceKind
+            )? in
+                guard let kind = resolveReceiverLogicalDeviceKind(
+                    snapshotRaw: discovery.connectionSnapshots[slot]?.kind,
+                    pairingRaw: discovery.observedSlotKinds[slot]
+                ) else {
+                    return nil
+                }
+                return (slot, kind)
             }
-            return (slot, kind)
-        })
+        )
         let activeIdentities = discovery.identities.filter { activeSlots.contains($0.slot) }
 
         let normalizedSerial = LogitechStableSerial.normalize(device.serialNumber)
@@ -953,18 +955,20 @@ struct LogitechHIDPPDeviceMetadataProvider: VendorSpecificDeviceMetadataProvider
             snapshot.isConnected ? slot : nil
         }).union(slots.filter(\.hasLiveMetadata).map(\.slot))
         let candidatesBySlot = Dictionary(uniqueKeysWithValues: slots.map { ($0.slot, $0) })
-        let resolvedKinds = Dictionary(uniqueKeysWithValues: activeSlots.compactMap { slot -> (
-            UInt8,
-            ReceiverLogicalDeviceKind
-        )? in
-            guard let kind = resolveReceiverLogicalDeviceKind(
-                snapshotRaw: connectionSnapshots[slot]?.kind,
-                pairingRaw: candidatesBySlot[slot]?.kind
-            ) else {
-                return nil
+        let resolvedKinds = Dictionary(
+            uniqueKeysWithValues: activeSlots.compactMap { slot -> (
+                UInt8,
+                ReceiverLogicalDeviceKind
+            )? in
+                guard let kind = resolveReceiverLogicalDeviceKind(
+                    snapshotRaw: connectionSnapshots[slot]?.kind,
+                    pairingRaw: candidatesBySlot[slot]?.kind
+                ) else {
+                    return nil
+                }
+                return (slot, kind)
             }
-            return (slot, kind)
-        })
+        )
 
         let pointingSlotsWithCandidates = Set(activeSlots.filter { slot in
             guard resolvedKinds[slot]?.isPointingDevice == true,
@@ -5201,8 +5205,10 @@ final class LogitechReprogrammableControlsMonitor {
         )
     }
 
-    private func describeControlFlags(_ flags: LogitechHIDPPDeviceMetadataProvider.ReprogControlsV4
-        .ControlFlags) -> String {
+    private func describeControlFlags(
+        _ flags: LogitechHIDPPDeviceMetadataProvider.ReprogControlsV4
+            .ControlFlags
+    ) -> String {
         var parts = [String]()
         if flags.contains(.mouseButton) {
             parts.append("mse")
@@ -5228,8 +5234,10 @@ final class LogitechReprogrammableControlsMonitor {
         return parts.isEmpty ? "none" : parts.joined(separator: ",")
     }
 
-    private func describeReportingFlags(_ flags: LogitechHIDPPDeviceMetadataProvider.ReprogControlsV4
-        .ReportingFlags) -> String {
+    private func describeReportingFlags(
+        _ flags: LogitechHIDPPDeviceMetadataProvider.ReprogControlsV4
+            .ReportingFlags
+    ) -> String {
         var parts = [String]()
         if flags.contains(.diverted) {
             parts.append("diverted")
