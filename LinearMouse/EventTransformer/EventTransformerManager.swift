@@ -1022,12 +1022,16 @@ class EventTransformerManager {
                     animated: animatesVertical
                 ) == .lowResolution
             )
+            // A trailing closure would bind to `highResolutionWheelMultiplier`,
+            // the first closure parameter, not to `eventSink`.
+            // swiftlint:disable trailing_closure
             eventTransformer.append(GlideScrollingTransformer(
                 glide: glide,
                 modifierHandoff: glideHandoff,
                 normalizedWheels: normalizedWheels,
                 eventSink: { [postEvent] in postEvent($0, .cgSessionEventTap) }
             ))
+            // swiftlint:enable trailing_closure
         }
 
         if hasSmoothedScrolling {
