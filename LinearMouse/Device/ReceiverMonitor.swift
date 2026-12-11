@@ -472,19 +472,21 @@ struct ReceiverSlotStateStore {
         let connectedSlots = Set(discovery.connectionSnapshots.compactMap { slot, snapshot in
             snapshot.isConnected ? slot : nil
         }).union(discovery.liveReachableSlots)
-        let slotKinds = Dictionary(uniqueKeysWithValues: connectedSlots.compactMap { slot -> (
-            UInt8,
-            ReceiverLogicalDeviceKind
-        )? in
-            guard let kind = resolveReceiverLogicalDeviceKind(
-                snapshotRaw: discovery.connectionSnapshots[slot]?.kind,
-                pairingRaw: discovery.observedSlotKinds[slot]
-            )
-            else {
-                return nil
+        let slotKinds = Dictionary(
+            uniqueKeysWithValues: connectedSlots.compactMap { slot -> (
+                UInt8,
+                ReceiverLogicalDeviceKind
+            )? in
+                guard let kind = resolveReceiverLogicalDeviceKind(
+                    snapshotRaw: discovery.connectionSnapshots[slot]?.kind,
+                    pairingRaw: discovery.observedSlotKinds[slot]
+                )
+                else {
+                    return nil
+                }
+                return (slot, kind)
             }
-            return (slot, kind)
-        })
+        )
 
         for slot in connectedSlots {
             guard let kind = slotKinds[slot] else {

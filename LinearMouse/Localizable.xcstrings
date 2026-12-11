@@ -57,6 +57,12 @@
             "value" : "- %@"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "- %@"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -263,6 +269,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "(activo)"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(فعال)"
           }
         },
         "fi" : {
@@ -724,6 +736,33 @@
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%.1f píxeles"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@value@"
+          },
+          "substitutions" : {
+            "value" : {
+              "formatSpecifier" : "f",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%.1f پیکسل"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%.1f پیکسل"
                     }
                   }
                 }
@@ -1482,6 +1521,12 @@
             "value" : "%@ (%lld dispositivos)"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (%lld دستگاه)"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1688,6 +1733,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ o menos"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ یا کمتر"
           }
         },
         "fi" : {
@@ -1898,6 +1949,12 @@
             "value" : "%@ Ajustes…"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تنظیمات %@…"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2101,6 +2158,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "fa" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ (%2$@)"
@@ -2477,6 +2540,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%d líneas"
+                }
+              }
+            }
+          }
+        },
+        "fa" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%d خط"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%d خط"
                 }
               }
             }
@@ -3015,6 +3096,12 @@
             "value" : "Mueve el puntero en la dirección en la que quieres que se mueva el contenido."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نشانگر را در جهتی حرکت دهید که می‌خواهید محتوا حرکت کند."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3230,6 +3317,12 @@
             "value" : "Invertir dirección"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "معکوس کردن جهت"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3438,6 +3531,12 @@
             "value" : "⇧ (Mayúsculas)"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⇧ (Shift)"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3641,6 +3740,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌃ (Control)"
+          }
+        },
+        "fa" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "⌃ (Control)"
@@ -3854,6 +3959,12 @@
             "value" : "⌘ (Comando)"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘ (Command)"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4062,6 +4173,12 @@
             "value" : "⌥ (Opción)"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌥ (Option)"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4265,6 +4382,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "▾"
+          }
+        },
+        "fa" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "▾"
@@ -4482,6 +4605,12 @@
             "value" : "Acelerado"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شتاب‌دار"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4635,7 +4764,7 @@
       }
     },
     "Accessibility" : {
-      "comment" : "System permission pane name. Apple terminology where macOS supplies this language; English fallback for af, bs, my and sr, which have no corresponding macOS UI localization.",
+      "comment" : "System permission pane name. Apple terminology where macOS supplies this language; English fallback for af, bs, fa, my and sr, which have no corresponding macOS UI localization.",
       "extractionState" : "manual",
       "localizations" : {
         "af" : {
@@ -4696,6 +4825,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accesibilidad"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accessibility"
           }
         },
         "fi" : {
@@ -4904,6 +5039,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Acción"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عملکرد"
           }
         },
         "fi" : {
@@ -5115,6 +5256,12 @@
             "value" : "Adaptativo"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تطبیقی"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5321,6 +5468,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añadir asignación de botón"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افزودن نگاشت دکمه"
           }
         },
         "fi" : {
@@ -5531,6 +5684,12 @@
             "value" : "Todas las aplicaciones"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "همه برنامه‌ها"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5737,6 +5896,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todos los botones"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "همه دکمه‌ها"
           }
         },
         "fi" : {
@@ -5947,6 +6112,12 @@
             "value" : "Todas las pantallas"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "همه نمایشگرها"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6153,6 +6324,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todos los ratones"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "همه ماوس‌ها"
           }
         },
         "fi" : {
@@ -6363,6 +6540,12 @@
             "value" : "Todos los trackpads"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "همه ترک‌پدها"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6569,6 +6752,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Permitir rebote al desplazarse"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اجازه برگشت فنری پیمایش"
           }
         },
         "fi" : {
@@ -6786,6 +6975,12 @@
             "value" : "Cambiar orientación"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تغییر جهت"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6992,6 +7187,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Siempre"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "همیشه"
           }
         },
         "fi" : {
@@ -7203,6 +7404,12 @@
             "value" : "¿Convertir siempre el movimiento del puntero en eventos de desplazamiento?"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حرکت نشانگر همیشه به رویدادهای پیمایش تبدیل شود؟"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7409,6 +7616,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar siempre"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "همیشه نمایش داده شود"
           }
         },
         "fi" : {
@@ -7620,6 +7833,12 @@
             "value" : "y"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "و"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7827,6 +8046,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ventanas de la aplicación"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پنجره‌های برنامه"
           }
         },
         "fi" : {
@@ -8037,6 +8262,12 @@
             "value" : "Se aplica a todos los ratones."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برای همه ماوس‌ها اعمال می‌شود."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8243,6 +8474,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se aplica a todos los trackpads."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برای همه ترک‌پدها اعمال می‌شود."
           }
         },
         "fi" : {
@@ -8453,6 +8690,12 @@
             "value" : "Aplicar a"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اعمال برای"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8659,6 +8902,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aplicando..."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "در حال اعمال..."
           }
         },
         "fi" : {
@@ -8869,6 +9118,12 @@
             "value" : "Asignar acciones a botones y gestos"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختصاص عملکرد به دکمه‌ها و ژست‌ها"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9075,6 +9330,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "auto"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خودکار"
           }
         },
         "fi" : {
@@ -9285,6 +9546,12 @@
             "value" : "Cambiar automáticamente al dispositivo activo"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تغییر خودکار به دستگاه فعال"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9491,6 +9758,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sigue automáticamente el dispositivo que está activo actualmente."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دستگاهی که در حال حاضر فعال است به‌طور خودکار دنبال می‌شود."
           }
         },
         "fi" : {
@@ -9702,6 +9975,12 @@
             "value" : "Desplazamiento automático"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیمایش خودکار"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9909,6 +10188,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Volver"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بازگشت"
           }
         },
         "fi" : {
@@ -10119,6 +10404,12 @@
             "value" : "Botón atrás"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دکمه بازگشت"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10325,6 +10616,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aumento y liberación equilibrados."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شتاب‌گیری و رها شدن متعادل."
           }
         },
         "fi" : {
@@ -10535,6 +10832,12 @@
             "value" : "Baterías"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "باتری‌ها"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10741,6 +11044,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Batería %@"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "باتری %@"
           }
         },
         "fi" : {
@@ -10951,6 +11260,12 @@
             "value" : "Comportamiento"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رفتار"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11157,6 +11472,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Informe de error"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "گزارش باگ"
           }
         },
         "fi" : {
@@ -11368,6 +11689,12 @@
             "value" : "Clic botón #%lld"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کلیک دکمه #%lld"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11575,6 +11902,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Botón %d"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دکمه %d"
           }
         },
         "fi" : {
@@ -11786,6 +12119,12 @@
             "value" : "Asignaciones de botones"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نگاشت دکمه‌ها"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11993,6 +12332,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Botones"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دکمه‌ها"
           }
         },
         "fi" : {
@@ -12203,6 +12548,12 @@
             "value" : "Por líneas"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بر اساس خط"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12411,6 +12762,12 @@
             "value" : "Por píxeles"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بر اساس پیکسل"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12617,6 +12974,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Evitar eventos de otras aplicaciones"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عدم تغییر رویدادهای برنامه‌های دیگر"
           }
         },
         "fi" : {
@@ -12835,6 +13198,12 @@
             "value" : "Llamado %@ en versiones anteriores de macOS."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "در نسخه‌های قبلی macOS با نام %@ شناخته می‌شد."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13041,6 +13410,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancelar"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لغو"
           }
         },
         "fi" : {
@@ -13258,6 +13633,12 @@
             "value" : "Cambiar velocidad"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تغییر سرعت"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13464,6 +13845,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscar actualizaciones automáticamente"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بررسی خودکار به‌روزرسانی‌ها"
           }
         },
         "fi" : {
@@ -13674,6 +14061,12 @@
             "value" : "Buscar actualizaciones…"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بررسی به‌روزرسانی…"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13880,6 +14273,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige un ajuste preestablecido de sensación."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یک پیش‌تنظیم حس‌وحال انتخاب کنید."
           }
         },
         "fi" : {
@@ -14090,6 +14489,12 @@
             "value" : "Elige un disparador de botón del ratón. No se permite el clic izquierdo sin teclas modificadoras."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یک فعال‌ساز دکمه ماوس انتخاب کنید. کلیک چپ بدون کلیدهای تغییردهنده مجاز نیست."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14296,6 +14701,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clásico"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کلاسیک"
           }
         },
         "fi" : {
@@ -14507,6 +14918,12 @@
             "value" : "Borrar"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پاک کردن"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14713,6 +15130,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Haz clic y suelta para mantener activo el desplazamiento automático, o mantén presionado y arrastra para desplazarte solo hasta que sueltes."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برای فعال نگه داشتن پیمایش خودکار کلیک کنید و رها کنید، یا نگه دارید و بکشید تا فقط تا زمان رها کردن پیمایش شود."
           }
         },
         "fi" : {
@@ -14923,6 +15346,12 @@
             "value" : "Haz clic en el disparador una vez para entrar en el desplazamiento automático, muévete en cualquier dirección para desplazarte y luego haz clic de nuevo para salir."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برای ورود به پیمایش خودکار یک بار روی فعال‌ساز کلیک کنید، برای پیمایش در هر جهت حرکت دهید و برای خروج دوباره کلیک کنید."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15129,6 +15558,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clic para grabar"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برای ضبط کلیک کنید"
           }
         },
         "fi" : {
@@ -15339,6 +15774,12 @@
             "value" : "Combinar el botón Primario con otro puede retrasar brevemente los clics normales."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ترکیب دکمه اصلی با دکمه‌ای دیگر ممکن است کلیک‌های معمولی را کمی به تأخیر بیندازد."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15545,6 +15986,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configuración"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیکربندی"
           }
         },
         "fi" : {
@@ -15755,6 +16202,12 @@
             "value" : "Configuración cargada"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیکربندی دوباره بارگذاری شد"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15961,6 +16414,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configuración para"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیکربندی برای"
           }
         },
         "fi" : {
@@ -16171,6 +16630,12 @@
             "value" : "Configurar para %@…"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیکربندی برای %@…"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16379,6 +16844,12 @@
             "value" : "Configurado"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیکربندی شده"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16585,6 +17056,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configurar una pulsación larga puede retrasar los clics normales de este botón."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیکربندی فشار طولانی ممکن است کلیک‌های معمولی این دکمه را به تأخیر بیندازد."
           }
         },
         "fi" : {
@@ -16796,6 +17273,12 @@
             "value" : "Convertir solo mientras se mantiene pulsado el disparador."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فقط تا زمانی که فعال‌ساز نگه داشته شده است تبدیل شود."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17002,6 +17485,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Convierte el movimiento del puntero en eventos de desplazamiento"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبدیل حرکت نشانگر به رویدادهای پیمایش"
           }
         },
         "fi" : {
@@ -17212,6 +17701,12 @@
             "value" : "Convierte los botones laterales atrás y adelante en gestos de deslizamiento para permitir una funcionalidad universal hacia atrás y hacia delante."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دکمه‌های کناری بازگشت و جلو را به ژست‌های کشیدن تبدیل کنید تا بازگشت و جلو در همه برنامه‌ها کار کند."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17418,6 +17913,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copiar ajustes de la vertical"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کپی تنظیمات از حالت عمودی"
           }
         },
         "fi" : {
@@ -17628,6 +18129,12 @@
             "value" : "Crear"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ایجاد"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17834,6 +18341,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrada y salida suaves cúbicas con una sección media más marcada."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "منحنی مکعبی با شروع و پایان نرم و بخش میانی سنگین‌تر."
           }
         },
         "fi" : {
@@ -18045,6 +18558,12 @@
             "value" : "Personalizado"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سفارشی"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18251,6 +18770,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cada día"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "روزانه"
           }
         },
         "fi" : {
@@ -18461,6 +18986,12 @@
             "value" : "Evitar pulsaciones involuntarias"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فیلتر کردن کلیک‌های ناخواسته دکمه‌ها"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18667,6 +19198,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Intervalo antirrebote"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بازه فیلتر کلیک"
           }
         },
         "fi" : {
@@ -18877,6 +19414,12 @@
             "value" : "Método antirrebote"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "روش فیلتر کلیک"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19083,6 +19626,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Disminuir brillo de pantalla"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کاهش روشنایی نمایشگر"
           }
         },
         "fi" : {
@@ -19293,6 +19842,12 @@
             "value" : "Reducir el brillo del teclado"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کاهش روشنایی صفحه‌کلید"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19499,6 +20054,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Disminuir volumen"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کاهش صدا"
           }
         },
         "fi" : {
@@ -19709,6 +20270,12 @@
             "value" : "Acción predeterminada"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عملکرد پیش‌فرض"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19915,6 +20482,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eliminar"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف"
           }
         },
         "fi" : {
@@ -20125,6 +20698,12 @@
             "value" : "¿Eliminar la configuración?"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیکربندی حذف شود؟"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20333,6 +20912,12 @@
             "value" : "Eliminar…"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف…"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20487,7 +21072,7 @@
     },
     "Detect games" : {},
     "Device Control and Data Access" : {
-      "comment" : "System permission pane name. Apple terminology where macOS supplies this language; English fallback for af, bs, my and sr, which have no corresponding macOS UI localization.",
+      "comment" : "System permission pane name. Apple terminology where macOS supplies this language; English fallback for af, bs, fa, my and sr, which have no corresponding macOS UI localization.",
       "extractionState" : "manual",
       "localizations" : {
         "af" : {
@@ -20548,6 +21133,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Control de dispositivos y acceso a datos"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Device Control and Data Access"
           }
         },
         "fi" : {
@@ -20758,6 +21349,12 @@
             "value" : "Directo e inmediato, con una cola corta y controlada."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مستقیم و فوری، با دنباله‌ای کوتاه و کنترل‌شده."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20964,6 +21561,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deshabilitar aceleración del cursor"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غیرفعال کردن شتاب نشانگر"
           }
         },
         "fi" : {
@@ -21174,6 +21777,12 @@
             "value" : "Monitor"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نمایشگر"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21380,6 +21989,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Distancia"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فاصله"
           }
         },
         "fi" : {
@@ -21590,6 +22205,12 @@
             "value" : "La distancia debe ser \"auto\", un número o una cadena representando valor y unidad"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فاصله باید \"auto\"، یک عدد یا رشته‌ای شامل مقدار و واحد باشد"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21797,6 +22418,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Donar"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کمک مالی"
           }
         },
         "fi" : {
@@ -22015,6 +22642,12 @@
             "value" : "Arrastra el icono de LinearMouse de abajo a la lista de arriba."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نماد LinearMouse زیر را به فهرست بالا بکشید."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22221,6 +22854,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Debido a limitaciones del sistema, es posible que este dispositivo no admita el ajuste de la velocidad del puntero en las versiones más recientes de macOS."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "به دلیل محدودیت‌های سیستم، ممکن است این دستگاه در نسخه‌های جدیدتر macOS از تنظیم سرعت نشانگر پشتیبانی نکند."
           }
         },
         "fi" : {
@@ -22432,6 +23071,12 @@
             "value" : "Entrada suave"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شروع نرم"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22638,6 +23283,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrada suave cúbica"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شروع نرم مکعبی"
           }
         },
         "fi" : {
@@ -22848,6 +23499,12 @@
             "value" : "Entrada y salida suaves"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شروع و پایان نرم"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23054,6 +23711,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrada y salida suaves cúbicas"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شروع و پایان نرم مکعبی"
           }
         },
         "fi" : {
@@ -23264,6 +23927,12 @@
             "value" : "Entrada y salida suaves cuárticas"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شروع و پایان نرم درجه چهار"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23470,6 +24139,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrada suave cuadrática"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شروع نرم درجه دو"
           }
         },
         "fi" : {
@@ -23680,6 +24355,12 @@
             "value" : "Entrada suave cuártica"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شروع نرم درجه چهار"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23888,6 +24569,12 @@
             "value" : "Salida suave"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پایان نرم"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24094,6 +24781,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salida suave cúbica"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پایان نرم مکعبی"
           }
         },
         "fi" : {
@@ -24305,6 +24998,12 @@
             "value" : "Salida suave cuártica"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پایان نرم درجه چهار"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24511,6 +25210,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrada suave cúbica con una progresión más marcada."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "منحنی مکعبی با شروع نرم و افزایش تدریجی قوی‌تر."
           }
         },
         "fi" : {
@@ -24721,6 +25426,12 @@
             "value" : "Entrada suave cuadrática con una aceleración perceptible pero manejable."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "منحنی درجه دو با شروع نرم و شتاب‌گیری محسوس اما قابل کنترل."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24927,6 +25638,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrada suave cuártica con la aceleración inicial más fuerte."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "منحنی درجه چهار با شروع نرم و قوی‌ترین شتاب در ابتدای حرکت."
           }
         },
         "fi" : {
@@ -25137,6 +25854,12 @@
             "value" : "Editar"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ویرایش"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25343,6 +26066,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Editar asignación de botón"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ویرایش نگاشت دکمه"
           }
         },
         "fi" : {
@@ -25553,6 +26282,12 @@
             "value" : "Editable"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قابل ویرایش"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25759,6 +26494,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activar"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فعال‌سازی"
           }
         },
         "fi" : {
@@ -25969,6 +26710,12 @@
             "value" : "Activar desplazamiento automático"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فعال‌سازی پیمایش خودکار"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26175,6 +26922,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Habilitar retroceso y avance universal"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فعال‌سازی بازگشت و جلو در همه برنامه‌ها"
           }
         },
         "fi" : {
@@ -26385,6 +27138,12 @@
             "value" : "Habilitar registro detallado"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فعال‌سازی گزارش‌گیری مفصل"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26591,6 +27350,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Habilitar esta opción registrará todos los eventos de entrada, lo que puede aumentar el uso de CPU al usar %@, pero puede ser útil para solucionar problemas."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "با فعال کردن این گزینه، همه رویدادهای ورودی ثبت می‌شوند که ممکن است هنگام استفاده از %@ مصرف CPU را افزایش دهد، اما برای عیب‌یابی می‌تواند مفید باشد."
           }
         },
         "fi" : {
@@ -26801,6 +27566,12 @@
             "value" : "Ejecutar"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اجرا"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -27007,6 +27778,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exportar registros"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خروجی گرفتن از گزارش‌ها"
           }
         },
         "fi" : {
@@ -27217,6 +27994,12 @@
             "value" : "Exportar los registros de los últimos 5 minutos."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خروجی گزارش‌های 5 دقیقه اخیر را بگیرید."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -27423,6 +28206,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo cargar la configuración: %@"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بارگذاری پیکربندی ناموفق بود: %@"
           }
         },
         "fi" : {
@@ -27633,6 +28422,12 @@
             "value" : "Error al recargar la configuración"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بارگذاری مجدد پیکربندی ناموفق بود"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -27839,6 +28634,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo guardar la configuración: %@"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ذخیره پیکربندی ناموفق بود: %@"
           }
         },
         "fi" : {
@@ -28049,6 +28850,12 @@
             "value" : "Rápido"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سریع"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -28255,6 +29062,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arranque cúbico rápido que se asienta en una cola más corta."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شتاب‌گیری سریع مکعبی که به دنباله‌ای کوتاه‌تر می‌رسد."
           }
         },
         "fi" : {
@@ -28465,6 +29278,12 @@
             "value" : "Avance rápido"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جلو بردن سریع"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -28671,6 +29490,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Respuesta inicial rápida que se estabiliza enseguida."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پاسخ اولیه سریع که زود تثبیت می‌شود."
           }
         },
         "fi" : {
@@ -28881,6 +29706,12 @@
             "value" : "Solicitud de funcionalidad"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "درخواست قابلیت"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -29088,6 +29919,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plano"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مسطح"
           }
         },
         "fi" : {
@@ -29305,6 +30142,12 @@
             "value" : "Enfoca la ventana situada bajo el puntero sin traerla al frente. Los ajustes específicos de cada aplicación se aplican a la ventana sobre la que está el puntero. Mantén pulsada la tecla Control para pausar la función."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پنجره زیر نشانگر را بدون آوردن به جلو فوکوس می‌کند. تنظیمات اختصاصی برنامه برای پنجره‌ای اعمال می‌شود که نشانگر روی آن قرار دارد. برای توقف، کلید Control را نگه دارید."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -29520,6 +30363,12 @@
             "value" : "Enfocar ventanas al pasar el puntero"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فوکوس پنجره‌ها هنگام قرار گرفتن نشانگر روی آن‌ها"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -29726,6 +30575,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adelante"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جلو"
           }
         },
         "fi" : {
@@ -29936,6 +30791,12 @@
             "value" : "Botón adelante"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دکمه جلو"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -30144,6 +31005,12 @@
             "value" : "General"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عمومی"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -30350,6 +31217,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Obtener más ayuda"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دریافت راهنمایی بیشتر"
           }
         },
         "fi" : {
@@ -30562,6 +31435,12 @@
             "value" : "DPI del hardware"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DPI سخت‌افزاری"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -30768,6 +31647,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rueda de alta resolución"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "چرخ با وضوح بالا"
           }
         },
         "fi" : {
@@ -30979,6 +31864,12 @@
             "value" : "Mantener %@"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نگه داشتن %@"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -31186,6 +32077,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mantén pulsado %@ y después %@"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نگه داشتن %@ و سپس %@"
           }
         },
         "fi" : {
@@ -31397,6 +32294,12 @@
             "value" : "Mantén pulsado %@ y después pulsa %@"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نگه داشتن %@ و سپس فشردن %@"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -31605,6 +32508,12 @@
             "value" : "Mantener teclas mientras se pulsa"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نگه داشتن کلیدها هنگام فشردن"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -31811,6 +32720,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mantén presionado el disparador mientras te mueves para desplazarte, luego suéltalo para detenerte."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برای پیمایش، فعال‌ساز را هنگام حرکت نگه دارید و برای توقف رها کنید."
           }
         },
         "fi" : {
@@ -32022,6 +32937,12 @@
             "value" : "Mantener para desplazarse"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نگه دارید و پیمایش کنید"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -32230,6 +33151,12 @@
             "value" : "Mantener:"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نگه داشتن:"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -32436,6 +33363,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Página web"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وب‌سایت"
           }
         },
         "fi" : {
@@ -32653,6 +33586,12 @@
             "value" : "Horizontal"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افقی"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -32861,6 +33800,12 @@
             "value" : "Si está activado, %@ no modificará los eventos enviados por otras aplicaciones, tales como Logi Options+."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اگر فعال باشد، %@ رویدادهای ارسال‌شده توسط برنامه‌های دیگر، مانند Logi Options+ را تغییر نخواهد داد."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -33067,6 +34012,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Si está informando de un error, sería útil adjuntar los registros."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اگر اشکالی را گزارش می‌کنید، پیوست کردن گزارش‌ها مفید خواهد بود."
           }
         },
         "fi" : {
@@ -33284,6 +34235,12 @@
             "value" : "Ignorar modificador"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نادیده گرفتن کلید تغییردهنده"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -33491,6 +34448,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inmediato"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فوری"
           }
         },
         "fi" : {
@@ -33701,6 +34664,12 @@
             "value" : "Aumentar brillo de pantalla"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افزایش روشنایی نمایشگر"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -33907,6 +34876,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aumentar el brillo del teclado"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افزایش روشنایی صفحه‌کلید"
           }
         },
         "fi" : {
@@ -34117,6 +35092,12 @@
             "value" : "Aumentar volumen"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افزایش صدا"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -34323,6 +35304,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Instalado"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نصب‌شده"
           }
         },
         "fi" : {
@@ -34533,6 +35520,12 @@
             "value" : "JSON inválido: %@"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JSON نامعتبر: %@"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -34741,6 +35734,12 @@
             "value" : "ID de producto Logitech no válido"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "productID لاجیتک نامعتبر است"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -34947,6 +35946,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Valor inválido"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مقدار نامعتبر"
           }
         },
         "fi" : {
@@ -35158,6 +36163,12 @@
             "value" : "Mantener"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حفظ"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -35365,6 +36376,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seguir desplazándose después de soltar"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ادامه پیمایش پس از رها کردن"
           }
         },
         "fi" : {
@@ -35575,6 +36592,12 @@
             "value" : "Teclado"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صفحه‌کلید"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -35781,6 +36804,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atajo de teclado: %@"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "میان‌بر صفحه‌کلید: %@"
           }
         },
         "fi" : {
@@ -35991,6 +37020,12 @@
             "value" : "Atajo de teclado…"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "میان‌بر صفحه‌کلید…"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -36194,6 +37229,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Launchpad"
+          }
+        },
+        "fa" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Launchpad"
@@ -36407,6 +37448,12 @@
             "value" : "Más información"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اطلاعات بیشتر"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -36613,6 +37660,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Botón izquierdo"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دکمه چپ"
           }
         },
         "fi" : {
@@ -36823,6 +37876,12 @@
             "value" : "Permite que las apps apliquen sobredesplazamiento elástico en los bordes del contenido."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "به برنامه‌ها اجازه دهید در لبه‌های محتوا پیمایش فنری اعمال کنند."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -37029,6 +38088,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "libinput (Beta)"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "libinput (بتا)"
           }
         },
         "fi" : {
@@ -37238,6 +38303,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lineal"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خطی"
           }
         },
         "fi" : {
@@ -37456,6 +38527,12 @@
             "value" : "LinearMouse no pudo iniciar el procesamiento de la entrada del ratón. Reinicia LinearMouse. Si el problema persiste, consulta la ayuda."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse نتوانست پردازش ورودی ماوس را آغاز کند. LinearMouse را دوباره راه‌اندازی کنید. اگر مشکل ادامه داشت، راهنمایی بیشتری دریافت کنید."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -37670,6 +38747,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "LinearMouse necesita el permiso %@ para personalizar el desplazamiento, el movimiento del puntero y los botones del ratón."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse برای سفارشی‌سازی پیمایش، حرکت نشانگر و دکمه‌های ماوس به مجوز %@ نیاز دارد."
           }
         },
         "fi" : {
@@ -37887,6 +38970,12 @@
             "value" : "Bloquear el cursor al deslizar"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قفل کردن نشانگر هنگام کشیدن"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -38094,6 +39183,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Largo"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "طولانی"
           }
         },
         "fi" : {
@@ -38305,6 +39400,12 @@
             "value" : "Pulsación prolongada"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فشار طولانی"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -38512,6 +39613,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mantener pulsado %@"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فشار طولانی %@"
           }
         },
         "fi" : {
@@ -38722,6 +39829,12 @@
             "value" : "Acción de pulsación prolongada"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عملکرد فشار طولانی"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -38928,6 +40041,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pulsación prolongada:"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فشار طولانی:"
           }
         },
         "fi" : {
@@ -39139,6 +40258,12 @@
             "value" : "Mantén pulsado y suelta para mantener activo el desplazamiento automático, o arrastra más allá de la zona muerta para desplazarte solo hasta que sueltes."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برای فعال نگه داشتن پیمایش خودکار، فشار طولانی دهید و رها کنید، یا از ناحیه مرده فراتر بکشید تا فقط تا زمان رها کردن پیمایش شود."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -39348,6 +40473,12 @@
             "value" : "Mantén pulsado el disparador para entrar en el desplazamiento automático, muévete en cualquier dirección para desplazarte y luego haz clic de nuevo para salir."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برای ورود به پیمایش خودکار، فعال‌ساز را فشار طولانی دهید، برای پیمایش در هر جهت حرکت دهید و برای خروج دوباره کلیک کنید."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -39554,6 +40685,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscar y detectar datos"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جست‌وجو و شناساگرهای داده"
           }
         },
         "fi" : {
@@ -39765,6 +40902,12 @@
             "value" : "Suelto"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آزاد"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -39973,6 +41116,12 @@
             "value" : "Maximizar ventana"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بزرگ کردن پنجره"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -40179,6 +41328,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Multimedia"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رسانه"
           }
         },
         "fi" : {
@@ -40390,6 +41545,12 @@
             "value" : "Central"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وسط"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -40596,6 +41757,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Botón central"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دکمه وسط"
           }
         },
         "fi" : {
@@ -40807,6 +41974,12 @@
             "value" : "Clic central"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کلیک وسط"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -41013,6 +42186,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minimizar ventana"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کوچک کردن پنجره"
           }
         },
         "fi" : {
@@ -41223,6 +42402,12 @@
             "value" : "Falta la clave %1$@ en %2$@"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کلید %1$@ در %2$@ وجود ندارد"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -41427,6 +42612,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mission Control"
+          }
+        },
+        "fa" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mission Control"
@@ -41641,6 +42832,12 @@
             "value" : "Modos"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حالت‌ها"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -41847,6 +43044,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Teclas modificadoras"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کلیدهای تغییردهنده"
           }
         },
         "fi" : {
@@ -42057,6 +43260,12 @@
             "value" : "Cada mes"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ماهانه"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -42263,6 +43472,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ratón"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ماوس"
           }
         },
         "fi" : {
@@ -42473,6 +43688,12 @@
             "value" : "Botón del ratón"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دکمه ماوس"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -42679,6 +43900,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rueda del ratón"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "چرخ ماوس"
           }
         },
         "fi" : {
@@ -42890,6 +44117,12 @@
             "value" : "Ir al Space de la izquierda"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رفتن به دسکتاپ سمت چپ"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -43097,6 +44330,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ir al Space de la derecha"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رفتن به دسکتاپ سمت راست"
           }
         },
         "fi" : {
@@ -43307,6 +44546,12 @@
             "value" : "ms"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "میلی‌ثانیه"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -43513,6 +44758,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Varios botones"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "چند دکمه"
           }
         },
         "fi" : {
@@ -43723,6 +44974,12 @@
             "value" : "Activar/desactivar sonido"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قطع / وصل صدا"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -43929,6 +45186,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nunca"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هرگز"
           }
         },
         "fi" : {
@@ -44139,6 +45402,12 @@
             "value" : "Siguiente"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بعدی"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -44345,6 +45614,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ninguna acción"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بدون عملکرد"
           }
         },
         "fi" : {
@@ -44555,6 +45830,12 @@
             "value" : "Ningún botón"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بدون دکمه"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -44761,6 +46042,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se ha seleccionado ningún dispositivo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دستگاهی انتخاب نشده است."
           }
         },
         "fi" : {
@@ -44971,6 +46258,12 @@
             "value" : "No especificado"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مشخص نشده"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -45177,6 +46470,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desactivado"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خاموش"
           }
         },
         "fi" : {
@@ -45387,6 +46686,12 @@
             "value" : "Aceptar"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تأیید"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -45593,6 +46898,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Al pulsar:"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هنگام فشردن:"
           }
         },
         "fi" : {
@@ -45811,6 +47122,12 @@
             "value" : "Abrir ajustes"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "باز کردن تنظیمات"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -46017,6 +47334,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otra app…"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برنامه دیگر…"
           }
         },
         "fi" : {
@@ -46227,6 +47550,12 @@
             "value" : "Otro ejecutable…"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فایل اجرایی دیگر…"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -46435,6 +47764,12 @@
             "value" : "Ejecutar una vez al pulsar"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یک بار هنگام فشردن اجرا شود"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -46641,6 +47976,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ejecutar una vez al soltar"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یک بار هنگام رها کردن اجرا شود"
           }
         },
         "fi" : {
@@ -46858,6 +48199,12 @@
             "value" : "Pellizcar para acercar"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بزرگ‌نمایی با دو انگشت"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -47070,6 +48417,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pellizcar para acercar (invertido)"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بزرگ‌نمایی با دو انگشت (معکوس)"
           }
         },
         "fi" : {
@@ -47287,6 +48640,12 @@
             "value" : "píxeles"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیکسل"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -47493,6 +48852,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reproducir/pausar"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پخش / مکث"
           }
         },
         "fi" : {
@@ -47703,6 +49068,12 @@
             "value" : "Cursor"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نشانگر"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -47911,6 +49282,12 @@
             "value" : "Aceleración del puntero"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شتاب نشانگر"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -48117,6 +49494,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Velocidad del puntero"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سرعت نشانگر"
           }
         },
         "fi" : {
@@ -48328,6 +49711,12 @@
             "value" : "Pulsar %@"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فشردن %@"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -48537,6 +49926,12 @@
             "value" : "Pulsa %@ y %@ simultáneamente"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فشردن همزمان %@ با %@"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -48743,6 +50138,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pulsa %@ dos veces para mostrar el puntero."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برای نمایان شدن نشانگر، %@ را دو بار فشار دهید."
           }
         },
         "fi" : {
@@ -48954,6 +50355,12 @@
             "value" : "Pulsa un botón o desplázate"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یک دکمه فشار دهید یا پیمایش کنید"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -49162,6 +50569,12 @@
             "value" : "Pulsa, mantén, combina botones, arrastra o desplázate; el activador reconocido se actualiza en directo."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فشار دهید، نگه دارید، دکمه‌ها را ترکیب کنید، بکشید یا پیمایش کنید؛ فعال‌ساز شناسایی‌شده به‌صورت زنده به‌روز می‌شود."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -49368,6 +50781,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anterior"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قبلی"
           }
         },
         "fi" : {
@@ -49579,6 +50998,12 @@
             "value" : "Principal"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اصلی"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -49785,6 +51210,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El botón Primario por sí solo solo admite pulsación larga. Añade un modificador u otro botón para otras acciones."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دکمه اصلی به‌تنهایی فقط از فشار طولانی پشتیبانی می‌کند. برای عملکردهای دیگر، یک کلید تغییردهنده یا دکمه‌ای دیگر اضافه کنید."
           }
         },
         "fi" : {
@@ -49996,6 +51427,12 @@
             "value" : "Clic izquierdo"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کلیک اصلی"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -50202,6 +51639,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Doble clic izquierdo"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دوبار کلیک اصلی"
           }
         },
         "fi" : {
@@ -50412,6 +51855,12 @@
             "value" : "Entrada y salida suaves cuárticas con la curva media más marcada."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "منحنی درجه چهار با شروع و پایان نرم و پررنگ‌ترین بخش میانی."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -50618,6 +52067,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salir de %@"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خروج از %@"
           }
         },
         "fi" : {
@@ -50828,6 +52283,12 @@
             "value" : "Recibir actualizaciones beta"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دریافت به‌روزرسانی‌های بتا"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -51034,6 +52495,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Graba un activador para elegir una acción."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برای انتخاب عملکرد، یک فعال‌ساز ضبط کنید."
           }
         },
         "fi" : {
@@ -51245,6 +52712,12 @@
             "value" : "Graba un disparador para empezar a convertir. Hasta entonces, el movimiento del puntero no se modifica."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برای شروع تبدیل، یک فعال‌ساز ضبط کنید. تا آن زمان، حرکت نشانگر بدون تغییر می‌ماند."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -51451,6 +52924,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Grabando"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "در حال ضبط"
           }
         },
         "fi" : {
@@ -51661,6 +53140,12 @@
             "value" : "Actualizando..."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "در حال تازه‌سازی..."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -51867,6 +53352,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recargar"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بارگذاری مجدد"
           }
         },
         "fi" : {
@@ -52077,6 +53568,12 @@
             "value" : "Recargar configuración"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بارگذاری مجدد پیکربندی"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -52283,6 +53780,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reasignar botón mientras se mantiene pulsado"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نگاشت مجدد دکمه هنگام فشردن"
           }
         },
         "fi" : {
@@ -52493,6 +53996,12 @@
             "value" : "Reasignar:"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نگاشت مجدد:"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -52701,6 +54210,12 @@
             "value" : "Repetir mientras se mantiene pulsado"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تکرار هنگام فشردن"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -52907,6 +54422,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repetir:"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تکرار:"
           }
         },
         "fi" : {
@@ -53124,6 +54645,12 @@
             "value" : "Restablecer"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بازنشانی"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -53330,6 +54857,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reiniciar el temporizador al soltar el botón del ratón"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بازنشانی زمان‌سنج هنگام رها کردن ماوس"
           }
         },
         "fi" : {
@@ -53548,6 +55081,12 @@
             "value" : "Reiniciar LinearMouse"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "راه‌اندازی مجدد LinearMouse"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -53754,6 +55293,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restaurar ajuste preestablecido predeterminado"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بازگرداندن پیش‌تنظیم پیش‌فرض"
           }
         },
         "fi" : {
@@ -53965,6 +55510,12 @@
             "value" : "Mostrar configuración en el Finder…"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نمایش پیکربندی در Finder…"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -54173,6 +55724,12 @@
             "value" : "Mostrar en el Finder"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نمایش در Finder"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -54379,6 +55936,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Invertir desplazamiento"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیمایش معکوس"
           }
         },
         "fi" : {
@@ -54590,6 +56153,12 @@
             "value" : "Revertir"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بازگردانی"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -54796,6 +56365,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restablecer valores por defecto"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بازگشت به پیش‌فرض‌های سیستم"
           }
         },
         "fi" : {
@@ -55170,6 +56745,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Se revertirá en %lld segundos a menos que mantengas este ajuste."
+                }
+              }
+            }
+          }
+        },
+        "fa" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "اگر این تنظیم را نگه ندارید، تا %lld ثانیه دیگر بازگردانده می‌شود."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "اگر این تنظیم را نگه ندارید، تا %lld ثانیه دیگر بازگردانده می‌شود."
                 }
               }
             }
@@ -55701,6 +57294,12 @@
             "value" : "Rebobinar"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عقب بردن"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -55907,6 +57506,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Botón derecho"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دکمه راست"
           }
         },
         "fi" : {
@@ -56117,6 +57722,12 @@
             "value" : "Ejecutar comando…"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اجرای دستور شل…"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -56325,6 +57936,12 @@
             "value" : "Ejecutar: %@"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اجرا: %@"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -56531,6 +58148,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ejecutándose"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "در حال اجرا"
           }
         },
         "fi" : {
@@ -56742,6 +58365,12 @@
             "value" : "Desplazar %@"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیمایش %@"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -56948,6 +58577,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aceleración de desplazamiento"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شتاب پیمایش"
           }
         },
         "fi" : {
@@ -57158,6 +58793,12 @@
             "value" : "Desplázate alejándote de un punto de anclaje, similar al desplazamiento automático del clic central de Windows."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "با دور شدن از یک نقطه لنگر پیمایش کنید، مشابه پیمایش خودکار با کلیک وسط در ویندوز."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -57364,6 +59005,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desplazarse hacia abajo"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیمایش به پایین"
           }
         },
         "fi" : {
@@ -57574,6 +59221,12 @@
             "value" : "Desplazarse abajo %@"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیمایش به پایین %@"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -57780,6 +59433,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desplazarse abajo…"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیمایش به پایین…"
           }
         },
         "fi" : {
@@ -57991,6 +59650,12 @@
             "value" : "Inercia de desplazamiento"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اینرسی پیمایش"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -58197,6 +59862,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desplazar hacia la izquierda"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیمایش به چپ"
           }
         },
         "fi" : {
@@ -58407,6 +60078,12 @@
             "value" : "Desplazarse izquierda %@"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیمایش به چپ %@"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -58613,6 +60290,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desplazarse izquierda…"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیمایش به چپ…"
           }
         },
         "fi" : {
@@ -58830,6 +60513,12 @@
             "value" : "Respuesta de desplazamiento"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "واکنش پیمایش"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59036,6 +60725,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desplazar hacia la derecha"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیمایش به راست"
           }
         },
         "fi" : {
@@ -59246,6 +60941,12 @@
             "value" : "Desplazarse derecha %@"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیمایش به راست %@"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59452,6 +61153,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desplazarse derecha…"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیمایش به راست…"
           }
         },
         "fi" : {
@@ -59662,6 +61369,12 @@
             "value" : "Velocidad de desplazamiento"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سرعت پیمایش"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59868,6 +61581,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desplazarse hacia arriba"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیمایش به بالا"
           }
         },
         "fi" : {
@@ -60078,6 +61797,12 @@
             "value" : "Desplazarse arriba %@"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیمایش به بالا %@"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -60284,6 +62009,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desplazarse arriba…"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیمایش به بالا…"
           }
         },
         "fi" : {
@@ -60494,6 +62225,12 @@
             "value" : "Desplazamiento"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیمایش"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -60700,6 +62437,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aceleración de desplazamiento"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شتاب پیمایش"
           }
         },
         "fi" : {
@@ -60917,6 +62660,12 @@
             "value" : "Curva de desplazamiento"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "منحنی پیمایش"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -61123,6 +62872,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El desplazamiento está desactivado basado en la configuración actual."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیمایش بر اساس تنظیمات فعلی غیرفعال است."
           }
         },
         "fi" : {
@@ -61333,6 +63088,12 @@
             "value" : "Modo de desplazamiento"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حالت پیمایش"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -61541,6 +63302,12 @@
             "value" : "La configuración de desplazamiento se aplica a los eventos convertidos."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تنظیمات پیمایش روی رویدادهای تبدیل‌شده اعمال می‌شود."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -61747,6 +63514,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Velocidad de desplazamiento"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سرعت پیمایش"
           }
         },
         "fi" : {
@@ -61958,6 +63731,12 @@
             "value" : "Secundario"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ثانویه"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -62165,6 +63944,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clic derecho"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کلیک ثانویه"
           }
         },
         "fi" : {
@@ -62375,6 +64160,12 @@
             "value" : "Seleccione un archivo ejecutable"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یک فایل اجرایی انتخاب کنید"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -62581,6 +64372,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Selecciona un elemento de la barra lateral"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یک مورد را از نوار کناری انتخاب کنید"
           }
         },
         "fi" : {
@@ -62791,6 +64588,12 @@
             "value" : "Selecciona al menos un botón del ratón."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دست‌کم یک دکمه ماوس انتخاب کنید."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -62998,6 +64801,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seleccionado"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انتخاب‌شده"
           }
         },
         "fi" : {
@@ -63215,6 +65024,12 @@
             "value" : "Ajustes"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تنظیمات"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -63422,6 +65237,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Corto"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کوتاه"
           }
         },
         "fi" : {
@@ -63633,6 +65454,12 @@
             "value" : "Pulsación corta"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فشار کوتاه"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -63839,6 +65666,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Acción de pulsación corta"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عملکرد فشار کوتاه"
           }
         },
         "fi" : {
@@ -64049,6 +65882,12 @@
             "value" : "Pulsación corta:"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فشار کوتاه:"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -64255,6 +66094,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar batería actual"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نمایش باتری فعلی"
           }
         },
         "fi" : {
@@ -64466,6 +66311,12 @@
             "value" : "Mostrar el escritorio"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نمایش دسکتاپ"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -64673,6 +66524,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar en el Dock"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نمایش در Dock"
           }
         },
         "fi" : {
@@ -64883,6 +66740,12 @@
             "value" : "Mostrar en la barra de menú"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نمایش در نوار منو"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -65089,6 +66952,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar ubicación del puntero"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نمایش موقعیت نشانگر"
           }
         },
         "fi" : {
@@ -65299,6 +67168,12 @@
             "value" : "Lento"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آهسته"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -65505,6 +67380,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zoom inteligente"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بزرگ‌نمایی هوشمند"
           }
         },
         "fi" : {
@@ -65715,6 +67596,12 @@
             "value" : "Suave"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نرم"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -65921,6 +67808,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Suavizado (Beta)"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هموار (بتا)"
           }
         },
         "fi" : {
@@ -66132,6 +68025,12 @@
             "value" : "Inicio suave que gana impulso mientras sigues desplazándote."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شروع نرم که با ادامه پیمایش شتاب می‌گیرد."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -66338,6 +68237,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Algunos gestos, como el deslizamiento hacia atrás y hacia delante, pueden dejar de funcionar."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برخی ژست‌ها، مانند کشیدن برای بازگشت و جلو، ممکن است از کار بیفتند."
           }
         },
         "fi" : {
@@ -66548,6 +68453,12 @@
             "value" : "Velocidad"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سرعت"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -66754,6 +68665,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Estable y fluido, con una prolongación mayor que Lineal."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پایدار و روان، با ادامه‌ای طولانی‌تر از حالت خطی."
           }
         },
         "fi" : {
@@ -66964,6 +68881,12 @@
             "value" : "Abrir al iniciar sesión"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اجرا هنگام ورود به سیستم"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -67172,6 +69095,12 @@
             "value" : "Empieza a grabar un gesto de botón."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ضبط ژست دکمه را شروع کنید."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -67378,6 +69307,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Evita clics involuntarios causados por un interruptor del ratón desgastado o inestable."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کلیک‌های ناخواسته ناشی از میکروسوئیچ فرسوده یا ناپایدار ماوس را مهار می‌کند."
           }
         },
         "fi" : {
@@ -67589,6 +69524,12 @@
             "value" : "Deslizar hacia abajo"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کشیدن به پایین"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -67797,6 +69738,12 @@
             "value" : "Deslizar hacia abajo — acción"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عملکرد کشیدن به پایین"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -68003,6 +69950,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deslizar hacia abajo:"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کشیدن به پایین:"
           }
         },
         "fi" : {
@@ -68214,6 +70167,12 @@
             "value" : "Deslizar a la izquierda"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کشیدن به چپ"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -68422,6 +70381,12 @@
             "value" : "Deslizar a la izquierda — acción"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عملکرد کشیدن به چپ"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -68628,6 +70593,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deslizar a la izquierda:"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کشیدن به چپ:"
           }
         },
         "fi" : {
@@ -68839,6 +70810,12 @@
             "value" : "Deslizar a la derecha"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کشیدن به راست"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -69047,6 +71024,12 @@
             "value" : "Deslizar a la derecha — acción"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عملکرد کشیدن به راست"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -69253,6 +71236,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deslizar a la derecha:"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کشیدن به راست:"
           }
         },
         "fi" : {
@@ -69470,6 +71459,12 @@
             "value" : "Ajustes de deslizamiento"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تنظیمات کشیدن"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -69685,6 +71680,12 @@
             "value" : "Distancia de activación del deslizamiento"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فاصله فعال‌سازی کشیدن"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -69892,6 +71893,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desliza hacia arriba"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کشیدن به بالا"
           }
         },
         "fi" : {
@@ -70102,6 +72109,12 @@
             "value" : "Desliza hacia arriba — acción"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عملکرد کشیدن به بالا"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -70308,6 +72321,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desliza hacia arriba:"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کشیدن به بالا:"
           }
         },
         "fi" : {
@@ -70518,6 +72537,12 @@
             "value" : "Intercambiar botones primario y secundario"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جابه‌جایی دکمه‌های اصلی و ثانویه"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -70726,6 +72751,12 @@
             "value" : "Gracias por participar en la prueba beta."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "از شما برای شرکت در آزمایش بتا سپاسگزاریم."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -70932,6 +72963,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El disparador ya está asignado."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این فعال‌ساز قبلاً اختصاص داده شده است."
           }
         },
         "fi" : {
@@ -71143,6 +73180,12 @@
             "value" : "Este dispositivo dejará de mover el puntero. Para deshacerlo necesitarás el teclado u otro ratón o trackpad, así que se revertirá automáticamente a menos que lo confirmes."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این دستگاه دیگر نشانگر را حرکت نخواهد داد. برای بازگرداندن آن به صفحه‌کلید یا ماوس یا ترک‌پد دیگری نیاز دارید، بنابراین اگر تأیید نکنید به‌طور خودکار بازگردانده می‌شود."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -71349,6 +73392,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esto eliminará todos los ajustes de \"%@\"."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "همه تنظیمات «%@» حذف خواهد شد."
           }
         },
         "fi" : {
@@ -71559,6 +73608,12 @@
             "value" : "Esto eliminará todas las configuraciones del dispositivo seleccionado."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "همه تنظیمات دستگاه انتخاب‌شده حذف خواهد شد."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -71765,6 +73820,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para activar el desplazamiento horizontal con Shift, configura Shift como Cambiar orientación en Teclas modificadoras."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برای فعال کردن پیمایش افقی با Shift، در بخش کلیدهای تغییردهنده، Shift را روی «تغییر جهت» تنظیم کنید."
           }
         },
         "fi" : {
@@ -71975,6 +74036,12 @@
             "value" : "Velocidad de seguimiento"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سرعت ردیابی"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -72183,6 +74250,12 @@
             "value" : "Trackpad"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ترک‌پد"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -72389,6 +74462,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Disparador"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فعال‌ساز"
           }
         },
         "fi" : {
@@ -72600,6 +74679,12 @@
             "value" : "Activar"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "روشن کردن"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -72806,6 +74891,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tipo de datos incorrecto: se esperaba %1$@ en %2$@"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ناسازگاری نوع: انتظار %1$@ در %2$@ می‌رفت"
           }
         },
         "fi" : {
@@ -73016,6 +75107,12 @@
             "value" : "Unidades debe estar vacío o ser \"px\""
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "واحد باید خالی یا \"px\" باشد"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -73222,6 +75319,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "UniversalBackForward debe ser true, false, \"backOnly\" o \"forwardOnly\""
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UniversalBackForward باید true، false، \"backOnly\" یا \"forwardOnly\" باشد"
           }
         },
         "fi" : {
@@ -73432,6 +75535,12 @@
             "value" : "Desconocido"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ناشناخته"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -73638,6 +75747,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Codificación no compatible, debe ser UTF-8"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کدگذاری پشتیبانی نمی‌شود؛ UTF-8 مورد انتظار است"
           }
         },
         "fi" : {
@@ -73848,6 +75963,12 @@
             "value" : "Intervalo de búsqueda de actualizaciones"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بازه بررسی به‌روزرسانی"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -74054,6 +76175,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usa pasos verticales de rueda más precisos en ratones Logitech compatibles."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "در ماوس‌های لاجیتک پشتیبانی‌شده از گام‌های ظریف‌تر چرخ عمودی استفاده کنید."
           }
         },
         "fi" : {
@@ -74264,6 +76391,12 @@
             "value" : "Usar Mantener y pulsar"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استفاده از «نگه داشتن و سپس فشردن»"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -74470,6 +76603,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usa esto cuando quieras ajustar la sensación tú mismo con precisión."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "زمانی که می‌خواهید حس‌وحال را خودتان تنظیم کنید از این گزینه استفاده کنید."
           }
         },
         "fi" : {
@@ -74681,6 +76820,12 @@
             "value" : "Usa el mismo umbral de pulsación prolongada que las asignaciones de botones."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "از همان آستانه فشار طولانی نگاشت دکمه‌ها استفاده می‌کند."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -74889,6 +77034,12 @@
             "value" : "Usar el botón Primario como botón mantenido retrasa los clics normales hasta que lo sueltas."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استفاده از دکمه اصلی به‌عنوان دکمه نگه‌داشته‌شده، کلیک‌های معمولی را تا زمان رها کردن آن به تأخیر می‌اندازد."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -75095,6 +77246,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Versión: %@"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نسخه: %@"
           }
         },
         "fi" : {
@@ -75312,6 +77469,12 @@
             "value" : "Vertical"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عمودی"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -75518,6 +77681,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arranque cuártico muy rápido con una liberación nítida."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شتاب‌گیری درجه چهار بسیار سریع با رها شدن شفاف."
           }
         },
         "fi" : {
@@ -75728,6 +77897,12 @@
             "value" : "Esperando el dispositivo…"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "در انتظار دستگاه…"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -75934,6 +78109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cada semana"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هفتگی"
           }
         },
         "fi" : {
@@ -76145,6 +78326,12 @@
             "value" : "Cuando sea necesario"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "در صورت نیاز"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -76352,6 +78539,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mientras se mantiene pulsado un disparador"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هنگام نگه داشتن یک فعال‌ساز"
           }
         },
         "fi" : {
@@ -76562,6 +78755,12 @@
             "value" : "Acción mientras se mantiene pulsado"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عملکرد هنگام فشردن"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -76768,6 +78967,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ventana"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پنجره"
           }
         },
         "fi" : {
@@ -76978,6 +79183,12 @@
             "value" : "También puedes pulsar ⌃⇧⌘Z para restablecer valores por defecto."
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "همچنین می‌توانید برای بازگشت به پیش‌فرض‌های سیستم ⌃⇧⌘Z را فشار دهید."
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -77184,6 +79395,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sus cambios en la configuración están ahora activos."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تغییرات پیکربندی شما اکنون فعال است."
           }
         },
         "fi" : {
@@ -77401,6 +79618,12 @@
             "value" : "Zoom"
           }
         },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بزرگ‌نمایی"
+          }
+        },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -77613,6 +79836,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zoom (invertido)"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بزرگ‌نمایی (معکوس)"
           }
         },
         "fi" : {

@@ -582,14 +582,16 @@ final class VendorSpecificDeviceMetadataTests: XCTestCase {
         )
         XCTAssertTrue(store.mergeDiscovery(discovery).inventoryComplete)
         XCTAssertEqual(store.currentPublishedIdentities(), [mouse])
-        XCTAssertTrue(store.mergeDiscovery(.init(
-            identities: [],
-            connectionSnapshots: [2: .init(isConnected: false, kind: 0x02)],
-            liveReachableSlots: [],
-            expectedDeviceCount: .connected(0),
-            observedSlotKinds: [2: 0x02]
-        ))
-        .inventoryComplete)
+        XCTAssertTrue(
+            store.mergeDiscovery(.init(
+                identities: [],
+                connectionSnapshots: [2: .init(isConnected: false, kind: 0x02)],
+                liveReachableSlots: [],
+                expectedDeviceCount: .connected(0),
+                observedSlotKinds: [2: 0x02]
+            ))
+            .inventoryComplete
+        )
     }
 
     func testReceiverInventorySeparatesOfflineSlotsFromUnknownPresence() {

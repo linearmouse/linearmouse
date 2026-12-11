@@ -579,15 +579,21 @@ final class EventTransformerManagerTests: XCTestCase {
             withProcess: secondProcess,
             withDisplay: nil
         )
-        let firstReverseTransformer = try XCTUnwrap((firstTransformer as? [EventTransformer])?
-            .compactMap { $0 as? ReverseScrollingTransformer }
-            .first)
-        let cachedFirstReverseTransformer = try XCTUnwrap((cachedFirstTransformer as? [EventTransformer])?
-            .compactMap { $0 as? ReverseScrollingTransformer }
-            .first)
-        let secondReverseTransformer = try XCTUnwrap((secondTransformer as? [EventTransformer])?
-            .compactMap { $0 as? ReverseScrollingTransformer }
-            .first)
+        let firstReverseTransformer = try XCTUnwrap(
+            (firstTransformer as? [EventTransformer])?
+                .compactMap { $0 as? ReverseScrollingTransformer }
+                .first
+        )
+        let cachedFirstReverseTransformer = try XCTUnwrap(
+            (cachedFirstTransformer as? [EventTransformer])?
+                .compactMap { $0 as? ReverseScrollingTransformer }
+                .first
+        )
+        let secondReverseTransformer = try XCTUnwrap(
+            (secondTransformer as? [EventTransformer])?
+                .compactMap { $0 as? ReverseScrollingTransformer }
+                .first
+        )
 
         XCTAssertIdentical(firstReverseTransformer, cachedFirstReverseTransformer)
         XCTAssertNotIdentical(firstReverseTransformer, secondReverseTransformer)
@@ -1846,9 +1852,11 @@ final class EventTransformerManagerTests: XCTestCase {
             withMouseLocationPid: nil,
             withDisplay: nil
         )
-        let buttonMappingTransformer = try XCTUnwrap((transformer as? [EventTransformer])?
-            .compactMap { $0 as? ButtonMappingTransformer }
-            .first)
+        let buttonMappingTransformer = try XCTUnwrap(
+            (transformer as? [EventTransformer])?
+                .compactMap { $0 as? ButtonMappingTransformer }
+                .first
+        )
 
         XCTAssertEqual(buttonMappingTransformer.universalBackForward, .both)
     }
@@ -2279,9 +2287,11 @@ final class EventTransformerManagerTests: XCTestCase {
     private func buttonMappingTransformer(
         in transformer: EventTransformer
     ) throws -> ButtonMappingTransformer {
-        try XCTUnwrap((transformer as? [EventTransformer])?
-            .compactMap { $0 as? ButtonMappingTransformer }
-            .first)
+        try XCTUnwrap(
+            (transformer as? [EventTransformer])?
+                .compactMap { $0 as? ButtonMappingTransformer }
+                .first
+        )
     }
 
     private func logitech(

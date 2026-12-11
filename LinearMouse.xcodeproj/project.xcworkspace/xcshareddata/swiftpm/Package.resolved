@@ -57,10 +57,10 @@
     {
       "identity" : "sparkle",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/lujjjh/Sparkle",
+      "location" : "https://github.com/sparkle-project/Sparkle",
       "state" : {
-        "revision" : "f65abe543fffa92611b8066692e694f92d3cd68f",
-        "version" : "2.4.0"
+        "revision" : "ac2def288cbff5cfc7df3ffef6abdf45b72bcb0a",
+        "version" : "2.9.6"
       }
     },
     {
