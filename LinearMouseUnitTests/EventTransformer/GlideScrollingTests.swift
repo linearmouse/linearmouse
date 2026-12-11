@@ -548,6 +548,7 @@ final class GlideChangeSpeedTests: XCTestCase {
         XCTAssertEqual(ScrollWheelEventView(passed).deltaX, 2)
         XCTAssertEqual(result.y, 0)
     }
+
     func testShiftMovesANormalizedWheelStepOntoGlideAsOneNotch() throws {
         // High-resolution wheel, vertical scrolling not gliding, so the
         // normalizer already turned each notch into one vertical step. Shift
