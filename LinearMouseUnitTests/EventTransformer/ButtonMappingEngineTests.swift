@@ -1017,9 +1017,11 @@ final class ButtonMappingEngineTests: XCTestCase {
                     engine.buttonDown(.mouse(5), modifierFlags: [], at: ms(timestamp)).lifecycleEvents,
                     [.began(press, buttons: [.mouse(4), .mouse(5)])]
                 )
-                XCTAssertTrue(engine.buttonDown(.mouse(5), modifierFlags: [], at: ms(timestamp + 10))
-                    .lifecycleEvents
-                    .isEmpty)
+                XCTAssertTrue(
+                    engine.buttonDown(.mouse(5), modifierFlags: [], at: ms(timestamp + 10))
+                        .lifecycleEvents
+                        .isEmpty
+                )
                 XCTAssertEqual(
                     engine.buttonUp(.mouse(5), modifierFlags: [], at: ms(timestamp + 50)).lifecycleEvents,
                     [.ended(press, buttons: [.mouse(4), .mouse(5)])]

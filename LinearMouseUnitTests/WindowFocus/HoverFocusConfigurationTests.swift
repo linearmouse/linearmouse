@@ -25,9 +25,11 @@ final class HoverFocusConfigurationTests: XCTestCase {
                 .pointer
                 .focusFollowsMouse
         ))
-        XCTAssertNil(configuration.matchScheme(withDeviceMatcher: trackpad, withApp: "com.example.editor")
-            .pointer
-            .focusFollowsMouse)
+        XCTAssertNil(
+            configuration.matchScheme(withDeviceMatcher: trackpad, withApp: "com.example.editor")
+                .pointer
+                .focusFollowsMouse
+        )
         XCTAssertEqual(try Configuration.load(from: configuration.dump()), configuration)
     }
 

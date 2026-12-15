@@ -39,8 +39,10 @@ final class SettingsWindowFollower {
     deinit { stop() }
 
     private func update() {
-        let pids = Set(NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.systempreferences")
-            .map(\.processIdentifier))
+        let pids = Set(
+            NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.systempreferences")
+                .map(\.processIdentifier)
+        )
         guard !pids.isEmpty,
               let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
               as? [[String: Any]],

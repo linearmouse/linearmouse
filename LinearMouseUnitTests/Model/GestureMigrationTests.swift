@@ -66,16 +66,20 @@ final class GestureMigrationTests: XCTestCase {
         ]}
         """#)
         configuration.migrateLegacyGestureButtons()
-        var finder = ButtonMappingEngine(mappings: configuration.matchScheme(
-            withDeviceMatcher: nil,
-            withApp: "com.apple.finder"
-        )
-        .buttons
-        .mappings ?? [])
-        XCTAssertFalse(finder.buttonDown(.mouse(2), modifierFlags: [], at: 0).consumesEvent)
-        var other = ButtonMappingEngine(mappings: configuration.matchScheme(withDeviceMatcher: nil, withApp: "other")
+        var finder = ButtonMappingEngine(
+            mappings: configuration.matchScheme(
+                withDeviceMatcher: nil,
+                withApp: "com.apple.finder"
+            )
             .buttons
-            .mappings ?? [])
+            .mappings ?? []
+        )
+        XCTAssertFalse(finder.buttonDown(.mouse(2), modifierFlags: [], at: 0).consumesEvent)
+        var other = ButtonMappingEngine(
+            mappings: configuration.matchScheme(withDeviceMatcher: nil, withApp: "other")
+                .buttons
+                .mappings ?? []
+        )
         XCTAssertTrue(other.buttonDown(.mouse(2), modifierFlags: [], at: 0).consumesEvent)
     }
 
@@ -87,9 +91,11 @@ final class GestureMigrationTests: XCTestCase {
         ]}
         """#)
         configuration.migrateLegacyGestureButtons()
-        var engine = ButtonMappingEngine(mappings: configuration.matchScheme(withDeviceMatcher: nil, withApp: "test")
-            .buttons
-            .mappings ?? [])
+        var engine = ButtonMappingEngine(
+            mappings: configuration.matchScheme(withDeviceMatcher: nil, withApp: "test")
+                .buttons
+                .mappings ?? []
+        )
         XCTAssertFalse(engine.buttonDown(.mouse(2), modifierFlags: [], at: 0).consumesEvent)
         XCTAssertTrue(engine.buttonDown(.mouse(4), modifierFlags: [], at: 1).consumesEvent)
     }
@@ -171,9 +177,11 @@ final class GestureMigrationTests: XCTestCase {
         ]}
         """#)
         configuration.migrateLegacyGestureButtons()
-        var engine = ButtonMappingEngine(mappings: configuration.matchScheme(withDeviceMatcher: nil, withApp: "app.b")
-            .buttons
-            .mappings ?? [])
+        var engine = ButtonMappingEngine(
+            mappings: configuration.matchScheme(withDeviceMatcher: nil, withApp: "app.b")
+                .buttons
+                .mappings ?? []
+        )
         XCTAssertTrue(engine.buttonDown(.mouse(2), modifierFlags: [], at: 0).consumesEvent)
         XCTAssertEqual(engine.pointerMoved(deltaX: 60, deltaY: 0, at: 1).actions, [.arg0(.none)])
     }
@@ -189,10 +197,12 @@ final class GestureMigrationTests: XCTestCase {
             ]}
             """)
             configuration.migrateLegacyGestureButtons()
-            var engine = ButtonMappingEngine(mappings: configuration
-                .matchScheme(withDeviceMatcher: nil, withApp: "app.b")
-                .buttons
-                .mappings ?? [])
+            var engine = ButtonMappingEngine(
+                mappings: configuration
+                    .matchScheme(withDeviceMatcher: nil, withApp: "app.b")
+                    .buttons
+                    .mappings ?? []
+            )
             let output = engine.buttonDown(.mouse(2), modifierFlags: [], at: 0)
             XCTAssertEqual(output.lifecycleEvents.count, 1, behavior)
         }
@@ -215,11 +225,13 @@ final class GestureMigrationTests: XCTestCase {
         for category: DeviceMatcher.Category in [.mouse, .trackpad] {
             for display in ["Screen", "Other"] {
                 let device = DeviceMatcher(vendorID: 123, category: [category])
-                var engine = ButtonMappingEngine(mappings: configuration.matchScheme(
-                    withDeviceMatcher: device, withApp: "app.b", withDisplay: display
+                var engine = ButtonMappingEngine(
+                    mappings: configuration.matchScheme(
+                        withDeviceMatcher: device, withApp: "app.b", withDisplay: display
+                    )
+                    .buttons
+                    .mappings ?? []
                 )
-                .buttons
-                .mappings ?? [])
                 XCTAssertEqual(
                     engine.buttonDown(.mouse(2), modifierFlags: [], at: 0).consumesEvent,
                     category == .mouse && display == "Screen"
@@ -324,9 +336,11 @@ final class GestureMigrationTests: XCTestCase {
         configuration.migrateLegacyGestureButtons()
         XCTAssertEqual(configuration.schemes.count, 2)
         XCTAssertEqual(configuration.schemes[1].buttons.mappings?.count, 1)
-        var engine = ButtonMappingEngine(mappings: configuration.matchScheme(withDeviceMatcher: nil, withApp: "app.b")
-            .buttons
-            .mappings ?? [])
+        var engine = ButtonMappingEngine(
+            mappings: configuration.matchScheme(withDeviceMatcher: nil, withApp: "app.b")
+                .buttons
+                .mappings ?? []
+        )
         _ = engine.buttonDown(.mouse(2), modifierFlags: [], at: 0)
         XCTAssertEqual(engine.pointerMoved(deltaX: 60, deltaY: 0, at: 1).actions, [.arg0(.none)])
     }

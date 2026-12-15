@@ -8,20 +8,26 @@ import XCTest
 final class EventTapRecoveryTests: XCTestCase {
     func testStalePreflightGrantDoesNotHideRevocation() {
         for state in [kIOHIDAccessTypeDenied, kIOHIDAccessTypeUnknown] {
-            XCTAssertFalse(AccessibilityPermission.Snapshot(
-                accessibility: true, postEvent: true, hidPostEvent: state
+            XCTAssertFalse(
+                AccessibilityPermission.Snapshot(
+                    accessibility: true, postEvent: true, hidPostEvent: state
+                )
+                .enabled
             )
-            .enabled)
         }
-        XCTAssertFalse(AccessibilityPermission.Snapshot(
-            accessibility: false, postEvent: true, hidPostEvent: kIOHIDAccessTypeGranted
+        XCTAssertFalse(
+            AccessibilityPermission.Snapshot(
+                accessibility: false, postEvent: true, hidPostEvent: kIOHIDAccessTypeGranted
+            )
+            .enabled
         )
-        .enabled)
         // A cached CG denial must not override a current IOHID grant.
-        XCTAssertTrue(AccessibilityPermission.Snapshot(
-            accessibility: true, postEvent: false, hidPostEvent: kIOHIDAccessTypeGranted
+        XCTAssertTrue(
+            AccessibilityPermission.Snapshot(
+                accessibility: true, postEvent: false, hidPostEvent: kIOHIDAccessTypeGranted
+            )
+            .enabled
         )
-        .enabled)
     }
 
     func testFailuresHaveFiniteRetryBudgetAndOnlyOneNotification() {
