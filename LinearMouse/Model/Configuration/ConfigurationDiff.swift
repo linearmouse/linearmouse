@@ -16,10 +16,12 @@ struct ConfigurationDiff {
             result.$buttons = scheme.$buttons
             result.pointer.redirectsToScroll = scheme.pointer.redirectsToScroll
             result.pointer.redirectsToScrollTrigger = scheme.pointer.redirectsToScrollTrigger
+            result.pointer.redirectsToScrollTriggerMode = scheme.pointer.redirectsToScrollTriggerMode
             let hasSettings = scheme.scrolling != Scheme.Scrolling()
                 || scheme.buttons != Scheme.Buttons()
                 || scheme.pointer.redirectsToScroll != nil
                 || scheme.pointer.redirectsToScrollTrigger != nil
+                || scheme.pointer.redirectsToScrollTriggerMode != nil
             return hasSettings ? result : nil
         }
     }

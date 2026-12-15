@@ -43,6 +43,16 @@ extension Scheme {
     }
 
     struct Pointer: Codable, Equatable, ImplicitInitable {
+        enum RedirectsToScrollTriggerMode: String, Codable, Equatable, CaseIterable, Identifiable {
+            case hold
+            case toggle
+            case sticky
+
+            var id: Self {
+                self
+            }
+        }
+
         @Clamp<Acceleration> var acceleration: Unsettable<Decimal>?
 
         @Clamp<Speed> var speed: Unsettable<Decimal>?
@@ -54,9 +64,13 @@ extension Scheme {
 
         var disableAcceleration: Bool?
         var redirectsToScroll: Bool?
-        /// When set, pointer movement is redirected to scrolling only while
-        /// this trigger is held. Requires `redirectsToScroll`.
+        /// When set, pointer movement is redirected to scrolling according to
+        /// `redirectsToScrollTriggerMode` (holding by default). Requires
+        /// `redirectsToScroll`.
         var redirectsToScrollTrigger: Trigger?
+        /// How `redirectsToScrollTrigger` activates scroll redirection.
+        /// Defaults to `.hold` when omitted.
+        var redirectsToScrollTriggerMode: RedirectsToScrollTriggerMode?
     }
 }
 
@@ -88,6 +102,10 @@ extension Scheme.Pointer {
 
         if let redirectsToScrollTrigger {
             pointer.redirectsToScrollTrigger = redirectsToScrollTrigger
+        }
+
+        if let redirectsToScrollTriggerMode {
+            pointer.redirectsToScrollTriggerMode = redirectsToScrollTriggerMode
         }
     }
 

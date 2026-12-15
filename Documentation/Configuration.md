@@ -1085,7 +1085,13 @@ The `redirectsToScroll` property allows you to redirect pointer movements to scr
 
 When `redirectsToScroll` is set to `true`, horizontal mouse movements will generate horizontal scroll events, and vertical mouse movements will generate vertical scroll events.
 
-To convert movement only while a button is held, add `redirectsToScrollTrigger`. The trigger press is not sent to applications, and normal pointer movement resumes when the button is released. The trigger is a mouse button with optional `modifiers`; the primary button (`0`) requires at least one modifier.
+To control scroll redirection with a button trigger, add `redirectsToScrollTrigger`. The trigger is a mouse button with optional `modifiers`; the primary button (`0`) requires at least one modifier.
+
+Use `redirectsToScrollTriggerMode` to choose how the trigger behaves (defaults to `"hold"`):
+
+- `"hold"`: converts movement only while the trigger is held. A quick click without moving the pointer is sent as a normal click.
+- `"toggle"`: switches scroll redirection on and off with each press of the trigger.
+- `"sticky"`: a quick click toggles scroll redirection on and off, while holding the trigger switches it temporarily until released.
 
 ```json
 {
@@ -1101,7 +1107,8 @@ To convert movement only while a button is held, add `redirectsToScrollTrigger`.
         "redirectsToScrollTrigger": {
           "input": { "button": 3 },
           "modifiers": ["option"]
-        }
+        },
+        "redirectsToScrollTriggerMode": "sticky"
       }
     }
   ]
