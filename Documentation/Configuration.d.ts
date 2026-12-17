@@ -387,6 +387,13 @@ declare namespace Scheme {
       };
 
       /**
+       * @description Show Mission Control when scrolling up and the current application's windows when scrolling down. Triggered once per continuous scroll gesture.
+       */
+      type MissionControl = {
+        type: "missionControl";
+      };
+
+      /**
        * @description Zoom in and out using ⌘+ and ⌘-.
        */
       type Zoom = {
@@ -424,6 +431,7 @@ declare namespace Scheme {
         | ChangeVolume
         | ChangeBrightness
         | SwitchDesktop
+        | MissionControl
         | Zoom
         | ZoomReversed
         | PinchZoom

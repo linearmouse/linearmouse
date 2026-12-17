@@ -15,6 +15,7 @@ extension Scheme.Scrolling.Modifiers.Action {
         case changeVolume
         case changeBrightness
         case switchDesktop
+        case missionControl
         case zoom
         case zoomReversed
         case pinchZoom
@@ -39,6 +40,8 @@ extension Scheme.Scrolling.Modifiers.Action {
             return .changeBrightness
         case .switchDesktop:
             return .switchDesktop
+        case .missionControl:
+            return .missionControl
         case .zoom:
             return .zoom
         case .zoomReversed:
@@ -68,6 +71,8 @@ extension Scheme.Scrolling.Modifiers.Action {
             self = .changeBrightness
         case .switchDesktop:
             self = .switchDesktop
+        case .missionControl:
+            self = .missionControl
         case .zoom:
             self = .zoom
         case .zoomReversed:

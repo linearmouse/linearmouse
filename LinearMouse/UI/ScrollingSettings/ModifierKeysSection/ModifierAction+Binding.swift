@@ -60,6 +60,8 @@ extension Scheme.Scrolling.Modifiers.Action.Kind {
             Text("Change brightness")
         case .switchDesktop:
             Text("Switch desktops")
+        case .missionControl:
+            Text("Mission Control") + Text(verbatim: " / ") + Text("Application windows")
         case .zoom:
             Text("Zoom")
         case .zoomReversed:
