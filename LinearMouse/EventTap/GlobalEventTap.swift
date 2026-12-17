@@ -57,6 +57,9 @@ class GlobalEventTap {
             }
             PointerLocationTriggerController.shared.handle(event)
             ModifierState.shared.update(with: event)
+            if event.type == .flagsChanged, !event.isLinearMouseSyntheticEvent {
+                manager.updatePointerMotionModifiers(event.flags)
+            }
         }
 
         let mouseEventView = MouseEventView(event)
@@ -121,6 +124,7 @@ class GlobalEventTap {
                     }
                 }
                 let manager = EventTransformerManager.shared
+                manager.updatePointerMotionModifiers(CGEventSource.flagsState(.combinedSessionState))
                 let focusController = FocusFollowsMouseController.shared
                 let updateMotionSubscription: () -> Void = { [weak self] in
                     guard let self else {

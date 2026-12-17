@@ -70,6 +70,37 @@ final class EventTransformerManagerTests: XCTestCase {
         }
     }
 
+    func testSpeedModifierObservesMovementOnlyWhileHeldAndRespondsToConfigurationChanges() throws {
+        var scheme = Scheme()
+        scheme.pointer.speedModifier = .value(.init(key: .option, scale: 0.25))
+        ConfigurationState.shared.configuration = .init(schemes: [scheme])
+        let manager = makeManager()
+        var changes: [PointerMotionRequirements] = []
+        manager.onPointerMotionRequirementsChanged = { changes.append($0) }
+
+        func hasSpeedModifier() throws -> Bool {
+            let route = manager.get(withDevice: nil, withPid: nil, withDisplay: nil)
+            return try XCTUnwrap(route as? [EventTransformer]).contains { $0 is PointerSpeedModifierTransformer }
+        }
+
+        XCTAssertTrue(try hasSpeedModifier())
+        manager.updatePointerMotionModifiers([.maskShift])
+        XCTAssertTrue(manager.pointerMotionRequirements.isEmpty)
+        manager.updatePointerMotionModifiers([.maskAlternate, .maskShift])
+        XCTAssertEqual(manager.pointerMotionRequirements, .all)
+        manager.updatePointerMotionModifiers([])
+        manager.updatePointerMotionModifiers([.maskAlternate])
+        scheme.pointer.speedModifier = .unset
+        ConfigurationState.shared.configuration = .init(schemes: [scheme])
+        XCTAssertFalse(try hasSpeedModifier())
+        XCTAssertEqual(changes, [.all, [], .all, []])
+
+        scheme.pointer.speedModifier = .value(.init(key: .option, scale: 1))
+        ConfigurationState.shared.configuration = .init(schemes: [scheme])
+        XCTAssertTrue(manager.pointerMotionRequirements.isEmpty)
+        XCTAssertFalse(try hasSpeedModifier())
+    }
+
     func testPointerScrollRoutesUseInjectedCursorAndScrollOutputs() throws {
         for heldTrigger in [false, true] {
             var scheme = Scheme()
