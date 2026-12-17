@@ -602,6 +602,31 @@ final class ModifierActionsTransformerTests: XCTestCase {
         XCTAssertEqual(commands, [.missionControl])
     }
 
+    func testMissionControlSharesSuppressionAcrossAxes() throws {
+        var commands = [ModifierActionsTransformer.ScrollActionCommand]()
+        var now: UInt64 = 0
+        let modifiers = Scheme.Scrolling.Modifiers(shift: .missionControl)
+        let transformer = ModifierActionsTransformer(
+            modifiers: .init(vertical: modifiers, horizontal: modifiers),
+            monotonicClock: { now }
+        ) { commands.append($0) }
+
+        let up = try scrollEvent(vertical: 1)
+        up.flags = .maskShift
+        XCTAssertNil(transformer.transform(up, in: .init(device: nil)))
+        XCTAssertEqual(commands, [.missionControl])
+
+        now = 100_000_000
+        let sideways = try scrollEvent(horizontal: -1)
+        sideways.flags = .maskShift
+        XCTAssertNil(transformer.transform(sideways, in: .init(device: nil)))
+        XCTAssertEqual(commands, [.missionControl])
+
+        now = 500_000_000
+        XCTAssertNil(transformer.transform(sideways, in: .init(device: nil)))
+        XCTAssertEqual(commands, [.missionControl, .appExpose])
+    }
+
     func testSwitchDesktopThrottlesContinuousInput() throws {
         var commands = [ModifierActionsTransformer.ScrollActionCommand]()
         var now: UInt64 = 0

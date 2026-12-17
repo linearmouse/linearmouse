@@ -159,6 +159,7 @@ class GlobalEventTap {
         }
 
         watchdog.start()
+        ModifierState.shared.resample()
         AccessibilityPermissionWindow.shared.dismiss()
         return true
     }
