@@ -47,7 +47,8 @@ final class ModifiersKindTests: XCTestCase {
         let cases: [(Action, Action.Kind, String)] = [
             (.changeVolume, .changeVolume, "changeVolume"),
             (.changeBrightness, .changeBrightness, "changeBrightness"),
-            (.switchDesktop, .switchDesktop, "switchDesktop")
+            (.switchDesktop, .switchDesktop, "switchDesktop"),
+            (.missionControl, .missionControl, "missionControl")
         ]
         let decoder = JSONDecoder()
         let encoder = JSONEncoder()

@@ -1759,6 +1759,9 @@
           "$ref": "#/definitions/Scheme.Scrolling.Modifiers.SwitchDesktop"
         },
         {
+          "$ref": "#/definitions/Scheme.Scrolling.Modifiers.MissionControl"
+        },
+        {
           "$ref": "#/definitions/Scheme.Scrolling.Modifiers.Zoom"
         },
         {
@@ -1853,6 +1856,20 @@
       "properties": {
         "type": {
           "const": "ignore",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "Scheme.Scrolling.Modifiers.MissionControl": {
+      "additionalProperties": false,
+      "description": "Show Mission Control when scrolling up and the current application's windows when scrolling down. Triggered once per continuous scroll gesture.",
+      "properties": {
+        "type": {
+          "const": "missionControl",
           "type": "string"
         }
       },

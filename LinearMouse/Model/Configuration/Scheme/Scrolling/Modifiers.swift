@@ -22,6 +22,7 @@ extension Scheme.Scrolling.Modifiers {
         case changeVolume
         case changeBrightness
         case switchDesktop
+        case missionControl
         case zoom
         case zoomReversed
         case pinchZoom
@@ -73,6 +74,7 @@ extension Scheme.Scrolling.Modifiers.Action: Codable {
         case changeVolume
         case changeBrightness
         case switchDesktop
+        case missionControl
         case zoom
         case zoomReversed
         case pinchZoom
@@ -101,6 +103,8 @@ extension Scheme.Scrolling.Modifiers.Action: Codable {
             self = .changeBrightness
         case .switchDesktop:
             self = .switchDesktop
+        case .missionControl:
+            self = .missionControl
         case .zoom:
             self = .zoom
         case .zoomReversed:
@@ -133,6 +137,8 @@ extension Scheme.Scrolling.Modifiers.Action: Codable {
             try container.encode(ActionType.changeBrightness, forKey: .type)
         case .switchDesktop:
             try container.encode(ActionType.switchDesktop, forKey: .type)
+        case .missionControl:
+            try container.encode(ActionType.missionControl, forKey: .type)
         case .zoom:
             try container.encode(ActionType.zoom, forKey: .type)
         case .zoomReversed:

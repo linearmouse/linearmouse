@@ -554,6 +554,33 @@ final class ModifierActionsTransformerTests: XCTestCase {
         XCTAssertEqual(commands, [.spaceLeft, .spaceLeft, .spaceRight])
     }
 
+    func testMissionControlTriggersOncePerScrollBurst() throws {
+        var commands = [ModifierActionsTransformer.ScrollActionCommand]()
+        var now: UInt64 = 0
+        let modifiers = Scheme.Scrolling.Modifiers(shift: .missionControl)
+        let transformer = ModifierActionsTransformer(
+            modifiers: .init(vertical: modifiers, horizontal: modifiers),
+            monotonicClock: { now }
+        ) { commands.append($0) }
+
+        let up = try scrollEvent(vertical: 1)
+        up.flags = .maskShift
+        XCTAssertNil(transformer.transform(up, in: .init(device: nil)))
+        XCTAssertEqual(commands, [.missionControl])
+
+        now = 100_000_000
+        XCTAssertNil(transformer.transform(up, in: .init(device: nil)))
+        now = 200_000_000
+        XCTAssertNil(transformer.transform(up, in: .init(device: nil)))
+        XCTAssertEqual(commands, [.missionControl])
+
+        now = 500_000_000
+        let down = try scrollEvent(vertical: -1)
+        down.flags = .maskShift
+        XCTAssertNil(transformer.transform(down, in: .init(device: nil)))
+        XCTAssertEqual(commands, [.missionControl, .appExpose])
+    }
+
     private func scrollEvent(vertical: Int32 = 0, horizontal: Int32 = 0) throws -> CGEvent {
         try XCTUnwrap(CGEvent(
             scrollWheelEvent2Source: nil,

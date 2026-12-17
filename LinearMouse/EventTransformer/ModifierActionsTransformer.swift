@@ -2,6 +2,7 @@
 // Copyright (c) 2021-2026 LinearMouse
 
 import Carbon
+import DockKit
 import Foundation
 import GestureKit
 import KeyKit
@@ -12,6 +13,7 @@ class ModifierActionsTransformer {
         case volumeUp, volumeDown
         case brightnessUp, brightnessDown
         case spaceLeft, spaceRight
+        case missionControl, appExpose
     }
 
     typealias CommandPerformer = (ScrollActionCommand) -> Void
@@ -32,6 +34,10 @@ class ModifierActionsTransformer {
     /// the long discrete-command cooldown.
     static let modifierCommandThrottleIntervalNanoseconds: UInt64 = 60_000_000
 
+    /// Mission Control should behave like a swipe gesture: one action per
+    /// continuous scroll burst, regardless of how many wheel detents it contains.
+    static let missionControlGestureIdleNanoseconds: UInt64 = 300_000_000
+
     typealias Modifiers = Scheme.Scrolling.Bidirectional<Scheme.Scrolling.Modifiers>
     typealias Action = Scheme.Scrolling.Modifiers.Action
 
@@ -48,6 +54,7 @@ class ModifierActionsTransformer {
 
     private var pinchZoomBegan = false
     private var pinchZoomReversed = false
+    private var missionControlLastEventTimes: [ScrollInput.Axis: UInt64] = [:]
 
     init(
         modifiers: Modifiers,
@@ -88,6 +95,10 @@ class ModifierActionsTransformer {
             try? postSymbolicHotKey(.spaceLeft)
         case .spaceRight:
             try? postSymbolicHotKey(.spaceRight)
+        case .missionControl:
+            missionControl()
+        case .appExpose:
+            appExpose()
         }
     }
 
@@ -199,6 +210,32 @@ extension ModifierActionsTransformer: EventTransformer {
                 performCommand(command)
             }
             return nil
+        case .missionControl:
+            guard scrollWheelEventView.momentumPhase == .none else {
+                return nil
+            }
+            let axis: ScrollInput.Axis = scrollWheelEventView.deltaYSignum != 0 ? .vertical : .horizontal
+            let now = monotonicClock()
+            let previousEventTime = missionControlLastEventTimes[axis]
+            missionControlLastEventTimes[axis] = now
+            let result = scrollCommandSteps(
+                for: scrollWheelEventView,
+                axis: axis,
+                flags: event.flags,
+                policy: .throttled,
+                in: context
+            )
+            if let previousEventTime,
+               now >= previousEventTime,
+               now - previousEventTime < Self.missionControlGestureIdleNanoseconds {
+                return nil
+            }
+            guard result.count >= 1,
+                  let command = Self.scrollCommand(for: action, axis: axis, positive: result.positive) else {
+                return nil
+            }
+            performCommand(command)
+            return nil
         case .zoom, .zoomReversed:
             let scrollWheelEventView = ScrollWheelEventView(event)
             var deltaSignum = scrollWheelEventView.deltaYSignum != 0 ? scrollWheelEventView
@@ -287,6 +324,8 @@ extension ModifierActionsTransformer: EventTransformer {
             return increases ? .brightnessUp : .brightnessDown
         case .switchDesktop:
             return positive ? .spaceLeft : .spaceRight
+        case .missionControl:
+            return positive ? .missionControl : .appExpose
         default:
             return nil
         }
