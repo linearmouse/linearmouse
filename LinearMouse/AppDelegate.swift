@@ -169,6 +169,7 @@ extension AppDelegate {
             self?.lifecycleAdmission.sessionActive = true
             KeyboardSettingsSnapshot.shared.refresh()
             ModifierActionsTransformer.zoomShortcutResolver.refresh()
+            ModifierState.shared.resample()
             self?.reconcileLifecycle()
         })
 
@@ -189,6 +190,7 @@ extension AppDelegate {
         ) { [weak self] _ in
             os_log("System did wake", log: Self.log, type: .info)
             self?.lifecycleAdmission.sleeping = false
+            ModifierState.shared.resample()
             self?.reconcileLifecycle()
         })
     }

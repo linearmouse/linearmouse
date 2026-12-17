@@ -289,10 +289,10 @@ extension GestureButtonTransformer: EventTransformer {
             break
 
         case .spaceLeft:
-            try postSymbolicHotKey(.spaceLeft)
+            try postSymbolicHotKey(.spaceLeft, eventSourceUserData: CGEvent.linearMouseSyntheticEventUserData)
 
         case .spaceRight:
-            try postSymbolicHotKey(.spaceRight)
+            try postSymbolicHotKey(.spaceRight, eventSourceUserData: CGEvent.linearMouseSyntheticEventUserData)
 
         case .missionControl:
             missionControl()

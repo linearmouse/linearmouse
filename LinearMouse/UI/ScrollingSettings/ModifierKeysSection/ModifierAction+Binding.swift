@@ -54,6 +54,14 @@ extension Scheme.Scrolling.Modifiers.Action.Kind {
             Text("Alter orientation")
         case .changeSpeed:
             Text("Change speed")
+        case .changeVolume:
+            Text("Change volume")
+        case .changeBrightness:
+            Text("Change brightness")
+        case .switchDesktop:
+            Text("Switch desktops")
+        case .missionControl:
+            Text("Mission Control") + Text(verbatim: " / ") + Text("Application windows")
         case .zoom:
             Text("Zoom")
         case .zoomReversed:

@@ -476,4 +476,199 @@ final class ModifierActionsTransformerTests: XCTestCase {
         XCTAssertTrue(simulator.modifiedPresses.isEmpty)
         XCTAssertTrue(simulator.unmodifiedPresses.isEmpty)
     }
+
+    func testChangeVolumeUsesScrollDirectionAndConsumesMovement() throws {
+        var commands = [ModifierActionsTransformer.ScrollActionCommand]()
+        let modifiers = Scheme.Scrolling.Modifiers(control: .changeVolume)
+        let transformer = ModifierActionsTransformer(
+            modifiers: .init(vertical: modifiers, horizontal: modifiers)
+        ) { commands.append($0) }
+
+        let up = try scrollEvent(vertical: 1)
+        up.flags = .maskControl
+        XCTAssertNil(transformer.transform(up, in: .init(device: nil)))
+        XCTAssertEqual(commands, [.volumeUp])
+
+        let down = try scrollEvent(vertical: -1)
+        down.flags = .maskControl
+        XCTAssertNil(transformer.transform(down, in: .init(device: nil)))
+        XCTAssertEqual(commands, [.volumeUp, .volumeDown])
+
+        let momentum = try scrollEvent(vertical: 1)
+        momentum.flags = .maskControl
+        ScrollWheelEventView(momentum).momentumPhase = .begin
+        XCTAssertNil(transformer.transform(momentum, in: .init(device: nil)))
+        XCTAssertEqual(commands, [.volumeUp, .volumeDown])
+    }
+
+    func testChangeBrightnessUsesHorizontalSideWheel() throws {
+        var commands = [ModifierActionsTransformer.ScrollActionCommand]()
+        var now: UInt64 = 0
+        let modifiers = Scheme.Scrolling.Modifiers(option: .changeBrightness)
+        let transformer = ModifierActionsTransformer(
+            modifiers: .init(vertical: modifiers, horizontal: modifiers),
+            monotonicClock: { now }
+        ) { commands.append($0) }
+
+        let left = try scrollEvent(horizontal: 1)
+        left.flags = .maskAlternate
+        XCTAssertNil(transformer.transform(left, in: .init(device: nil)))
+        // The second pulse of the same physical detent is coalesced.
+        now = 30_000_000
+        XCTAssertNil(transformer.transform(left, in: .init(device: nil)))
+        XCTAssertEqual(commands, [.brightnessDown])
+
+        now = 60_000_000
+        let right = try scrollEvent(horizontal: -1)
+        right.flags = .maskAlternate
+        XCTAssertNil(transformer.transform(right, in: .init(device: nil)))
+        XCTAssertEqual(commands, [.brightnessDown, .brightnessUp])
+    }
+
+    func testSwitchDesktopIsThrottledPerAxis() throws {
+        var commands = [ModifierActionsTransformer.ScrollActionCommand]()
+        var now: UInt64 = 0
+        let modifiers = Scheme.Scrolling.Modifiers(command: .switchDesktop)
+        let transformer = ModifierActionsTransformer(
+            modifiers: .init(vertical: modifiers, horizontal: modifiers),
+            monotonicClock: { now }
+        ) { commands.append($0) }
+        let event = try scrollEvent(horizontal: 1)
+        event.flags = .maskCommand
+
+        XCTAssertNil(transformer.transform(event, in: .init(device: nil)))
+        XCTAssertEqual(commands, [.spaceLeft])
+
+        now = 30_000_000
+        XCTAssertNil(transformer.transform(event, in: .init(device: nil)))
+        XCTAssertEqual(commands, [.spaceLeft])
+
+        now = 60_000_000
+        XCTAssertNil(transformer.transform(event, in: .init(device: nil)))
+        XCTAssertEqual(commands, [.spaceLeft, .spaceLeft])
+
+        now = 700_000_000
+        let reverse = try scrollEvent(horizontal: -1)
+        reverse.flags = .maskCommand
+        XCTAssertNil(transformer.transform(reverse, in: .init(device: nil)))
+        XCTAssertEqual(commands, [.spaceLeft, .spaceLeft, .spaceRight])
+    }
+
+    func testMissionControlTriggersOncePerScrollBurst() throws {
+        var commands = [ModifierActionsTransformer.ScrollActionCommand]()
+        var now: UInt64 = 0
+        let modifiers = Scheme.Scrolling.Modifiers(shift: .missionControl)
+        let transformer = ModifierActionsTransformer(
+            modifiers: .init(vertical: modifiers, horizontal: modifiers),
+            monotonicClock: { now }
+        ) { commands.append($0) }
+
+        let up = try scrollEvent(vertical: 1)
+        up.flags = .maskShift
+        XCTAssertNil(transformer.transform(up, in: .init(device: nil)))
+        XCTAssertEqual(commands, [.missionControl])
+
+        now = 100_000_000
+        XCTAssertNil(transformer.transform(up, in: .init(device: nil)))
+        now = 200_000_000
+        XCTAssertNil(transformer.transform(up, in: .init(device: nil)))
+        XCTAssertEqual(commands, [.missionControl])
+
+        now = 500_000_000
+        let down = try scrollEvent(vertical: -1)
+        down.flags = .maskShift
+        XCTAssertNil(transformer.transform(down, in: .init(device: nil)))
+        XCTAssertEqual(commands, [.missionControl, .appExpose])
+    }
+
+    func testMissionControlIgnoresZeroDeltaEventsBeforeGesture() throws {
+        var commands = [ModifierActionsTransformer.ScrollActionCommand]()
+        var now: UInt64 = 0
+        let modifiers = Scheme.Scrolling.Modifiers(shift: .missionControl)
+        let transformer = ModifierActionsTransformer(
+            modifiers: .init(vertical: modifiers, horizontal: modifiers),
+            monotonicClock: { now }
+        ) { commands.append($0) }
+
+        let empty = try scrollEvent(vertical: 0, horizontal: 0)
+        empty.flags = .maskShift
+        XCTAssertNil(transformer.transform(empty, in: .init(device: nil)))
+        XCTAssertTrue(commands.isEmpty)
+
+        now = 100_000_000
+        let up = try scrollEvent(vertical: 1)
+        up.flags = .maskShift
+        XCTAssertNil(transformer.transform(up, in: .init(device: nil)))
+        XCTAssertEqual(commands, [.missionControl])
+    }
+
+    func testMissionControlSharesSuppressionAcrossAxes() throws {
+        var commands = [ModifierActionsTransformer.ScrollActionCommand]()
+        var now: UInt64 = 0
+        let modifiers = Scheme.Scrolling.Modifiers(shift: .missionControl)
+        let transformer = ModifierActionsTransformer(
+            modifiers: .init(vertical: modifiers, horizontal: modifiers),
+            monotonicClock: { now }
+        ) { commands.append($0) }
+
+        let up = try scrollEvent(vertical: 1)
+        up.flags = .maskShift
+        XCTAssertNil(transformer.transform(up, in: .init(device: nil)))
+        XCTAssertEqual(commands, [.missionControl])
+
+        now = 100_000_000
+        let sideways = try scrollEvent(horizontal: -1)
+        sideways.flags = .maskShift
+        XCTAssertNil(transformer.transform(sideways, in: .init(device: nil)))
+        XCTAssertEqual(commands, [.missionControl])
+
+        now = 500_000_000
+        XCTAssertNil(transformer.transform(sideways, in: .init(device: nil)))
+        XCTAssertEqual(commands, [.missionControl, .appExpose])
+    }
+
+    func testSwitchDesktopThrottlesContinuousInput() throws {
+        var commands = [ModifierActionsTransformer.ScrollActionCommand]()
+        var now: UInt64 = 0
+        let modifiers = Scheme.Scrolling.Modifiers(shift: .switchDesktop)
+        let transformer = ModifierActionsTransformer(
+            modifiers: .init(vertical: modifiers, horizontal: modifiers),
+            monotonicClock: { now }
+        ) { commands.append($0) }
+        let event = try XCTUnwrap(CGEvent(
+            scrollWheelEvent2Source: nil,
+            units: .pixel,
+            wheelCount: 2,
+            wheel1: 0,
+            wheel2: 0,
+            wheel3: 0
+        ))
+        let view = ScrollWheelEventView(event)
+        view.deltaXPt = 32
+        view.deltaXFixedPt = 32
+        view.scrollPhase = .changed
+        event.flags = .maskShift
+
+        XCTAssertNil(transformer.transform(event, in: .init(device: nil)))
+        XCTAssertEqual(commands, [.spaceLeft])
+
+        now = 100_000_000
+        XCTAssertNil(transformer.transform(event, in: .init(device: nil)))
+        XCTAssertEqual(commands, [.spaceLeft])
+
+        now = 300_000_000
+        XCTAssertNil(transformer.transform(event, in: .init(device: nil)))
+        XCTAssertEqual(commands, [.spaceLeft, .spaceLeft])
+    }
+
+    private func scrollEvent(vertical: Int32 = 0, horizontal: Int32 = 0) throws -> CGEvent {
+        try XCTUnwrap(CGEvent(
+            scrollWheelEvent2Source: nil,
+            units: .line,
+            wheelCount: 2,
+            wheel1: vertical,
+            wheel2: horizontal,
+            wheel3: 0
+        ))
+    }
 }

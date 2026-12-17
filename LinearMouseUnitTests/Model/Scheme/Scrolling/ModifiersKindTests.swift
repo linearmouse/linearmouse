@@ -41,6 +41,32 @@ final class ModifiersKindTests: XCTestCase {
         )
     }
 
+    func testCommandActionsKindAndCodable() throws {
+        typealias Action = Scheme.Scrolling.Modifiers.Action
+
+        let cases: [(Action, Action.Kind, String)] = [
+            (.changeVolume, .changeVolume, "changeVolume"),
+            (.changeBrightness, .changeBrightness, "changeBrightness"),
+            (.switchDesktop, .switchDesktop, "switchDesktop"),
+            (.missionControl, .missionControl, "missionControl")
+        ]
+        let decoder = JSONDecoder()
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+
+        for (action, kind, rawValue) in cases {
+            XCTAssertEqual(action.kind, kind)
+            XCTAssertEqual(Action(kind: kind), action)
+
+            let decoded = try decoder.decode(Action.self, from: Data(#"{"type":"\#(rawValue)"}"#.utf8))
+            XCTAssertEqual(decoded, action)
+            XCTAssertEqual(
+                try String(data: encoder.encode(action), encoding: .utf8),
+                #"{"type":"\#(rawValue)"}"#
+            )
+        }
+    }
+
     func testActionKindMapsPinchZoomReversed() {
         XCTAssertEqual(Scheme.Scrolling.Modifiers.Action.pinchZoomReversed.kind, .pinchZoomReversed)
     }
