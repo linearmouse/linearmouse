@@ -1769,6 +1769,15 @@
           "$ref": "#/definitions/Scheme.Scrolling.Modifiers.ChangeSpeed"
         },
         {
+          "$ref": "#/definitions/Scheme.Scrolling.Modifiers.ChangeVolume"
+        },
+        {
+          "$ref": "#/definitions/Scheme.Scrolling.Modifiers.ChangeBrightness"
+        },
+        {
+          "$ref": "#/definitions/Scheme.Scrolling.Modifiers.SwitchDesktop"
+        },
+        {
           "$ref": "#/definitions/Scheme.Scrolling.Modifiers.Zoom"
         },
         {
@@ -1810,6 +1819,20 @@
       ],
       "type": "object"
     },
+    "Scheme.Scrolling.Modifiers.ChangeBrightness": {
+      "additionalProperties": false,
+      "description": "Change the display brightness.",
+      "properties": {
+        "type": {
+          "const": "changeBrightness",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
     "Scheme.Scrolling.Modifiers.ChangeSpeed": {
       "additionalProperties": false,
       "description": "Scale the scrolling speed.",
@@ -1826,6 +1849,20 @@
       "required": [
         "type",
         "scale"
+      ],
+      "type": "object"
+    },
+    "Scheme.Scrolling.Modifiers.ChangeVolume": {
+      "additionalProperties": false,
+      "description": "Change the volume.",
+      "properties": {
+        "type": {
+          "const": "changeVolume",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
       ],
       "type": "object"
     },
@@ -1892,6 +1929,20 @@
       "properties": {
         "type": {
           "const": "preventDefault",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "Scheme.Scrolling.Modifiers.SwitchDesktop": {
+      "additionalProperties": false,
+      "description": "Switch between desktops.",
+      "properties": {
+        "type": {
+          "const": "switchDesktop",
           "type": "string"
         }
       },

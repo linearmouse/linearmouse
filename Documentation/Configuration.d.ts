@@ -366,6 +366,27 @@ declare namespace Scheme {
       };
 
       /**
+       * @description Change the volume.
+       */
+      type ChangeVolume = {
+        type: "changeVolume";
+      };
+
+      /**
+       * @description Change the display brightness.
+       */
+      type ChangeBrightness = {
+        type: "changeBrightness";
+      };
+
+      /**
+       * @description Switch between desktops.
+       */
+      type SwitchDesktop = {
+        type: "switchDesktop";
+      };
+
+      /**
        * @description Zoom in and out using ⌘+ and ⌘-.
        */
       type Zoom = {
@@ -400,6 +421,9 @@ declare namespace Scheme {
         | PreventDefault
         | AlterOrientation
         | ChangeSpeed
+        | ChangeVolume
+        | ChangeBrightness
+        | SwitchDesktop
         | Zoom
         | ZoomReversed
         | PinchZoom
