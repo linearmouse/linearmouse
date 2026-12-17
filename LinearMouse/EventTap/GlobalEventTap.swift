@@ -102,6 +102,10 @@ class GlobalEventTap {
             return true
         }
 
+        // Sample before enabling the tap so a synthetic scroll-action hotkey
+        // cannot be captured as physical modifier state.
+        ModifierState.shared.resample()
+
         let eventTypes = EventType.all.filter { !$0.isPointerMotion }
 
         eventThread.onWillStop = {
@@ -159,7 +163,6 @@ class GlobalEventTap {
         }
 
         watchdog.start()
-        ModifierState.shared.resample()
         AccessibilityPermissionWindow.shared.dismiss()
         return true
     }
