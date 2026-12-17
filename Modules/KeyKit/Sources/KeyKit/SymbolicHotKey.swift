@@ -93,7 +93,7 @@ func symbolicHotKeyVirtualKeyCode(keyEquivalent: unichar, virtualKeyCode: unicha
     return CGKeyCode(virtualKeyCode)
 }
 
-public func postSymbolicHotKey(_ hotkey: SymbolicHotKey) throws {
+public func postSymbolicHotKey(_ hotkey: SymbolicHotKey, eventSourceUserData: Int64? = nil) throws {
     let hotkey = CGSSymbolicHotKey(hotkey.rawValue)
 
     var keyEquivalent: unichar = 0
@@ -137,6 +137,17 @@ public func postSymbolicHotKey(_ hotkey: SymbolicHotKey) throws {
     ]
     let activeModifiers = modifierKeyCodes.filter { flags.contains($0.0) }
 
+    let keyDown = CGEvent.makeHardwareLikeKeyEvent(virtualKey: virtualKeyCode, keyDown: true)!
+    keyDown.flags = flags
+    let keyUp = CGEvent.makeHardwareLikeKeyEvent(virtualKey: virtualKeyCode, keyDown: false)!
+    keyUp.flags = flags
+
+    let mark: (CGEvent) -> Void = { event in
+        if let eventSourceUserData {
+            event.setIntegerValueField(.eventSourceUserData, value: eventSourceUserData)
+        }
+    }
+
     // Bookend the synthetic hotkey with explicit `flagsChanged` events that mirror a real
     // keyboard: the kernel's global modifier state would otherwise remain "held" after we
     // post a key event whose `flags` field includes a modifier (e.g. Control sticks until
@@ -147,14 +158,14 @@ public func postSymbolicHotKey(_ hotkey: SymbolicHotKey) throws {
         let event = CGEvent.makeHardwareLikeKeyEvent(virtualKey: keyCode, keyDown: true)!
         event.type = .flagsChanged
         event.flags = accumulated
+        mark(event)
         event.post(tap: .cgSessionEventTap)
     }
 
-    let keyDown = CGEvent.makeHardwareLikeKeyEvent(virtualKey: virtualKeyCode, keyDown: true)!
     keyDown.flags = flags
-    let keyUp = CGEvent.makeHardwareLikeKeyEvent(virtualKey: virtualKeyCode, keyDown: false)!
     keyUp.flags = flags
-
+    mark(keyDown)
+    mark(keyUp)
     keyDown.post(tap: .cgSessionEventTap)
     keyUp.post(tap: .cgSessionEventTap)
 
@@ -163,6 +174,7 @@ public func postSymbolicHotKey(_ hotkey: SymbolicHotKey) throws {
         let event = CGEvent.makeHardwareLikeKeyEvent(virtualKey: keyCode, keyDown: false)!
         event.type = .flagsChanged
         event.flags = accumulated
+        mark(event)
         event.post(tap: .cgSessionEventTap)
     }
 }

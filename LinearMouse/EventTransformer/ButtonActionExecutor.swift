@@ -505,10 +505,10 @@ extension ButtonActionExecutor {
             return
 
         case .arg0(.missionControlSpaceLeft):
-            try postSymbolicHotKey(.spaceLeft)
+            try postSymbolicHotKey(.spaceLeft, eventSourceUserData: CGEvent.linearMouseSyntheticEventUserData)
 
         case .arg0(.missionControlSpaceRight):
-            try postSymbolicHotKey(.spaceRight)
+            try postSymbolicHotKey(.spaceRight, eventSourceUserData: CGEvent.linearMouseSyntheticEventUserData)
 
         case .arg0(.missionControl):
             missionControl()
@@ -523,7 +523,10 @@ extension ButtonActionExecutor {
             showDesktop()
 
         case .arg0(.lookUpAndDataDetectors):
-            try postSymbolicHotKey(.lookUpWordInDictionary)
+            try postSymbolicHotKey(
+                .lookUpWordInDictionary,
+                eventSourceUserData: CGEvent.linearMouseSyntheticEventUserData
+            )
 
         case .arg0(.smartZoom):
             GestureEvent(zoomToggleSource: nil)?.post(tap: .cgSessionEventTap)
