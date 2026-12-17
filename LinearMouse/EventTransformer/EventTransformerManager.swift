@@ -974,24 +974,25 @@ class EventTransformerManager {
         // modifier actions or smoothing can consume or reshape it.
         eventTransformer.append(ButtonMappingScrollRecordingTransformer())
 
-        if let modifiers = scheme.scrolling.$modifiers,
-           hasSmoothedScrolling {
-            // Zoom counts high-resolution detents itself only when the vertical
-            // wheel was left unnormalized; normalized events are already per detent.
-            let readsHighResolutionUnits = highResolutionWheelNormalizerMode(
-                distance: scheme.scrolling.distance.vertical,
-                smoothed: smoothed.vertical
-            ) == .passthrough
-            eventTransformer.append(ModifierActionsTransformer(
-                modifiers: modifiers,
-                scrollGesture: scrollGesture
-            ) { readsHighResolutionUnits ? $0.device?.highResolutionWheelNormalizationMultiplier : nil })
-        }
-
         if hasSmoothedScrolling {
-            eventTransformer.append(SmoothedScrollingTransformer(
+            let smoothing = SmoothedScrollingTransformer(
                 smoothed: smoothed
-            ) { [postEvent] in postEvent($0, .cgSessionEventTap) })
+            ) { [postEvent] in postEvent($0, .cgSessionEventTap) }
+            if let modifiers = scheme.scrolling.$modifiers {
+                // Zoom counts high-resolution detents itself only when the vertical
+                // wheel was left unnormalized; normalized events are already per detent.
+                let readsHighResolutionUnits = highResolutionWheelNormalizerMode(
+                    distance: scheme.scrolling.distance.vertical,
+                    smoothed: smoothed.vertical
+                ) == .passthrough
+                eventTransformer.append(ModifierActionsTransformer(
+                    modifiers: modifiers,
+                    smoothing: smoothing,
+                    scrollGesture: scrollGesture
+                ) { readsHighResolutionUnits ? $0.device?.highResolutionWheelNormalizationMultiplier : nil })
+            } else {
+                eventTransformer.append(smoothing)
+            }
         }
 
         if let distance = scheme.scrolling.distance.horizontal {

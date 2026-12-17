@@ -42,6 +42,10 @@ final class SmoothedScrollingTransformer: EventTransformer, Deactivatable {
     }
 
     func transform(_ event: CGEvent, in context: EventTransformerContext) -> CGEvent? {
+        transform(event, in: context, scale: 1)
+    }
+
+    func transform(_ event: CGEvent, in context: EventTransformerContext, scale: Double) -> CGEvent? {
         guard event.type == .scrollWheel else {
             return event
         }
@@ -52,8 +56,8 @@ final class SmoothedScrollingTransformer: EventTransformer, Deactivatable {
             return event
         }
 
-        let deltaX = deltaXInPixels(from: view, in: context)
-        let deltaY = deltaYInPixels(from: view, in: context)
+        let deltaX = deltaXInPixels(from: view, in: context) * scale
+        let deltaY = deltaYInPixels(from: view, in: context) * scale
         let hasNativePhase = view.scrollPhase != nil
         let hasNativeMomentum = view.momentumPhase != .none
 
