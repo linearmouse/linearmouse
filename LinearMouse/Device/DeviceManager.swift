@@ -924,15 +924,16 @@ class DeviceManager: ObservableObject {
     }
 
     func deviceFromCGEvent(_ cgEvent: CGEvent) -> Device? {
+        // A composite device's keyboard interface can share the same HID event
+        // service as its pointer interface. Prefer the identified sender; fall
+        // back to the last active device for keyboards and unidentified input.
         // Issue: https://github.com/linearmouse/linearmouse/issues/677#issuecomment-1938208542
-        guard ![.flagsChanged, .keyDown, .keyUp].contains(cgEvent.type),
-              let ioHIDEvent = CGEventCopyIOHIDEvent(cgEvent) else {
-            return eventDeviceSnapshot.device(for: nil)
+        if let ioHIDEvent = CGEventCopyIOHIDEvent(cgEvent),
+           let device = eventDeviceSnapshot.identifiedDevice(for: IOHIDEventGetSenderID(ioHIDEvent)) {
+            return device
         }
 
-        // EventThread must not read either manager's live device dictionary:
-        // main-thread removal can release its storage during a lookup.
-        return eventDeviceSnapshot.device(for: IOHIDEventGetSenderID(ioHIDEvent))
+        return eventDeviceSnapshot.device(for: nil)
     }
 
     private func invalidatePointerSchemes() {
