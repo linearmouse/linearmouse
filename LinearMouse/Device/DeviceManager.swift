@@ -925,12 +925,16 @@ class DeviceManager: ObservableObject {
 
     func deviceFromCGEvent(_ cgEvent: CGEvent) -> Device? {
         // A composite device's keyboard interface can share the same HID event
-        // service as its pointer interface. Prefer the identified sender; fall
-        // back to the last active device for keyboards and unidentified input.
-        // Issue: https://github.com/linearmouse/linearmouse/issues/677#issuecomment-1938208542
+        // service as its pointer interface. Prefer the identified sender only
+        // for pointer events and the Smartbuy side-wheel quirk; keep the
+        // historical last-active-device routing for keyboard events from other
+        // composite devices (issue #677).
         if let ioHIDEvent = CGEventCopyIOHIDEvent(cgEvent),
            let device = eventDeviceSnapshot.identifiedDevice(for: IOHIDEventGetSenderID(ioHIDEvent)) {
-            return device
+            let isKeyboardEvent = [.flagsChanged, .keyDown, .keyUp].contains(cgEvent.type)
+            if !isKeyboardEvent || device.usesSmartbuySideWheelKeyboardQuirk {
+                return device
+            }
         }
 
         return eventDeviceSnapshot.device(for: nil)

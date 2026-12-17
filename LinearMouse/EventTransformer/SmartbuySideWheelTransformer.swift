@@ -12,7 +12,7 @@ final class SmartbuySideWheelTransformer: EventTransformer {
     typealias SenderIDProvider = (CGEvent) -> UInt64?
     typealias FlagsProvider = () -> CGEventFlags
 
-    private static let supportedVendorID = 0x32C2
+    static let supportedVendorID = 0x32C2
 
     private let senderID: UInt64
     private let senderIDProvider: SenderIDProvider
@@ -29,8 +29,7 @@ final class SmartbuySideWheelTransformer: EventTransformer {
     }
 
     static func supports(_ device: Device) -> Bool {
-        device.vendorID == supportedVendorID
-            && device.category == .mouse
+        device.usesSmartbuySideWheelKeyboardQuirk
             && device.pointerDevice.registryID != nil
     }
 
@@ -90,5 +89,12 @@ final class SmartbuySideWheelTransformer: EventTransformer {
             .maskCommand, .maskShift, .maskControl, .maskAlternate
         ])
         return scrollEvent
+    }
+}
+
+extension Device {
+    var usesSmartbuySideWheelKeyboardQuirk: Bool {
+        vendorID == SmartbuySideWheelTransformer.supportedVendorID
+            && category == .mouse
     }
 }

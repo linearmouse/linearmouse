@@ -47,6 +47,7 @@ class ModifierActionsTransformer {
     private let stepThrottle = ScrollActionThrottle(
         intervalNanoseconds: ModifierActionsTransformer.modifierCommandThrottleIntervalNanoseconds
     )
+    private let continuousThrottle = ScrollActionThrottle()
     private let highResolutionWheelMultiplier: (EventTransformerContext) -> Int?
     private let monotonicClock: () -> UInt64
     private let zoomShortcut: (Bool) -> KeyEquivalentResolver.Shortcut?
@@ -55,6 +56,7 @@ class ModifierActionsTransformer {
     private var pinchZoomBegan = false
     private var pinchZoomReversed = false
     private var missionControlLastEventTimes: [ScrollInput.Axis: UInt64] = [:]
+    private var missionControlActivePhasedAxes = Set<ScrollInput.Axis>()
 
     init(
         modifiers: Modifiers,
@@ -67,14 +69,7 @@ class ModifierActionsTransformer {
     ) {
         self.modifiers = modifiers
         self.keySimulator = keySimulator ?? Self.defaultKeySimulator
-        // Volume, brightness and zoom are incremental controls: they step with
-        // movement instead of sharing the discrete-command cooldown.
-        actionRecognizer = ScrollActionRecognizer(
-            throttle: ScrollActionThrottle(
-                intervalNanoseconds: Self.modifierCommandThrottleIntervalNanoseconds
-            ),
-            gesture: scrollGesture
-        )
+        actionRecognizer = ScrollActionRecognizer(gesture: scrollGesture)
         self.highResolutionWheelMultiplier = highResolutionWheelMultiplier
         self.monotonicClock = monotonicClock
         self.zoomShortcut = zoomShortcut
@@ -92,13 +87,30 @@ class ModifierActionsTransformer {
         case .brightnessDown:
             postSystemDefinedKey(.brightnessDown)
         case .spaceLeft:
-            try? postSymbolicHotKey(.spaceLeft)
+            postSymbolicHotKeyEvent(.spaceLeft)
         case .spaceRight:
-            try? postSymbolicHotKey(.spaceRight)
+            postSymbolicHotKeyEvent(.spaceRight)
         case .missionControl:
             missionControl()
         case .appExpose:
             appExpose()
+        }
+    }
+
+    private static func postSymbolicHotKeyEvent(_ hotkey: SymbolicHotKey) {
+        do {
+            try KeyKit.postSymbolicHotKey(
+                hotkey,
+                eventSourceUserData: CGEvent.linearMouseSyntheticEventUserData
+            )
+        } catch {
+            os_log(
+                "Failed to post symbolic hot key %{public}@: %{public}@",
+                log: log,
+                type: .error,
+                String(describing: hotkey),
+                String(describing: error)
+            )
         }
     }
 
@@ -135,10 +147,14 @@ extension ModifierActionsTransformer: EventTransformer {
         let phase = scrollWheelEventView.scrollPhase
         if phase == .began {
             actionRecognizer.discardMovement()
+            missionControlLastEventTimes.removeAll()
+            missionControlActivePhasedAxes.removeAll()
         }
         defer {
             if phase == .ended || phase == .cancelled {
                 actionRecognizer.discardMovement()
+                missionControlLastEventTimes.removeAll()
+                missionControlActivePhasedAxes.removeAll()
             }
         }
         guard let modifiers = scrollWheelEventView.deltaYSignum != 0
@@ -187,20 +203,27 @@ extension ModifierActionsTransformer: EventTransformer {
                 return nil
             }
             let axis: ScrollInput.Axis = scrollWheelEventView.deltaYSignum != 0 ? .vertical : .horizontal
-            let policy: ScrollActionRecognizer.Policy = action == .switchDesktop ? .throttled : .steps
             let result = scrollCommandSteps(
                 for: scrollWheelEventView,
                 axis: axis,
                 flags: event.flags,
-                policy: policy,
+                policy: .steps,
                 in: context
             )
             guard result.count >= 1,
                   let command = Self.scrollCommand(for: action, axis: axis, positive: result.positive) else {
                 return nil
             }
+            if action == .switchDesktop {
+                let throttle = result.isContinuous ? continuousThrottle : stepThrottle
+                guard throttle.allowsAction(on: axis, at: monotonicClock()) else {
+                    return nil
+                }
+                performCommand(command)
+                return nil
+            }
             var count = result.count
-            if action != .switchDesktop, result.coalescesPulses {
+            if result.coalescesPulses {
                 guard stepThrottle.allowsAction(on: axis, at: monotonicClock()) else {
                     return nil
                 }
@@ -215,25 +238,37 @@ extension ModifierActionsTransformer: EventTransformer {
                 return nil
             }
             let axis: ScrollInput.Axis = scrollWheelEventView.deltaYSignum != 0 ? .vertical : .horizontal
-            let now = monotonicClock()
-            let previousEventTime = missionControlLastEventTimes[axis]
-            missionControlLastEventTimes[axis] = now
             let result = scrollCommandSteps(
                 for: scrollWheelEventView,
                 axis: axis,
                 flags: event.flags,
-                policy: .throttled,
+                policy: .steps,
                 in: context
             )
-            if let previousEventTime,
+            if scrollWheelEventView.scrollPhase != nil {
+                guard !missionControlActivePhasedAxes.contains(axis),
+                      result.count >= 1,
+                      let command = Self.scrollCommand(for: action, axis: axis, positive: result.positive) else {
+                    return nil
+                }
+                missionControlActivePhasedAxes.insert(axis)
+                performCommand(command)
+                return nil
+            }
+            let now = monotonicClock()
+            if let previousEventTime = missionControlLastEventTimes[axis],
                now >= previousEventTime,
                now - previousEventTime < Self.missionControlGestureIdleNanoseconds {
+                if result.hasInput {
+                    missionControlLastEventTimes[axis] = now
+                }
                 return nil
             }
             guard result.count >= 1,
                   let command = Self.scrollCommand(for: action, axis: axis, positive: result.positive) else {
                 return nil
             }
+            missionControlLastEventTimes[axis] = now
             performCommand(command)
             return nil
         case .zoom, .zoomReversed:
@@ -288,7 +323,7 @@ extension ModifierActionsTransformer: EventTransformer {
         flags: CGEventFlags,
         policy: ScrollActionRecognizer.Policy,
         in context: EventTransformerContext
-    ) -> (count: Int, positive: Bool, coalescesPulses: Bool) {
+    ) -> (count: Int, positive: Bool, coalescesPulses: Bool, isContinuous: Bool, hasInput: Bool) {
         actionRecognizer.updateModifiers(flags.rawValue)
         if view.scrollPhase == .began {
             actionRecognizer.beginGesture()
@@ -304,10 +339,11 @@ extension ModifierActionsTransformer: EventTransformer {
                   highResolutionMultiplier: highResolutionWheelMultiplier(context),
                   axis: axis
               ) else {
-            return (0, false, false)
+            return (0, false, false, false, false)
         }
         let count = actionRecognizer.consume(input, mapping: 0, policy: policy, at: monotonicClock())
-        return (count, input.delta > 0, input.units == .lines && !input.hasPhase)
+        let isContinuous = input.units == .points || input.hasPhase
+        return (count, input.delta > 0, input.units == .lines && !input.hasPhase, isContinuous, true)
     }
 
     private static func scrollCommand(
@@ -365,6 +401,10 @@ extension ModifierActionsTransformer: Deactivatable {
         // A reused route must not resume an earlier gesture's zoom progress.
         // Gesture ownership is shared and stays with the momentum tail.
         actionRecognizer.discardMovement()
+        stepThrottle.reset()
+        continuousThrottle.reset()
+        missionControlLastEventTimes.removeAll()
+        missionControlActivePhasedAxes.removeAll()
         if pinchZoomBegan {
             pinchZoomBegan = false
             pinchZoomReversed = false
