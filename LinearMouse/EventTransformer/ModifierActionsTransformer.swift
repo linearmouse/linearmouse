@@ -58,8 +58,8 @@ class ModifierActionsTransformer {
 
     private let postPinchZoom: (CGSGesturePhase, Double) -> Void
     private var activePinchAxis: ScrollInput.Axis?
-    private var missionControlLastEventTimes: [ScrollInput.Axis: UInt64] = [:]
-    private var missionControlActivePhasedAxes = Set<ScrollInput.Axis>()
+    private var missionControlLastActivityTime: UInt64?
+    private var missionControlDispatched = false
 
     init(
         modifiers: Modifiers,
@@ -195,14 +195,14 @@ extension ModifierActionsTransformer: EventTransformer {
         let phase = scrollWheelEventView.scrollPhase
         if phase == .began {
             actionRecognizer.discardMovement()
-            missionControlLastEventTimes.removeAll()
-            missionControlActivePhasedAxes.removeAll()
+            missionControlLastActivityTime = nil
+            missionControlDispatched = false
         }
         defer {
             if phase == .ended || phase == .cancelled {
                 actionRecognizer.discardMovement()
-                missionControlLastEventTimes.removeAll()
-                missionControlActivePhasedAxes.removeAll()
+                missionControlLastActivityTime = nil
+                missionControlDispatched = false
             }
         }
         guard let modifiers = axis == .vertical ? modifiers.vertical : modifiers.horizontal else {
@@ -357,30 +357,19 @@ extension ModifierActionsTransformer: EventTransformer {
                 policy: .steps,
                 in: context
             )
-            if scrollWheelEventView.scrollPhase != nil {
-                guard !missionControlActivePhasedAxes.contains(axis),
-                      result.count >= 1,
-                      let command = Self.scrollCommand(for: action, axis: axis, positive: result.positive) else {
-                    return nil
-                }
-                missionControlActivePhasedAxes.insert(axis)
-                performCommand(command)
-                return nil
-            }
             let now = monotonicClock()
-            if let previousEventTime = missionControlLastEventTimes[axis],
-               now >= previousEventTime,
-               now - previousEventTime < Self.missionControlGestureIdleNanoseconds {
-                if result.hasInput {
-                    missionControlLastEventTimes[axis] = now
-                }
-                return nil
+            if let lastActivityTime = missionControlLastActivityTime,
+               now < lastActivityTime
+               || now - lastActivityTime >= Self.missionControlGestureIdleNanoseconds {
+                missionControlDispatched = false
             }
-            guard result.count >= 1,
+            missionControlLastActivityTime = now
+            guard !missionControlDispatched,
+                  result.count >= 1,
                   let command = Self.scrollCommand(for: action, axis: axis, positive: result.positive) else {
                 return nil
             }
-            missionControlLastEventTimes[axis] = now
+            missionControlDispatched = true
             performCommand(command)
             return nil
         case .zoom, .zoomReversed:
@@ -432,7 +421,7 @@ extension ModifierActionsTransformer: EventTransformer {
         flags: CGEventFlags,
         policy: ScrollActionRecognizer.Policy,
         in context: EventTransformerContext
-    ) -> (count: Int, positive: Bool, coalescesPulses: Bool, isContinuous: Bool, hasInput: Bool) {
+    ) -> (count: Int, positive: Bool, coalescesPulses: Bool, isContinuous: Bool) {
         actionRecognizer.updateModifiers(flags.rawValue)
         if view.scrollPhase == .began {
             actionRecognizer.beginGesture()
@@ -448,11 +437,11 @@ extension ModifierActionsTransformer: EventTransformer {
                   highResolutionMultiplier: highResolutionWheelMultiplier(context),
                   axis: axis
               ) else {
-            return (0, false, false, false, false)
+            return (0, false, false, false)
         }
         let count = actionRecognizer.consume(input, mapping: 0, policy: policy, at: monotonicClock())
         let isContinuous = input.units == .points || input.hasPhase
-        return (count, input.delta > 0, input.units == .lines && !input.hasPhase, isContinuous, true)
+        return (count, input.delta > 0, input.units == .lines && !input.hasPhase, isContinuous)
     }
 
     private static func scrollCommand(
@@ -512,8 +501,8 @@ extension ModifierActionsTransformer: Deactivatable {
         actionRecognizer.discardMovement()
         stepThrottle.reset()
         continuousThrottle.reset()
-        missionControlLastEventTimes.removeAll()
-        missionControlActivePhasedAxes.removeAll()
+        missionControlLastActivityTime = nil
+        missionControlDispatched = false
         endPinchZoom()
     }
 }

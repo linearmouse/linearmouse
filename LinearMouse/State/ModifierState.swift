@@ -51,6 +51,14 @@ final class ModifierState {
         lock.unlock()
     }
 
+    func resample() {
+        let flags = Self.normalize(CGEventSource.flagsState(.combinedSessionState))
+
+        lock.lock()
+        currentFlagsStorage = flags
+        lock.unlock()
+    }
+
     static func normalize(_ flags: CGEventFlags) -> CGEventFlags {
         flags.intersection(relevantFlags)
     }
