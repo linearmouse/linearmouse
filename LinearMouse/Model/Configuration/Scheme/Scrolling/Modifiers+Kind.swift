@@ -12,6 +12,9 @@ extension Scheme.Scrolling.Modifiers.Action {
         case noAction
         case alterOrientation
         case changeSpeed
+        case changeVolume
+        case changeBrightness
+        case switchDesktop
         case zoom
         case zoomReversed
         case pinchZoom
@@ -30,6 +33,12 @@ extension Scheme.Scrolling.Modifiers.Action {
             return .alterOrientation
         case .changeSpeed:
             return .changeSpeed
+        case .changeVolume:
+            return .changeVolume
+        case .changeBrightness:
+            return .changeBrightness
+        case .switchDesktop:
+            return .switchDesktop
         case .zoom:
             return .zoom
         case .zoomReversed:
@@ -53,6 +62,12 @@ extension Scheme.Scrolling.Modifiers.Action {
             self = .alterOrientation
         case .changeSpeed:
             self = .changeSpeed(scale: 1)
+        case .changeVolume:
+            self = .changeVolume
+        case .changeBrightness:
+            self = .changeBrightness
+        case .switchDesktop:
+            self = .switchDesktop
         case .zoom:
             self = .zoom
         case .zoomReversed:
