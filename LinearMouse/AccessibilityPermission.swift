@@ -89,17 +89,38 @@ enum AccessibilityPermission {
 
     struct Naming {
         let macOSMajorVersion: Int
+        var macOSMinorVersion = 0
 
         static var current: Self {
-            Self(macOSMajorVersion: ProcessInfo.processInfo.operatingSystemVersion.majorVersion)
+            let version = ProcessInfo.processInfo.operatingSystemVersion
+            return Self(macOSMajorVersion: version.majorVersion, macOSMinorVersion: version.minorVersion)
+        }
+
+        /// macOS 27.3 split the pane and lets users limit access to chosen apps,
+        /// which cannot cover an event tap that handles input for every app.
+        private var offersPerAppAccess: Bool {
+            (macOSMajorVersion, macOSMinorVersion) >= (27, 3)
         }
 
         var settingsPaneKey: String {
-            macOSMajorVersion >= 27 ? "Device Control and Data Access" : "Accessibility"
+            if offersPerAppAccess {
+                return "System & App Protection Override"
+            }
+            return macOSMajorVersion >= 27 ? "Device Control and Data Access" : "Accessibility"
         }
 
         var formerNameKey: String? {
             macOSMajorVersion >= 27 ? "Accessibility" : nil
+        }
+
+        /// The option to choose when macOS asks how much access to give.
+        var systemWideChoiceKey: String? {
+            offersPerAppAccess ? "Override System Protections" : nil
+        }
+
+        /// The switch that widens an existing per-app grant to all apps.
+        var systemWideSwitchKey: String? {
+            offersPerAppAccess ? "Control Your Entire Mac and All Apps" : nil
         }
     }
 }

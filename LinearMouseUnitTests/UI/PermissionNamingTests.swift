@@ -10,14 +10,27 @@ final class PermissionNamingTests: XCTestCase {
             let naming = AccessibilityPermission.Naming(macOSMajorVersion: version)
             XCTAssertEqual(naming.settingsPaneKey, "Accessibility")
             XCTAssertNil(naming.formerNameKey)
+            XCTAssertNil(naming.systemWideChoiceKey)
         }
     }
 
     func testRenamedPaneIncludesFormerSystemNameStartingWithMacOS27() {
-        for version in [27, 28] {
-            let naming = AccessibilityPermission.Naming(macOSMajorVersion: version)
+        for minor in [0, 1, 2] {
+            let naming = AccessibilityPermission.Naming(macOSMajorVersion: 27, macOSMinorVersion: minor)
             XCTAssertEqual(naming.settingsPaneKey, "Device Control and Data Access")
             XCTAssertEqual(naming.formerNameKey, "Accessibility")
+            XCTAssertNil(naming.systemWideChoiceKey)
+            XCTAssertNil(naming.systemWideSwitchKey)
+        }
+    }
+
+    func testProtectionOverridePaneAsksForSystemWideAccessStartingWithMacOS27_3() {
+        for (major, minor) in [(27, 3), (27, 4), (28, 0)] {
+            let naming = AccessibilityPermission.Naming(macOSMajorVersion: major, macOSMinorVersion: minor)
+            XCTAssertEqual(naming.settingsPaneKey, "System & App Protection Override")
+            XCTAssertEqual(naming.formerNameKey, "Accessibility")
+            XCTAssertEqual(naming.systemWideChoiceKey, "Override System Protections")
+            XCTAssertEqual(naming.systemWideSwitchKey, "Control Your Entire Mac and All Apps")
         }
     }
 }

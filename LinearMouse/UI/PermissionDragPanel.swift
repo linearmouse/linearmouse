@@ -117,6 +117,7 @@ final class PermissionDragPanel: NSPanel {
 
 struct PermissionDragPanelView: View {
     var width: CGFloat = 420
+    var permissionNaming = AccessibilityPermission.Naming.current
     var onDragging: (Bool) -> Void = { _ in }
     var onCancel: () -> Void = {}
 
@@ -142,6 +143,10 @@ struct PermissionDragPanelView: View {
                         NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
                     }
                 }
+            if let choiceKey = permissionNaming.systemWideChoiceKey,
+               let switchKey = permissionNaming.systemWideSwitchKey {
+                systemWideHint(choiceKey: choiceKey, switchKey: switchKey)
+            }
         }
         .padding(16)
         .frame(width: width)
@@ -149,6 +154,37 @@ struct PermissionDragPanelView: View {
         .cornerRadius(16)
         .fixedSize(horizontal: false, vertical: true)
         .overlay(closeButton.padding(10), alignment: .topTrailing)
+    }
+
+    /// Choosing only some apps leaves LinearMouse without event access, so setup never completes.
+    private func systemWideHint(choiceKey: String, switchKey: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Self.text(
+                NSLocalizedString(
+                    "When macOS asks, choose %@. LinearMouse adjusts mouse input in every app, so choosing only some apps isn’t enough.",
+                    comment: "%@ is the localized System Settings button for system-wide access."
+                ),
+                highlighting: choiceKey
+            )
+            Self.text(
+                NSLocalizedString(
+                    "Already chose apps? Click ⓘ next to LinearMouse and turn on %@.",
+                    comment: "%@ is the localized System Settings switch for system-wide access."
+                ),
+                highlighting: switchKey
+            )
+        }
+        .font(.system(size: 12))
+        .foregroundColor(.secondary)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Keep each sentence in one localization so each language controls its word order.
+    private static func text(_ format: String, highlighting key: String) -> Text {
+        let parts = format.components(separatedBy: "%@")
+        let name = Text(NSLocalizedString(key, comment: "")).bold()
+        return Text(verbatim: parts[0]) + name + Text(verbatim: parts.dropFirst().joined(separator: "%@"))
     }
 
     @ViewBuilder private var directionIcon: some View {
