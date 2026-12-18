@@ -463,14 +463,37 @@ final class ModifierActionsTransformerTests: XCTestCase {
         XCTAssertEqual(magnifications, [0, 0.05, -0.1, 0])
     }
 
+    func testOrientationChangeDoesNotRestartPinchOnTheSameWheel() throws {
+        var phases: [CGSGesturePhase] = []
+        var magnifications: [Double] = []
+        let transformer = ModifierActionsTransformer(
+            modifiers: .init(horizontal: .init(shift: .alterOrientation, control: .pinchZoom)),
+            postPinchZoom: { phase, magnification in
+                phases.append(phase)
+                magnifications.append(magnification)
+            },
+            zoomShortcut: Self.zoomShortcut
+        )
+        for _ in 0 ..< 2 {
+            let event = try XCTUnwrap(CGEvent(
+                scrollWheelEvent2Source: nil, units: .line, wheelCount: 2, wheel1: 0, wheel2: 1, wheel3: 0
+            ))
+            event.flags = [.maskShift, .maskControl]
+            ScrollWheelEventView(event).deltaXPt = 10
+            XCTAssertNil(transformer.transform(event, in: .init(device: nil)))
+        }
+        XCTAssertEqual(phases, [.began, .changed, .changed])
+        XCTAssertEqual(magnifications, [0, 0.05, 0.05])
+    }
+
     func testPinchZoomUsesEachAxisDirectionWhileTheModifierStaysHeld() throws {
+        var phases: [CGSGesturePhase] = []
         var magnifications: [Double] = []
         let transformer = ModifierActionsTransformer(
             modifiers: .init(vertical: .init(option: .pinchZoom), horizontal: .init(option: .pinchZoomReversed)),
             postPinchZoom: { phase, magnification in
-                if phase == .changed {
-                    magnifications.append(magnification)
-                }
+                phases.append(phase)
+                magnifications.append(magnification)
             },
             zoomShortcut: Self.zoomShortcut
         )
@@ -484,7 +507,8 @@ final class ModifierActionsTransformerTests: XCTestCase {
         // The vertical mapping takes precedence on diagonal input.
         view.deltaYPt = 20
         XCTAssertNil(transformer.transform(event, in: .init(device: nil)))
-        XCTAssertEqual(magnifications, [-0.05, 0.1])
+        XCTAssertEqual(phases, [.began, .changed, .ended, .began, .changed])
+        XCTAssertEqual(magnifications, [0, -0.05, 0, 0, 0.1])
     }
 
     func testHorizontalReversedZoomUsesTheOppositeResolvedShortcut() throws {
