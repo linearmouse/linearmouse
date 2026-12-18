@@ -33,4 +33,12 @@ final class PermissionNamingTests: XCTestCase {
             XCTAssertEqual(naming.systemWideSwitchKey, "Control Your Entire Mac and All Apps")
         }
     }
+
+    func testSystemNamesFollowTheSystemLanguage() {
+        let name = AccessibilityPermission.Naming.localizedSystemName(
+            "Override System Protections",
+            preferredLanguages: ["de-DE"]
+        )
+        XCTAssertEqual(name, "Schutzfunktionen des Systems umgehen")
+    }
 }

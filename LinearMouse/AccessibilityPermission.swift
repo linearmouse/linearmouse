@@ -122,5 +122,30 @@ enum AccessibilityPermission {
         var systemWideSwitchKey: String? {
             offersPerAppAccess ? "Control Your Entire Mac and All Apps" : nil
         }
+
+        /// System Settings shows these names in the system language, which can differ from
+        /// the language chosen for LinearMouse, so look them up in the system's order.
+        static func localizedSystemName(
+            _ key: String,
+            preferredLanguages: [String] = systemPreferredLanguages,
+            bundle: Bundle = .main
+        ) -> String {
+            let languages = Bundle.preferredLocalizations(
+                from: bundle.localizations,
+                forPreferences: preferredLanguages
+            )
+            guard let language = languages.first,
+                  let path = bundle.path(forResource: language, ofType: "lproj"),
+                  let languageBundle = Bundle(path: path) else {
+                return NSLocalizedString(key, bundle: bundle, comment: "")
+            }
+            return languageBundle.localizedString(forKey: key, value: nil, table: nil)
+        }
+
+        /// The per-app language setting overrides `Locale.preferredLanguages`, so read the global order.
+        static var systemPreferredLanguages: [String] {
+            UserDefaults.standard.persistentDomain(forName: UserDefaults.globalDomain)?["AppleLanguages"] as? [String]
+                ?? Locale.preferredLanguages
+        }
     }
 }

@@ -183,7 +183,7 @@ struct PermissionDragPanelView: View {
     /// Keep each sentence in one localization so each language controls its word order.
     private static func text(_ format: String, highlighting key: String) -> Text {
         let parts = format.components(separatedBy: "%@")
-        let name = Text(NSLocalizedString(key, comment: "")).bold()
+        let name = Text(AccessibilityPermission.Naming.localizedSystemName(key)).bold()
         return Text(verbatim: parts[0]) + name + Text(verbatim: parts.dropFirst().joined(separator: "%@"))
     }
 
