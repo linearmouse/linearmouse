@@ -7,6 +7,8 @@ import os.log
 
 struct EventTransformerContext {
     var device: Device?
+    /// Preserve the input flags through remapping and deferred replay.
+    var physicalModifierFlags: CGEventFlags?
     var deferredEventSink: ((CGEvent) -> Void)?
     /// Reconcile route ownership after a timer resumes a suspended pipeline.
     var didTransformDeferredEvent: (() -> Void)?
@@ -98,6 +100,10 @@ protocol LogitechControlInteractionCanceling {
 extension [EventTransformer]: EventTransformer {
     func transform(_ event: CGEvent, in context: EventTransformerContext) -> CGEvent? {
         var event = event
+        var context = context
+        if context.physicalModifierFlags == nil, event.type.isPointerMotion || event.type == .flagsChanged {
+            context.physicalModifierFlags = event.flags
+        }
 
         for (index, transformer) in enumerated() {
             // Earlier stages can rewrite the event type, so decide at each stage.
@@ -110,7 +116,7 @@ extension [EventTransformer]: EventTransformer {
                 // Retain only the tail: retaining the buffering stage would form
                 // a cycle. Keep every later stage since replay can change type.
                 let remainingTransformers = Array(dropFirst(index + 1))
-                transformerContext.deferredEventSink = { deferredEvent in
+                transformerContext.deferredEventSink = { [context] deferredEvent in
                     defer { context.didTransformDeferredEvent?() }
                     if let transformedEvent = remainingTransformers.transform(deferredEvent, in: context) {
                         finalSink(transformedEvent)

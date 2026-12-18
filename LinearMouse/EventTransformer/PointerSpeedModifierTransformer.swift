@@ -21,12 +21,12 @@ final class PointerSpeedModifierTransformer: EventTransformer, Deactivatable {
         self.constrain = constrain
     }
 
-    func transform(_ event: CGEvent, in _: EventTransformerContext) -> CGEvent? {
+    func transform(_ event: CGEvent, in context: EventTransformerContext) -> CGEvent? {
         guard event.type.isPointerMotion || event.type == .flagsChanged,
               !event.isLinearMouseSyntheticEvent else {
             return event
         }
-        guard event.flags.contains(flag) else {
+        guard (context.physicalModifierFlags ?? event.flags).contains(flag) else {
             deactivate()
             return event
         }

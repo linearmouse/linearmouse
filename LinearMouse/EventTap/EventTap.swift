@@ -25,8 +25,28 @@ extension EventTap {
             }
         }
 
-        init(isEnabled: Bool = true) {
+        private let onRecovery: (() -> Void)?
+
+        init(isEnabled: Bool = true, onRecovery: (() -> Void)? = nil) {
             self.isEnabled = isEnabled
+            self.onRecovery = onRecovery
+        }
+
+        func recover(reenable: () -> Bool) {
+            guard isEnabled, reenable() else {
+                return
+            }
+            onRecovery?()
+        }
+
+        fileprivate func recoverTap() {
+            recover {
+                guard let tap else {
+                    return false
+                }
+                CGEvent.tapEnable(tap: tap, enable: true)
+                return CGEvent.tapIsEnabled(tap: tap)
+            }
         }
     }
 
@@ -48,7 +68,6 @@ extension EventTap {
 
         // Get the tap and the callback from contextHolder.
         let contextHolder = Unmanaged<ContextHolder>.fromOpaque(refcon).takeUnretainedValue()
-        let tap = contextHolder.control.tap
         let callback = contextHolder.callback
 
         switch type {
@@ -57,11 +76,7 @@ extension EventTap {
 
         case .tapDisabledByTimeout:
             os_log("EventTap disabled by timeout, re-enable it", log: log, type: .error, String(describing: type))
-            guard let tap else {
-                os_log("Cannot find the tap", log: log, type: .error, String(describing: type))
-                return Unmanaged.passUnretained(event)
-            }
-            CGEvent.tapEnable(tap: tap, enable: contextHolder.control.isEnabled)
+            contextHolder.control.recoverTap()
             return Unmanaged.passUnretained(event)
 
         default:
@@ -138,7 +153,7 @@ extension EventTap {
             }
             if control.isEnabled, !CGEvent.tapIsEnabled(tap: tap) {
                 os_log("EventTap found disabled, re-enabling", log: log, type: .error)
-                CGEvent.tapEnable(tap: tap, enable: true)
+                control.recoverTap()
             }
         }
         runLoop.add(healthCheckTimer, forMode: .common)

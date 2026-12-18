@@ -124,7 +124,11 @@ class GlobalEventTap {
                     }
                 }
                 let manager = EventTransformerManager.shared
-                manager.updatePointerMotionModifiers(CGEventSource.flagsState(.combinedSessionState))
+                // A key can change while the system has disabled the main tap.
+                let refreshModifiers = {
+                    manager.updatePointerMotionModifiers(CGEventSource.flagsState(.combinedSessionState))
+                }
+                refreshModifiers()
                 let focusController = FocusFollowsMouseController.shared
                 let updateMotionSubscription: () -> Void = { [weak self] in
                     guard let self else {
@@ -142,7 +146,11 @@ class GlobalEventTap {
                     onInvalidated: onInvalidated,
                     control: motionControl
                 ) { [weak self] in self?.callback($1) }
-                let token = try EventTap.observe(eventTypes, onInvalidated: onInvalidated) { [weak self] in
+                let token = try EventTap.observe(
+                    eventTypes,
+                    onInvalidated: onInvalidated,
+                    control: .init(onRecovery: refreshModifiers)
+                ) { [weak self] in
                     self?.callback($1)
                 }
                 return (token, motionToken)

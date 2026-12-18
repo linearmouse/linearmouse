@@ -22,6 +22,37 @@ final class PointerSpeedModifierTransformerTests: XCTestCase {
         return event
     }
 
+    func testDeferredDragKeepsItsOriginalModifiersAfterRemapping() throws {
+        final class BufferedDrag: EventTransformer {
+            var replay: (() -> Void)?
+
+            func needsDeferredEventContinuation(for _: CGEvent) -> Bool { true }
+
+            func transform(_ event: CGEvent, in context: EventTransformerContext) -> CGEvent? {
+                event.type = .leftMouseDragged
+                event.flags = []
+                replay = { context.deferredEventSink?(event) }
+                return nil
+            }
+        }
+
+        let buffer = BufferedDrag()
+        let pipeline: [EventTransformer] = [
+            buffer,
+            PointerSpeedModifierTransformer(modifier: .init(key: .option, scale: 0.25)) { point, _ in point }
+        ]
+        var replayed: CGEvent?
+        let resolution = EventTransformerResolution(transformer: pipeline, context: context)
+        let drag = try movement(.otherMouseDragged, dx: 8, dy: 0)
+        XCTAssertNil(resolution.transform(drag) { replayed = $0 })
+        XCTAssertNil(replayed)
+        buffer.replay?()
+        let result = try XCTUnwrap(replayed)
+        XCTAssertEqual(result.flags, [])
+        XCTAssertEqual(result.location, CGPoint(x: 102, y: 100))
+        XCTAssertEqual(result.getDoubleValueField(.mouseEventDeltaX), 2)
+    }
+
     func testSmallMovementsAccumulateIndependentlyAcrossBothAxes() throws {
         let transformer = PointerSpeedModifierTransformer(modifier: .init(key: .option, scale: 0.25)) { point, _ in
             point
