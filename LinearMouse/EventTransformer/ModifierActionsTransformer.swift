@@ -25,7 +25,8 @@ class ModifierActionsTransformer {
     private let modifiers: Modifiers
     private let keySimulator: KeySimulating
     private let smoothing: SmoothedScrollingTransformer?
-    private let slowedLines = ScrollMovementAccumulator()
+    // A held speed modifier can span pauses longer than a scroll gesture.
+    private let slowedLines = ScrollMovementAccumulator(expiresAfterInactivity: false)
     private let zoomSteps: ScrollActionRecognizer
     private let highResolutionWheelMultiplier: (EventTransformerContext) -> Int?
     private let monotonicClock: () -> UInt64
@@ -135,13 +136,19 @@ extension ModifierActionsTransformer: EventTransformer {
         ]
         var event = event
         for case let (flag, action) in actions where event.flags.contains(flag) {
+            if case let .changeSpeed(scale)? = action, scale > 0, scale < 1,
+               !scrollWheelEventView.continuous, phase == nil, scrollWheelEventView.momentumPhase == .none {
+                slowdown *= scale.asTruncatedDouble
+                event.flags.remove(flag)
+                continue
+            }
+            // Zoom consumes the event before smoothing or whole-line delivery can apply the factor.
+            if slowdown < 1, action == .zoom || action == .zoomReversed ||
+                action == .pinchZoom || action == .pinchZoomReversed {
+                scrollWheelEventView.scale(factor: slowdown)
+                slowdown = 1
+            }
             if let action, action != .auto {
-                if case let .changeSpeed(scale) = action, scale > 0, scale < 1,
-                   !scrollWheelEventView.continuous, phase == nil, scrollWheelEventView.momentumPhase == .none {
-                    slowdown *= scale.asTruncatedDouble
-                    event.flags.remove(flag)
-                    continue
-                }
                 guard let handledEvent = handleModifierKeyAction(for: event, action: action, in: context) else {
                     return nil
                 }

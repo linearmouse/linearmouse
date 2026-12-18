@@ -124,6 +124,47 @@ final class ModifierActionsTransformerTests: XCTestCase {
         XCTAssertEqual(ScrollWheelEventView(horizontal).deltaX, -1)
     }
 
+    func testSlowWheelKeepsHalfLinesAcrossPausesWhileOptionIsHeld() throws {
+        var now: UInt64 = 0
+        let transformer = ModifierActionsTransformer(
+            modifiers: .init(vertical: .init(option: .changeSpeed(scale: 0.5))),
+            monotonicClock: { now },
+            zoomShortcut: Self.zoomShortcut
+        )
+        let context = EventTransformerContext(device: nil)
+        for pause: UInt64 in [600_000_000, 5_000_000_000] {
+            XCTAssertNil(try transformer.transform(optionWheel(vertical: 1), in: context))
+            now += pause
+            let event = try XCTUnwrap(transformer.transform(optionWheel(vertical: 1), in: context))
+            XCTAssertEqual(ScrollWheelEventView(event).deltaY, 1)
+        }
+    }
+
+    func testSlowdownPrecedesZoomWhenBothModifiersAreHeld() throws {
+        for action: Scheme.Scrolling.Modifiers.Action in [.zoom, .zoomReversed] {
+            let simulator = RecordingModifierKeySimulator()
+            let transformer = ModifierActionsTransformer(
+                modifiers: .init(vertical: .init(command: .changeSpeed(scale: 0.5), option: action)),
+                keySimulator: simulator,
+                highResolutionWheelMultiplier: { _ in 8 },
+                monotonicClock: { 0 },
+                zoomShortcut: Self.zoomShortcut
+            )
+            // Each sample starts at half a detent. After scaling, two samples reach the zoom threshold.
+            for expectedCount in [0, 1] {
+                let event = try optionWheel(vertical: 1)
+                event.flags.insert(.maskCommand)
+                let view = ScrollWheelEventView(event)
+                view.deltaYFixedPt = 0.5
+                view.deltaYPt = 5
+                view.ioHidScrollY = 0
+                XCTAssertNil(transformer.transform(event, in: .init(device: nil)))
+                XCTAssertEqual(view.deltaYFixedPt, 0.25, accuracy: 0.001)
+                XCTAssertEqual(simulator.modifiedPresses.count, expectedCount)
+            }
+        }
+    }
+
     func testSlowWheelDiscardsFractionsWhenDirectionOrModifiersChangeOrRouteDeactivates() throws {
         let transformer = ModifierActionsTransformer(
             modifiers: .init(vertical: .init(option: .changeSpeed(scale: 0.5))),
