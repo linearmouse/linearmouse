@@ -1,6 +1,7 @@
 // MIT License
 // Copyright (c) 2021-2026 LinearMouse
 
+import GestureKit
 import KeyKit
 @testable import LinearMouse
 import XCTest
@@ -431,6 +432,83 @@ final class ModifierActionsTransformerTests: XCTestCase {
                 )
             ]
         )
+    }
+
+    func testHorizontalPinchZoomFollowsTheSideWheelUntilTheModifierIsReleased() throws {
+        var phases: [CGSGesturePhase] = []
+        var magnifications: [Double] = []
+        let transformer = ModifierActionsTransformer(
+            modifiers: .init(horizontal: .init(control: .pinchZoom)),
+            postPinchZoom: { phase, magnification in
+                phases.append(phase)
+                magnifications.append(magnification)
+            },
+            zoomShortcut: Self.zoomShortcut
+        )
+        let event = try XCTUnwrap(CGEvent(
+            scrollWheelEvent2Source: nil, units: .line, wheelCount: 2, wheel1: 0, wheel2: 1, wheel3: 0
+        ))
+        event.flags = .maskControl
+        let view = ScrollWheelEventView(event)
+        view.deltaXPt = 10
+        XCTAssertNil(transformer.transform(event, in: .init(device: nil)))
+        view.deltaX = -1
+        view.deltaXPt = -20
+        XCTAssertNil(transformer.transform(event, in: .init(device: nil)))
+
+        let release = try XCTUnwrap(CGEvent(source: nil))
+        release.type = .flagsChanged
+        XCTAssertNotNil(transformer.transform(release, in: .init(device: nil)))
+        XCTAssertEqual(phases, [.began, .changed, .changed, .ended])
+        XCTAssertEqual(magnifications, [0, 0.05, -0.1, 0])
+    }
+
+    func testOrientationChangeDoesNotRestartPinchOnTheSameWheel() throws {
+        var phases: [CGSGesturePhase] = []
+        var magnifications: [Double] = []
+        let transformer = ModifierActionsTransformer(
+            modifiers: .init(horizontal: .init(shift: .alterOrientation, control: .pinchZoom)),
+            postPinchZoom: { phase, magnification in
+                phases.append(phase)
+                magnifications.append(magnification)
+            },
+            zoomShortcut: Self.zoomShortcut
+        )
+        for _ in 0 ..< 2 {
+            let event = try XCTUnwrap(CGEvent(
+                scrollWheelEvent2Source: nil, units: .line, wheelCount: 2, wheel1: 0, wheel2: 1, wheel3: 0
+            ))
+            event.flags = [.maskShift, .maskControl]
+            ScrollWheelEventView(event).deltaXPt = 10
+            XCTAssertNil(transformer.transform(event, in: .init(device: nil)))
+        }
+        XCTAssertEqual(phases, [.began, .changed, .changed])
+        XCTAssertEqual(magnifications, [0, 0.05, 0.05])
+    }
+
+    func testPinchZoomUsesEachAxisDirectionWhileTheModifierStaysHeld() throws {
+        var phases: [CGSGesturePhase] = []
+        var magnifications: [Double] = []
+        let transformer = ModifierActionsTransformer(
+            modifiers: .init(vertical: .init(option: .pinchZoom), horizontal: .init(option: .pinchZoomReversed)),
+            postPinchZoom: { phase, magnification in
+                phases.append(phase)
+                magnifications.append(magnification)
+            },
+            zoomShortcut: Self.zoomShortcut
+        )
+        let event = try XCTUnwrap(CGEvent(
+            scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2, wheel1: 0, wheel2: 10, wheel3: 0
+        ))
+        event.flags = .maskAlternate
+        let view = ScrollWheelEventView(event)
+        view.deltaXPt = 10
+        XCTAssertNil(transformer.transform(event, in: .init(device: nil)))
+        // The vertical mapping takes precedence on diagonal input.
+        view.deltaYPt = 20
+        XCTAssertNil(transformer.transform(event, in: .init(device: nil)))
+        XCTAssertEqual(phases, [.began, .changed, .ended, .began, .changed])
+        XCTAssertEqual(magnifications, [0, -0.05, 0, 0, 0.1])
     }
 
     func testHorizontalReversedZoomUsesTheOppositeResolvedShortcut() throws {
