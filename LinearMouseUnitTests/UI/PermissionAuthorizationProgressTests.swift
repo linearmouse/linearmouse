@@ -77,6 +77,19 @@ final class PermissionAuthorizationProgressTests: XCTestCase {
         XCTAssertFalse(session.shouldRestart(after: snapshot(ax: true), isDragging: false))
     }
 
+    func testQuitAfterClosingGuideIgnoresLatePermissionGrant() {
+        var session = AccessibilityPermissionWindow.AuthorizationSession()
+        session.begin(accessibilityTrusted: false)
+        session.endGuide(keepPolling: true)
+        XCTAssertTrue(session.isPolling)
+
+        // Quit dismisses the session even when the instructions are already hidden.
+        session.endGuide(keepPolling: false)
+        let granted = snapshot(ax: true, hid: kIOHIDAccessTypeGranted)
+        XCTAssertFalse(session.isPolling)
+        XCTAssertFalse(session.shouldRestart(after: granted, isDragging: false))
+    }
+
     func testAllApplicationsOptionsAreAvailableOnMacOS27_3() {
         if #available(macOS 27.3, *) {
             let options = AccessibilityPermission.allApplicationsOptions as? [String: String]
