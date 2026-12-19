@@ -5,32 +5,46 @@ import SwiftUI
 
 class AccessibilityPermissionWindow: NSWindow {
     static let shared = AccessibilityPermissionWindow()
-    private var guideActive = false
+    struct AuthorizationSession {
+        private(set) var followingSettings = false
+        private var progress: AccessibilityPermission.AuthorizationProgress?
+
+        var isPolling: Bool {
+            progress != nil
+        }
+
+        mutating func begin(accessibilityTrusted: @autoclosure () -> Bool) {
+            if progress == nil {
+                progress = .init(accessibilityInitiallyTrusted: accessibilityTrusted())
+            }
+            followingSettings = true
+        }
+
+        mutating func endGuide(keepPolling: Bool) {
+            followingSettings = false
+            if !keepPolling {
+                progress = nil
+            }
+        }
+
+        mutating func shouldRestart(after snapshot: AccessibilityPermission.Snapshot, isDragging: Bool) -> Bool {
+            progress?.shouldRestart(after: snapshot, isDragging: isDragging) == true
+        }
+    }
+
+    private(set) var session = AuthorizationSession()
     private var permissionTimer: Timer?
     private var checking = false
     private var authorizationID = 0
-    private var authorizationProgress = AccessibilityPermission
-        .AuthorizationProgress(accessibilityInitiallyTrusted: true)
-    private lazy var dragPanel: PermissionDragPanel = {
+    private(set) lazy var dragPanel: PermissionDragPanel = {
         let panel = PermissionDragPanel()
-        panel.onCancel = { [weak self] in
-            self?.stopGuidance()
-            self?.show()
-        }
+        panel.onClose = { [weak self] in self?.returnToPermissionWindow() }
         return panel
     }()
 
     private lazy var follower: SettingsWindowFollower = {
         let follower = SettingsWindowFollower { [weak self] frame in self?.dragPanel.follow(frame) }
-        follower.onUnavailable = { [weak self] in
-            guard let self else {
-                return
-            }
-            dragPanel.orderOut(nil)
-            // Keep the entry point reachable when Settings is closed or hidden.
-            stopGuidance()
-            show()
-        }
+        follower.onUnavailable = { [weak self] in self?.returnToPermissionWindow() }
         return follower
     }()
 
@@ -52,7 +66,7 @@ class AccessibilityPermissionWindow: NSWindow {
     }
 
     func show(eventTapFailed: Bool = false) {
-        guard !guideActive else {
+        guard !session.followingSettings else {
             return
         }
         render(eventTapFailed: eventTapFailed)
@@ -62,18 +76,34 @@ class AccessibilityPermissionWindow: NSWindow {
     }
 
     func beginAuthorization() {
-        if !guideActive {
-            authorizationProgress = .init(accessibilityInitiallyTrusted: AccessibilityPermission.enabled)
-            guideActive = true
-            dragPanel.prepare(from: NSEvent.mouseLocation)
-            orderOut(nil)
-            follower.start()
+        if !session.followingSettings {
+            beginGuidance()
+        }
+        AccessibilityPermission.openSettings()
+        checkPermission()
+    }
+
+    func beginGuidance() {
+        session.begin(accessibilityTrusted: AccessibilityPermission.enabled)
+        dragPanel.prepare(from: NSEvent.mouseLocation)
+        orderOut(nil)
+        follower.start()
+        if permissionTimer == nil {
             let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.checkPermission() }
             RunLoop.main.add(timer, forMode: .common)
             permissionTimer = timer
         }
-        AccessibilityPermission.openSettings()
-        checkPermission()
+    }
+
+    private func returnToPermissionWindow() {
+        stopGuidance(keepPolling: AccessibilityPermission.Naming.current.offersPerAppAccess)
+        if session.isPolling {
+            // Keep Quit reachable without taking focus from System Settings or authentication.
+            render(eventTapFailed: false)
+            orderFront(nil)
+        } else {
+            show()
+        }
     }
 
     func dismiss() {
@@ -88,7 +118,7 @@ class AccessibilityPermissionWindow: NSWindow {
     }
 
     private func checkPermission() {
-        guard guideActive, !checking else {
+        guard session.isPolling, !checking else {
             return
         }
         checking = true
@@ -98,8 +128,8 @@ class AccessibilityPermissionWindow: NSWindow {
                 return
             }
             checking = false
-            guard authorizationID == expectedAuthorizationID, guideActive,
-                  authorizationProgress.shouldRestart(after: snapshot, isDragging: dragPanel.isDraggingApp)
+            guard authorizationID == expectedAuthorizationID,
+                  session.shouldRestart(after: snapshot, isDragging: dragPanel.isDraggingApp)
             else {
                 return
             }
@@ -109,11 +139,14 @@ class AccessibilityPermissionWindow: NSWindow {
         }
     }
 
-    private func stopGuidance() {
-        authorizationID += 1
-        guideActive = false
+    private func stopGuidance(keepPolling: Bool = false) {
+        session.endGuide(keepPolling: keepPolling)
         follower.stop()
         dragPanel.orderOut(nil)
+        guard !session.isPolling else {
+            return
+        }
+        authorizationID += 1
         permissionTimer?.invalidate()
         permissionTimer = nil
     }

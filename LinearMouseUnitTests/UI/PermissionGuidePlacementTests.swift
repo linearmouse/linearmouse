@@ -52,4 +52,46 @@ final class PermissionGuidePlacementTests: XCTestCase {
         XCTAssertTrue(screen.contains(result))
         XCTAssertEqual(result.maxX, target.maxX)
     }
+
+    func testManualGuideLeavesTheAddButtonAccessibleWhenThereIsNoRoomBelow() {
+        let screen = CGRect(x: 0, y: 0, width: 1440, height: 900)
+        for x in [20, 710] {
+            let settings = CGRect(x: x, y: 100, width: 700, height: 700)
+            let guide = PermissionGuidePlacement.frame(
+                size: .init(width: 420, height: 260), below: settings, within: screen, manualSetup: true
+            )
+            XCTAssertTrue(screen.contains(guide))
+            XCTAssertFalse(guide.intersects(settings))
+        }
+    }
+
+    func testCompactGuideUsesTheLargerGapOnEitherSide() {
+        let screen = CGRect(x: 0, y: 0, width: 1024, height: 700)
+        for x in [0, 284] {
+            let settings = CGRect(x: x, y: 21, width: 740, height: 658)
+            XCTAssertTrue(PermissionGuidePlacement.needsCompactGuide(
+                size: CGSize(width: 300, height: 574), for: settings, within: screen
+            ))
+            let guide = PermissionGuidePlacement.frame(
+                size: CGSize(width: 300, height: 360), below: settings, within: screen, manualSetup: true
+            )
+            XCTAssertTrue(screen.contains(guide))
+            XCTAssertEqual(guide.intersection(settings).width, 28)
+            XCTAssertGreaterThan(guide.minY, settings.minY + 200)
+        }
+    }
+
+    func testVideoFitsBelowOrAlongsideSettingsButNotOnShortDisplays() {
+        let settings = CGRect(x: 120, y: 600, width: 740, height: 658)
+        let size = CGSize(width: 300, height: 574)
+        XCTAssertFalse(PermissionGuidePlacement.needsCompactGuide(
+            size: size, for: settings, within: CGRect(x: 0, y: 0, width: 1024, height: 1300)
+        ))
+        XCTAssertFalse(PermissionGuidePlacement.needsCompactGuide(
+            size: size, for: settings.offsetBy(dx: 0, dy: -550), within: CGRect(x: 0, y: 0, width: 1200, height: 740)
+        ))
+        XCTAssertTrue(PermissionGuidePlacement.needsCompactGuide(
+            size: size, for: settings.offsetBy(dx: 0, dy: -550), within: CGRect(x: 0, y: 0, width: 1200, height: 560)
+        ))
+    }
 }
