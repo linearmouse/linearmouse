@@ -112,10 +112,7 @@ class AccessibilityPermissionWindow: NSWindow {
     }
 
     private func render(eventTapFailed: Bool) {
-        let view = NSHostingView(rootView: AccessibilityPermissionView(
-            eventTapFailed: eventTapFailed,
-            canRestart: session.isPolling || AccessibilityPermission.enabled
-        ))
+        let view = NSHostingView(rootView: AccessibilityPermissionView(eventTapFailed: eventTapFailed))
         contentView = view
         setContentSize(view.fittingSize)
     }

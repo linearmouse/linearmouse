@@ -29,7 +29,7 @@ If you see a closed padlock, click it to unlock the settings. If LinearMouse isn
 ## If LinearMouse still asks for permission
 
 1. On macOS 27.3 or later, click ⓘ next to LinearMouse and check that **Control Your Entire Mac and All Apps** is on.
-2. Click **Restart LinearMouse** if you see it, or quit and reopen LinearMouse.
+2. Quit LinearMouse and reopen it.
 3. If the prompt returns, quit LinearMouse. Select it in the same settings pane and click **−** to remove it. Reopen LinearMouse and repeat the setup steps.
 
 Still stuck? [Open an issue](https://github.com/linearmouse/linearmouse/issues/new/choose) with your macOS version, LinearMouse version, and the step where setup stops.

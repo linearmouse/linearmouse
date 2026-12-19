@@ -5,7 +5,6 @@ import SwiftUI
 
 struct AccessibilityPermissionView: View {
     var eventTapFailed = false
-    var canRestart = false
     var permissionNaming = AccessibilityPermission.Naming.current
 
     private var showsSetupInstructions: Bool {
@@ -46,10 +45,6 @@ struct AccessibilityPermissionView: View {
 
             primaryButton
                 .padding(.top, 28)
-            if permissionNaming.offersPerAppAccess, canRestart, !eventTapFailed {
-                Button("Restart LinearMouse") { Application.restart() }
-                    .padding(.top, 12)
-            }
             helpLink
                 .font(.system(size: 15))
                 .padding(.top, 16)
