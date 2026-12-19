@@ -45,8 +45,27 @@ enum AccessibilityPermission {
         }
     }
 
+    /// Resolve the 27.3 symbols at runtime so builds with earlier SDKs still work.
+    static let allApplicationsOptions: CFDictionary? = {
+        guard #available(macOS 27.3, *),
+              let bundle = CFBundleGetBundleWithIdentifier("com.apple.ApplicationServices" as CFString) else {
+            return nil
+        }
+        func constant(_ name: String) -> String? {
+            CFBundleGetDataPointerForName(bundle, name as CFString)?.load(as: CFString.self) as String?
+        }
+        guard let key = constant("kAXTrustedCheckOptionTargetBundleIdentifier"),
+              let target = constant("kAXTrustedCheckTargetAllApplications") else {
+            return nil
+        }
+        return [key: target] as CFDictionary
+    }()
+
     static var enabled: Bool {
-        AXIsProcessTrusted()
+        if let allApplicationsOptions {
+            return AXIsProcessTrustedWithOptions(allApplicationsOptions)
+        }
+        return AXIsProcessTrusted()
     }
 
     static func check(completion: @escaping (Snapshot) -> Void) {
@@ -80,7 +99,7 @@ enum AccessibilityPermission {
         completion()
     }
 
-    /// Drag-to-authorize is a manual Settings flow. Request APIs would also leave
+    /// Authorization is a manual Settings flow. Request APIs would also leave
     /// a separate system consent alert open alongside our floating guide.
     static func openSettings() {
         NSWorkspace.shared
@@ -89,17 +108,63 @@ enum AccessibilityPermission {
 
     struct Naming {
         let macOSMajorVersion: Int
+        var macOSMinorVersion = 0
 
         static var current: Self {
-            Self(macOSMajorVersion: ProcessInfo.processInfo.operatingSystemVersion.majorVersion)
+            let version = ProcessInfo.processInfo.operatingSystemVersion
+            return Self(macOSMajorVersion: version.majorVersion, macOSMinorVersion: version.minorVersion)
+        }
+
+        /// macOS 27.3 split the pane and lets users limit access to chosen apps,
+        /// which cannot cover an event tap that handles input for every app.
+        var offersPerAppAccess: Bool {
+            (macOSMajorVersion, macOSMinorVersion) >= (27, 3)
         }
 
         var settingsPaneKey: String {
-            macOSMajorVersion >= 27 ? "Device Control and Data Access" : "Accessibility"
+            if offersPerAppAccess {
+                return "System & App Protection Override"
+            }
+            return macOSMajorVersion >= 27 ? "Device Control and Data Access" : "Accessibility"
         }
 
         var formerNameKey: String? {
             macOSMajorVersion >= 27 ? "Accessibility" : nil
+        }
+
+        /// The option to choose when macOS asks how much access to give.
+        var systemWideChoiceKey: String? {
+            offersPerAppAccess ? "Override System Protections" : nil
+        }
+
+        /// The switch that widens an existing per-app grant to all apps.
+        var systemWideSwitchKey: String? {
+            offersPerAppAccess ? "Control Your Entire Mac and All Apps" : nil
+        }
+
+        /// System Settings shows these names in the system language, which can differ from
+        /// the language chosen for LinearMouse, so look them up in the system's order.
+        static func localizedSystemName(
+            _ key: String,
+            preferredLanguages: [String] = systemPreferredLanguages,
+            bundle: Bundle = .main
+        ) -> String {
+            let languages = Bundle.preferredLocalizations(
+                from: bundle.localizations,
+                forPreferences: preferredLanguages
+            )
+            guard let language = languages.first,
+                  let path = bundle.path(forResource: language, ofType: "lproj"),
+                  let languageBundle = Bundle(path: path) else {
+                return NSLocalizedString(key, bundle: bundle, comment: "")
+            }
+            return languageBundle.localizedString(forKey: key, value: nil, table: nil)
+        }
+
+        /// The per-app language setting overrides `Locale.preferredLanguages`, so read the global order.
+        static var systemPreferredLanguages: [String] {
+            UserDefaults.standard.persistentDomain(forName: UserDefaults.globalDomain)?["AppleLanguages"] as? [String]
+                ?? Locale.preferredLanguages
         }
     }
 }

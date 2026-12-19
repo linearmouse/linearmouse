@@ -1,31 +1,35 @@
-# Accessibility permission
+# Set up LinearMouse permissions
 
-LinearMouse requires accessibility features to work properly.
-You need to grant Accessibility permission at first launch.
+LinearMouse needs system-wide access to customize scrolling, pointer movement, and mouse buttons across apps. Click **Open Settings** in LinearMouse and follow the steps for the pane you see.
 
-## Grant Accessibility permission
+## System & App Protection Override (macOS 27.3 or later)
 
-1. Click “Open Accessibility”.
-2. Click the lock to make changes.
-3. Toggle “LinearMouse” on.
+You can also open **System Settings → Privacy & Security → System & App Protection Override**.
 
-https://user-images.githubusercontent.com/3000535/173173454-b4b8e7ae-5184-4b7a-ba72-f6ce8041f721.mp4
+**Why does macOS warn about my data?** macOS lists everything this permission allows. LinearMouse processes mouse input locally and doesn’t read your documents, photos, or messages.
 
-## Not working?
+https://github.com/user-attachments/assets/aa26c884-4c37-4668-b1bb-d8b208ff798e
 
-If LinearMouse continues to display accessibility permission request window even after it has been
-granted, it's likely due to a common macOS bug.
+1. Click **+** below the app list and select **LinearMouse**.
+2. Click **Override System Protections** in the bottom-left corner. **Choose Apps** only grants access to specific apps.
+3. Scroll through the warnings and click **OK** next to each one.
+4. Click **Allow System & App Protection Override** in the bottom-left corner.
+5. Use Touch ID or enter your Mac password and click **Modify Settings**.
 
-To resolve this issue, you can try the following steps:
+## Earlier versions of macOS
 
-1. Remove LinearMouse from accessibility permissions using the "-" button.
-2. Re-add it.
+Find **LinearMouse** in the pane for your version of macOS.
 
-If the previous steps did not resolve the issue, you can try the following:
+- **macOS 27.0–27.2** — System Settings → Privacy & Security → Device Control and Data Access
+- **macOS 13–26** — System Settings → Privacy & Security → Accessibility
+- **macOS 12 or earlier** — System Preferences → Security & Privacy → Privacy → Accessibility
 
-1. Quit LinearMouse.
-2. Open Terminal.app.
-3. <p>Copy and paste the following command:</p>
-   <pre><code>tccutil reset Accessibility com.lujjjh.LinearMouse</code></pre>
-   Then press the return key.
-4. Launch LinearMouse and try again.
+If you see a closed padlock, click it to unlock the settings. If LinearMouse isn’t listed, click **+** to add it. Then turn on **LinearMouse**.
+
+## If LinearMouse still asks for permission
+
+1. On macOS 27.3 or later, click ⓘ next to LinearMouse and check that **Control Your Entire Mac and All Apps** is on.
+2. Quit LinearMouse and reopen it.
+3. If the prompt returns, quit LinearMouse. Select it in the same settings pane and click **−** to remove it. Reopen LinearMouse and repeat the setup steps.
+
+Still stuck? [Open an issue](https://github.com/linearmouse/linearmouse/issues/new/choose) with your macOS version, LinearMouse version, and the step where setup stops.

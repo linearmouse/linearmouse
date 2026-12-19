@@ -104,6 +104,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             return .terminateLater
         }
         lifecycleAdmission.terminationCleanupStarted = true
+        // A late permission grant must not relaunch the app while Quit is waiting for cleanup.
+        AccessibilityPermissionWindow.shared.dismiss()
 
         let request = BoundedCleanupRequest(
             onTimeout: {

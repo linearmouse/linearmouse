@@ -4549,6 +4549,226 @@
     "1" : {},
     "20" : {},
     "100" : {},
+    "About the security warnings" : {
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oor die sekuriteitswaarskuwings"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حول تحذيرات الأمان"
+          }
+        },
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O sigurnosnim upozorenjima"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre els avisos de seguretat"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bezpečnostní upozornění"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om sikkerhedsadvarslerne"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu den Sicherheitswarnungen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Προειδοποιήσεις ασφάλειας"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About the security warnings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre los avisos de seguridad"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دربارهٔ هشدارهای امنیتی"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tietoja suojausvaroituksista"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À propos des avertissements de sécurité"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "על אזהרות האבטחה"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A biztonsági figyelmeztetésekről"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tentang peringatan keamanan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informazioni sugli avvisi di sicurezza"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セキュリティ警告について"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보안 경고에 관하여"
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "လုံခြုံရေး သတိပေးချက်များအကြောင်း"
+          }
+        },
+        "nb-NO" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om sikkerhetsvarslene"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over de beveiligingswaarschuwingen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O ostrzeżeniach dotyczących bezpieczeństwa"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acerca dos avisos de segurança"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre os avisos de segurança"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Despre avertismentele de securitate"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "О предупреждениях безопасности"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bezpečnostné upozornenia"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "О безбедносним упозорењима"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om säkerhetsvarningarna"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güvenlik uyarıları hakkında"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Про попередження системи безпеки"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Về cảnh báo bảo mật"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关于安全警告"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關於安全性警告"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關於保安警告"
+          }
+        }
+      }
+    },
     "Accelerated" : {
       "localizations" : {
         "af" : {
@@ -6908,6 +7128,228 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "允許捲動回彈"
+          }
+        }
+      }
+    },
+    "Already chose apps? Click ⓘ next to LinearMouse and turn on %@." : {
+      "comment" : "%@ is the localized System Settings switch for system-wide access.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het jy reeds apps gekies? Klik ⓘ langs LinearMouse en skakel %@ aan."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل اخترت تطبيقات بالفعل؟ انقر على ⓘ بجانب LinearMouse ثم شغّل %@."
+          }
+        },
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Već ste odabrali aplikacije? Kliknite ⓘ pored LinearMouse i uključite %@."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ja has triat apps? Fes clic a ⓘ al costat del LinearMouse i activa %@."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Už jste vybrali aplikace? Klikněte na ⓘ vedle LinearMouse a zapněte %@."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Har du allerede valgt apps? Klik på ⓘ ud for LinearMouse, og slå %@ til."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schon Apps ausgewählt? Klicke neben LinearMouse auf ⓘ und aktiviere %@."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έχετε ήδη επιλέξει εφαρμογές; Κάντε κλικ στο ⓘ δίπλα στο LinearMouse και ενεργοποιήστε την επιλογή %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already chose apps? Click ⓘ next to LinearMouse and turn on %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Ya elegiste apps? Haz clic en ⓘ junto a LinearMouse y activa %@."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قبلاً برنامه‌ها را انتخاب کرده‌اید؟ روی ⓘ کنار LinearMouse کلیک کنید و %@ را روشن کنید."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valitsitko jo appeja? Osoita ⓘ LinearMousen vieressä ja laita %@ päälle."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez déjà choisi des apps ? Cliquez sur ⓘ à côté de LinearMouse, puis activez %@."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כבר בחרת יישומים? יש ללחוץ על ⓘ ליד LinearMouse ולהפעיל את %@."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Már kiválasztott appokat? Kattintson a LinearMouse melletti ⓘ gombra, és kapcsolja be a(z) %@ lehetőséget."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sudah memilih app? Klik ⓘ di samping LinearMouse, lalu nyalakan %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai già scelto delle app? Fai clic su ⓘ accanto a LinearMouse e attiva %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すでにアプリを選択した場合は、LinearMouse の横にある ⓘ をクリックし、%@をオンにしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미 앱을 선택했나요? LinearMouse 옆의 ⓘ를 클릭하고 %@을(를) 켜세요."
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "အက်ပ်များကို ရွေးပြီးပြီလား။ LinearMouse ဘေးရှိ ⓘ ကို နှိပ်ပြီး %@ ကို ဖွင့်ပါ။"
+          }
+        },
+        "nb-NO" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Har du allerede valgt apper? Klikk på ⓘ ved siden av LinearMouse, og slå på %@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al apps gekozen? Klik op ⓘ naast LinearMouse en schakel %@ in."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybrano już aplikacje? Kliknij ⓘ obok LinearMouse i włącz %@."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já escolheu aplicações? Clique em ⓘ junto ao LinearMouse e ative %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já escolheu apps? Clique em ⓘ ao lado do LinearMouse e ative %@."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ați ales deja aplicații? Faceți clic pe ⓘ lângă LinearMouse și activați %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уже выбрали приложения? Нажмите ⓘ рядом с LinearMouse и включите %@."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Už ste vybrali apky? Kliknite na ⓘ vedľa LinearMouse a zapnite %@."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Већ сте изабрали апликације? Кликните на ⓘ поред LinearMouse и укључите %@."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Har du redan valt appar? Klicka på ⓘ bredvid LinearMouse och slå på %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uygulamaları zaten seçtiniz mi? LinearMouse’un yanındaki ⓘ simgesini tıklayın ve %@ seçeneğini açın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уже вибрали програми? Натисніть ⓘ поруч із LinearMouse і ввімкніть %@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã chọn ứng dụng? Bấm vào ⓘ bên cạnh LinearMouse và bật %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已经选择了 App？请点按 LinearMouse 旁边的 ⓘ，然后打开%@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已經選擇了 App？請按一下 LinearMouse 旁的 ⓘ，然後開啟%@。"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已經選擇了 App？請按一下 LinearMouse 旁的 ⓘ，然後開啟%@。"
           }
         }
       }
@@ -14219,6 +14661,226 @@
         }
       }
     },
+    "Choose %@." : {
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies %@."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر %@."
+          }
+        },
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odaberite %@."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tria %@."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zvolte %@."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vælg %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle „%@“."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Επιλέξτε «%@»."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige «%@»."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» را انتخاب کنید."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valitse %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez « %@ »."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש לבחור ב״%@״."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Válassza a következőt: %@."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilih %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli “%@”."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」を選択します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ 항목을 선택하세요."
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ကို ရွေးပါ။"
+          }
+        },
+        "nb-NO" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velg «%@»."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies ‘%@’."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz „%@”."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha «%@»."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha “%@”."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alegeți „%@”."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите «%@»."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyberte „%@“."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изаберите „%@“."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj ”%@”."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” seçeneğini seçin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виберіть «%@»."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择「%@」。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇「%@」。"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇「%@」。"
+          }
+        }
+      }
+    },
     "Choose a feel preset." : {
       "localizations" : {
         "af" : {
@@ -15076,6 +15738,446 @@
         }
       }
     },
+    "Click %@, then use Touch ID or your password." : {
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klik op %@ en gebruik Touch ID of jou wagwoord."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انقر على «%@»، ثم استخدم Touch ID أو كلمة السر."
+          }
+        },
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknite na %@, pa koristite Touch ID ili lozinku."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fes clic a “%@” i utilitza el Touch ID o la contrasenya."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klikněte na %@ a použijte Touch ID nebo heslo."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klik på %@, og brug Touch ID eller din adgangskode."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicke auf „%@“ und verwende Touch ID oder dein Passwort."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κάντε κλικ στο «%@» και χρησιμοποιήστε το Touch ID ή το συνθηματικό σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click %@, then use Touch ID or your password."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz clic en %@ y usa Touch ID o tu contraseña."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "روی «%@» کلیک کنید و از Touch ID یا گذرواژه استفاده کنید."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klikkaa %@ ja käytä Touch ID:tä tai salasanaasi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez sur %@, puis utilisez Touch ID ou votre mot de passe."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש ללחוץ על ״%@״ ולהשתמש ב־Touch ID או בסיסמה."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kattintson az „%@” gombra, majd használja a Touch ID-t vagy a jelszavát."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klik %@, lalu gunakan Touch ID atau kata sandi Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fai clic su “%@”, poi usa Touch ID o la password."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」をクリックし、Touch ID またはパスワードで認証します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’을 클릭한 다음 Touch ID 또는 암호로 인증하세요."
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ကိုနှိပ်ပြီး Touch ID သို့မဟုတ် စကားဝှက်ကို သုံးပါ။"
+          }
+        },
+        "nb-NO" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klikk på «%@» og bruk Touch ID eller passordet ditt."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klik op ‘%@’ en gebruik Touch ID of je wachtwoord."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknij „%@”, a następnie użyj Touch ID lub hasła."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clique em «%@» e use o Touch ID ou a palavra-passe."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clique em “%@” e use o Touch ID ou sua senha."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faceți clic pe „%@”, apoi folosiți Touch ID sau parola."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите «%@», затем используйте Touch ID или пароль."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknite na „%@“ a použite Touch ID alebo heslo."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кликните на „%@“, па користите Touch ID или лозинку."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicka på ”%@” och använd Touch ID eller ditt lösenord."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” düğmesine tıklayın, ardından Touch ID’yi veya parolanızı kullanın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Натисніть «%@» і скористайтеся Touch ID або паролем."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bấm vào %@, sau đó dùng Touch ID hoặc mật khẩu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点按「%@」，再使用触控 ID 或密码验证。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按一下「%@」，再使用 Touch ID 或密碼驗證。"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按一下「%@」，再使用 Touch ID 或密碼驗證。"
+          }
+        }
+      }
+    },
+    "Click + and select LinearMouse." : {
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klik op + en kies LinearMouse."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انقر على + واختر LinearMouse."
+          }
+        },
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknite na + i odaberite LinearMouse."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fes clic a + i selecciona el LinearMouse."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klikněte na + a vyberte LinearMouse."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klik på +, og vælg LinearMouse."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicke auf + und wähle LinearMouse aus."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κάντε κλικ στο + και επιλέξτε LinearMouse."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click + and select LinearMouse."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz clic en + y selecciona LinearMouse."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "روی + کلیک کنید و LinearMouse را انتخاب کنید."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klikkaa + ja valitse LinearMouse."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez sur + et sélectionnez LinearMouse."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש ללחוץ על + ולבחור ב־LinearMouse."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kattintson a + jelre, és válassza a LinearMouse appot."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klik + dan pilih LinearMouse."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fai clic su + e seleziona LinearMouse."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「＋」をクリックし、LinearMouse を選択します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+를 클릭하고 LinearMouse를 선택하세요."
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ ကိုနှိပ်ပြီး LinearMouse ကို ရွေးပါ။"
+          }
+        },
+        "nb-NO" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klikk på + og velg LinearMouse."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klik op + en selecteer LinearMouse."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknij + i wybierz LinearMouse."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clique em + e selecione LinearMouse."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clique em + e selecione LinearMouse."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faceți clic pe + și selectați LinearMouse."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите «+» и выберите LinearMouse."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknite na + a vyberte LinearMouse."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кликните на + и изаберите LinearMouse."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicka på + och välj LinearMouse."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ düğmesine tıklayıp LinearMouse’u seçin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Натисніть «+» і виберіть LinearMouse."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bấm vào + rồi chọn LinearMouse."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点按「＋」，选择 LinearMouse。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按一下「＋」，選取 LinearMouse。"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按一下「＋」，選取 LinearMouse。"
+          }
+        }
+      }
+    },
     "Click and release to keep autoscroll active, or hold and drag to scroll only until you let go." : {
       "localizations" : {
         "af" : {
@@ -15714,6 +16816,226 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "點擊錄製"
+          }
+        }
+      }
+    },
+    "Close" : {
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sluit"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إغلاق"
+          }
+        },
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatvori"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanca"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zavřít"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luk"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κλείσιμο"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بستن"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sulje"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermer"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "סגור"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bezárás"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutup"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiudi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "閉じる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "닫기"
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ပိတ်ရန်"
+          }
+        },
+        "nb-NO" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lukk"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sluit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamknij"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fechar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fechar"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Închide"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрыть"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zavrieť"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Затвори"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stäng"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapat"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрити"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đóng"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉"
           }
         }
       }
@@ -17212,6 +18534,228 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "設定長按後，此按鍵的一般點按可能會延遲。"
+          }
+        }
+      }
+    },
+    "Control Your Entire Mac and All Apps" : {
+      "comment" : "System Settings switch that widens per-app access to all apps on macOS 27.3 and later. Apple terminology where macOS supplies this language; English fallback for af, bs, fa, my and sr, which have no corresponding macOS UI localization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control Your Entire Mac and All Apps"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التحكم في Mac بالكامل وجميع التطبيقات"
+          }
+        },
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control Your Entire Mac and All Apps"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control complet del Mac i de totes les apps"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovládání celého Macu i všech aplikací"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Styre hele din Mac og alle apps"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den gesamten Mac und alle Apps steuern"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έλεγχος ολόκληρου του Mac και όλων των εφαρμογών"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control Your Entire Mac and All Apps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlar todo el Mac y las apps"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control Your Entire Mac and All Apps"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voi hallita koko Macia ja kaikkia appeja"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contrôler l’ensemble de votre Mac et toutes les apps"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שליטה מלאה ב‑Mac ובכל היישומים"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A teljes Mac és az összes app vezérlése"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mengontrol Seluruh Mac Anda dan Semua App"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controllare completamente il Mac e tutte le app"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このMac全体とすべてのアプリを制御"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 전체 및 모든 앱 제어"
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control Your Entire Mac and All Apps"
+          }
+        },
+        "nb-NO" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Styre hele Macen og alle apper"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hele Mac en alle apps bedienen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sterowanie wszystkimi funkcjami Maca i aplikacjami"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlar o Mac e todas as aplicações"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlar Todo o Mac e Todos os Apps"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vă controlează în întregime Mac‑ul și toate aplicațiile"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Управление Mac и всеми приложениями"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovládanie celého Macu a všetkých apiek"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control Your Entire Mac and All Apps"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Styra datorn och alla appar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac’inizin Tamamını ve Tüm Uygulamalarınızı Denetleme"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Керування компʼютером Mac і всіма програмами"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Điều khiển toàn bộ máy Mac và tất cả các ứng dụng của bạn"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "控制整台Mac和所有App"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "控制整部Mac和所有App"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "控制你的整部Mac和所有App"
           }
         }
       }
@@ -38907,6 +40451,226 @@
         }
       }
     },
+    "LinearMouse needs %@ to customize scrolling, pointer movement, and mouse buttons across all apps." : {
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse benodig die %@-toestemming om in alle programme blaai, wyserbeweging en muisknoppies aan te pas."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحتاج LinearMouse إلى إذن %@ لتخصيص التمرير وحركة المؤشر وأزرار الماوس في جميع التطبيقات."
+          }
+        },
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse treba dozvolu %@ za prilagođavanje pomjeranja sadržaja, kretanja pokazivača i dugmadi miša u svim aplikacijama."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El LinearMouse necessita el permís %@ per personalitzar el desplaçament, el moviment del punter i els botons del ratolí a totes les apps."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse potřebuje oprávnění %@ k přizpůsobení posouvání, pohybu ukazatele a tlačítek myši ve všech aplikacích."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse skal have tilladelsen %@ for at tilpasse rulning, markørbevægelse og museknapper i alle apps."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse benötigt die Berechtigung %@, um in allen Apps Scrollen, Zeigerbewegungen und Maustasten anzupassen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το LinearMouse χρειάζεται την άδεια %@ για την προσαρμογή της κύλισης, της κίνησης του δείκτη και των κουμπιών του ποντικιού σε όλες τις εφαρμογές."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse needs %@ to customize scrolling, pointer movement, and mouse buttons across all apps."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse necesita el permiso %@ para personalizar el desplazamiento, el movimiento del puntero y los botones del ratón en todas las apps."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse برای سفارشی‌سازی پیمایش، حرکت نشانگر و دکمه‌های ماوس در همهٔ برنامه‌ها به مجوز %@ نیاز دارد."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse tarvitsee luvan %@ vierityksen, osoittimen liikkeen ja hiiren painikkeiden mukauttamiseen kaikissa apeissa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse a besoin de l’autorisation %@ pour personnaliser le défilement, le déplacement du pointeur et les boutons de la souris dans toutes les apps."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ל־LinearMouse נדרשת הרשאת %@ כדי להתאים אישית את הגלילה, תנועת המצביע וכפתורי העכבר בכל היישומים."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A LinearMouse a(z) %@ engedéllyel tudja testre szabni a görgetést, a mutató mozgását és az egérgombokat minden alkalmazásban."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse memerlukan izin %@ untuk menyesuaikan pengguliran, gerakan penunjuk, dan tombol mouse di semua app."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse richiede il permesso %@ per personalizzare lo scorrimento, il movimento del puntatore e i pulsanti del mouse in tutte le app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてのアプリでスクロール、ポインタの移動、マウスボタンをカスタマイズするには、LinearMouse に%@の権限が必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 앱에서 스크롤, 포인터 이동 및 마우스 버튼을 사용자화하려면 LinearMouse에 %@ 권한이 필요합니다."
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "အက်ပ်အားလုံးတွင် လှိမ့်ခြင်း၊ ညွှန်ပြချက်ရွှေ့ခြင်းနှင့် မောက်စ်ခလုတ်များကို စိတ်ကြိုက်ပြင်ဆင်ရန် LinearMouse သည် %@ ခွင့်ပြုချက် လိုအပ်ပါသည်။"
+          }
+        },
+        "nb-NO" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse trenger tillatelsen %@ for å tilpasse rulling, pekerbevegelser og museknapper i alle apper."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse heeft de toestemming %@ nodig om in alle apps scrollen, aanwijzerbewegingen en muisknoppen aan te passen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse potrzebuje uprawnienia %@, aby dostosować przewijanie, ruch wskaźnika i przyciski myszy we wszystkich aplikacjach."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O LinearMouse precisa da permissão %@ para personalizar a deslocação, o movimento do ponteiro e os botões do rato em todas as aplicações."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O LinearMouse precisa da permissão %@ para personalizar a rolagem, o movimento do cursor e os botões do mouse em todos os apps."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse are nevoie de permisiunea %@ pentru a personaliza derularea, mișcarea cursorului și butoanele mouse-ului în toate aplicațiile."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для настройки прокрутки, движения указателя и кнопок мыши во всех приложениях LinearMouse требуется разрешение %@."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse potrebuje povolenie %@ na prispôsobenie rolovania, pohybu kurzora a tlačidiel myši vo všetkých apkách."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse захтева дозволу %@ за прилагођавање померања садржаја, кретања показивача и дугмади миша у свим апликацијама."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse behöver behörigheten %@ för att anpassa rullning, pekarrörelser och musknappar i alla appar."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse’un tüm uygulamalarda kaydırmayı, işaretçi hareketini ve fare düğmelerini özelleştirmesi için %@ izni gerekir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для налаштування прокручування, руху вказівника та кнопок миші в усіх програмах LinearMouse потрібен дозвіл %@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse cần quyền %@ để tùy chỉnh thao tác cuộn, chuyển động con trỏ và các nút chuột trong mọi ứng dụng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse 需要「%@」权限，才能在所有 App 中自定滚动、指针移动和鼠标按键。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse 需要「%@」權限，才能在所有 App 中自訂捲動、指標移動和滑鼠按鍵。"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse 需要「%@」權限，才能在所有 App 中自訂捲動、游標移動和滑鼠按鍵。"
+          }
+        }
+      }
+    },
     "Lock pointer during swipes" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -41056,6 +42820,226 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "寬鬆"
+          }
+        }
+      }
+    },
+    "macOS lists what this permission allows. LinearMouse is [open source](https://github.com/linearmouse/linearmouse) and processes mouse input locally without reading your documents, photos, or messages." : {
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS wys wat hierdie toestemming toelaat. LinearMouse is [oopbronsagteware](https://github.com/linearmouse/linearmouse) en verwerk muisinvoer plaaslik sonder om jou dokumente, foto’s of boodskappe te lees."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يعرض macOS ما يتيحه هذا الإذن. ‏LinearMouse برنامج [مفتوح المصدر](https://github.com/linearmouse/linearmouse) يعالج إدخال الماوس محليًا دون قراءة مستنداتك أو صورك أو رسائلك."
+          }
+        },
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS prikazuje šta ova dozvola omogućava. LinearMouse je [otvorenog koda](https://github.com/linearmouse/linearmouse) i lokalno obrađuje unos mišem bez čitanja vaših dokumenata, fotografija ili poruka."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El macOS mostra què permet aquest permís. El LinearMouse és de [codi obert](https://github.com/linearmouse/linearmouse) i processa les accions del ratolí localment sense llegir els teus documents, fotos ni missatges."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS uvádí, co toto oprávnění umožňuje. LinearMouse má [otevřený zdrojový kód](https://github.com/linearmouse/linearmouse) a zpracovává vstup z myši místně, aniž by četl vaše dokumenty, fotky nebo zprávy."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS viser, hvad tilladelsen giver adgang til. LinearMouse har [åben kildekode](https://github.com/linearmouse/linearmouse) og behandler museinput lokalt uden at læse dine dokumenter, billeder eller beskeder."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS zeigt, was diese Berechtigung erlaubt. LinearMouse ist [quelloffen](https://github.com/linearmouse/linearmouse) und verarbeitet Mauseingaben lokal, ohne deine Dokumente, Fotos oder Nachrichten zu lesen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το macOS δείχνει τι επιτρέπει αυτή η άδεια. Το LinearMouse είναι λογισμικό [ανοιχτού κώδικα](https://github.com/linearmouse/linearmouse) και επεξεργάζεται τοπικά τις ενέργειες του ποντικιού χωρίς να διαβάζει έγγραφα, φωτογραφίες ή μηνύματά σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS lists what this permission allows. LinearMouse is [open source](https://github.com/linearmouse/linearmouse) and processes mouse input locally without reading your documents, photos, or messages."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS muestra lo que permite este permiso. LinearMouse es de [código abierto](https://github.com/linearmouse/linearmouse) y procesa las acciones del ratón en tu Mac sin leer tus documentos, fotos ni mensajes."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS امکانات این مجوز را نشان می‌دهد. LinearMouse [متن‌باز](https://github.com/linearmouse/linearmouse) است و ورودی ماوس را روی مک شما بدون خواندن اسناد، عکس‌ها یا پیام‌هایتان پردازش می‌کند."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS näyttää, mitä lupa sallii. LinearMouse on [avoimen lähdekoodin](https://github.com/linearmouse/linearmouse) sovellus, joka käsittelee hiiren syötteet paikallisesti lukematta dokumenttejasi, kuviasi tai viestejäsi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS indique ce que cette autorisation permet. LinearMouse est un logiciel [open source](https://github.com/linearmouse/linearmouse) qui traite les actions de la souris sur votre Mac sans lire vos documents, photos ou messages."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS מציגה מה ההרשאה מאפשרת. LinearMouse היא תוכנה ב[קוד פתוח](https://github.com/linearmouse/linearmouse) שמעבדת את קלט העכבר במחשב שלך בלי לקרוא מסמכים, תמונות או הודעות."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A macOS felsorolja, mire jogosít az engedély. A LinearMouse [nyílt forráskódú](https://github.com/linearmouse/linearmouse), és helyben dolgozza fel az egér jeleit, anélkül hogy olvasná a dokumentumait, fotóit vagy üzeneteit."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS menampilkan cakupan izin ini. LinearMouse adalah [perangkat lunak sumber terbuka](https://github.com/linearmouse/linearmouse) yang memproses input tetikus secara lokal tanpa membaca dokumen, foto, atau pesan Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS mostra cosa consente questa autorizzazione. LinearMouse è [open source](https://github.com/linearmouse/linearmouse) ed elabora i comandi del mouse sul Mac senza leggere documenti, foto o messaggi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS はこの権限で可能になる操作を表示します。LinearMouse は[オープンソース](https://github.com/linearmouse/linearmouse)で、マウス入力を Mac 上で処理し、書類、写真、メッセージを読み取りません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS는 이 권한으로 가능한 작업을 표시합니다. LinearMouse는 [오픈 소스](https://github.com/linearmouse/linearmouse) 앱으로 Mac에서 마우스 입력을 처리하며 문서, 사진 또는 메시지를 읽지 않습니다."
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS က ဤခွင့်ပြုချက်ဖြင့် လုပ်နိုင်သည့်အရာများကို ဖော်ပြသည်။ LinearMouse သည် [အရင်းအမြစ်ကုဒ် ဖွင့်ထားသော](https://github.com/linearmouse/linearmouse) ဆော့ဖ်ဝဲဖြစ်ပြီး စာရွက်စာတမ်း၊ ဓာတ်ပုံနှင့် မက်ဆေ့ချ်များကို မဖတ်ဘဲ မောက်စ်ထည့်သွင်းမှုကို သင့် Mac ပေါ်တွင် လုပ်ဆောင်သည်။"
+          }
+        },
+        "nb-NO" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS viser hva tillatelsen gir tilgang til. LinearMouse har [åpen kildekode](https://github.com/linearmouse/linearmouse) og behandler museinndata lokalt uten å lese dokumentene, bildene eller meldingene dine."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS laat zien wat deze toestemming inhoudt. LinearMouse is [opensource](https://github.com/linearmouse/linearmouse) en verwerkt muisinvoer lokaal zonder je documenten, foto's of berichten te lezen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS pokazuje, na co pozwala to uprawnienie. LinearMouse ma [otwarty kod źródłowy](https://github.com/linearmouse/linearmouse) i przetwarza dane z myszy lokalnie, bez odczytywania dokumentów, zdjęć ani wiadomości."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O macOS indica o que esta permissão permite. O LinearMouse é de [código aberto](https://github.com/linearmouse/linearmouse) e processa as ações do rato no Mac sem ler os seus documentos, fotografias ou mensagens."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O macOS mostra o que essa permissão autoriza. O LinearMouse é de [código aberto](https://github.com/linearmouse/linearmouse) e processa os comandos do mouse no Mac sem ler seus documentos, fotos ou mensagens."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS arată ce permite această autorizare. LinearMouse are [codul sursă deschis](https://github.com/linearmouse/linearmouse) și procesează local comenzile mouse-ului fără a vă citi documentele, pozele sau mesajele."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS показывает, что позволяет это разрешение. LinearMouse — приложение с [открытым исходным кодом](https://github.com/linearmouse/linearmouse). Оно обрабатывает ввод мыши на вашем Mac, не читая документы, фотографии и сообщения."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS zobrazuje, čo toto povolenie umožňuje. LinearMouse má [otvorený zdrojový kód](https://github.com/linearmouse/linearmouse) a spracúva vstup z myši lokálne bez čítania vašich dokumentov, fotiek či správ."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS приказује шта ова дозвола омогућава. LinearMouse је софтвер [отвореног кода](https://github.com/linearmouse/linearmouse) који локално обрађује унос мишем, без читања ваших докумената, фотографија или порука."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS visar vad behörigheten tillåter. LinearMouse har [öppen källkod](https://github.com/linearmouse/linearmouse) och bearbetar musinmatning lokalt utan att läsa dina dokument, bilder eller meddelanden."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS bu iznin neleri kapsadığını gösterir. LinearMouse [açık kaynaklıdır](https://github.com/linearmouse/linearmouse) ve fare girişini belgelerinizi, fotoğraflarınızı veya mesajlarınızı okumadan Mac’inizde işler."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS показує, що дозволяє цей дозвіл. LinearMouse має [відкритий вихідний код](https://github.com/linearmouse/linearmouse) і обробляє введення з миші на вашому Mac, не читаючи документів, фотографій і повідомлень."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS liệt kê những gì quyền này cho phép. LinearMouse là phần mềm [nguồn mở](https://github.com/linearmouse/linearmouse) xử lý thao tác chuột ngay trên máy Mac mà không đọc tài liệu, ảnh hay tin nhắn của bạn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 会列出这项权限允许的所有操作。LinearMouse 是[开源软件](https://github.com/linearmouse/linearmouse)，在本机处理鼠标输入，不会读取你的文档、照片或信息。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 會列出這項權限允許的所有操作。LinearMouse 是[開放原始碼軟體](https://github.com/linearmouse/linearmouse)，在本機處理滑鼠輸入，不會讀取你的文件、照片或訊息。"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 會列出這項權限允許的所有操作。LinearMouse 是[開放源碼軟件](https://github.com/linearmouse/linearmouse)，在本機處理滑鼠輸入，不會讀取你的文件、相片或訊息。"
           }
         }
       }
@@ -47708,6 +49692,228 @@
         }
       }
     },
+    "Override System Protections" : {
+      "comment" : "System Settings button that grants access to all apps on macOS 27.3 and later. Apple terminology where macOS supplies this language; English fallback for af, bs, fa, my and sr, which have no corresponding macOS UI localization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Override System Protections"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تجاوز حمايات النظام"
+          }
+        },
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Override System Protections"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignora les proteccions del sistema"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obejít systémové ochrany"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilsidesæt systembeskyttelser"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schutzfunktionen des Systems umgehen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Παράκαμψη των προστασιών συστήματος"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Override System Protections"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anular protecciones del sistema"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Override System Protections"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohita järjestelmäsuojaukset"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorer les protections système"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "עקיפת הגנות המערכת"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rendszerbiztonsági funkciók felülbírálása"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abaikan Perlindungan Sistem"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignora protezioni di sistema"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システム保護を上書き"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시스템 보호 기능 오버라이드"
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Override System Protections"
+          }
+        },
+        "nb-NO" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overstyr systembeskyttelse"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opheffing systeembeveiligingen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obejście ochrony systemowej"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorar proteções do sistema"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorar Proteções do Sistema"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evitați protecțiile de sistem"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обойти защиту системы"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obchádzať systémové ochrany"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Override System Protections"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förbigå systemskydd"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistem Korumalarını Geçersiz Kıl"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обхід системних захистів"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghi đè biện pháp bảo vệ hệ thống"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "覆盖系统保护"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "覆蓋系統防護"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "覆蓋系統保護"
+          }
+        }
+      }
+    },
     "Perform once on press" : {
       "localizations" : {
         "af" : {
@@ -48132,6 +50338,448 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "放開時執行一次"
+          }
+        }
+      }
+    },
+    "PermissionGuide.Allow" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سماح"
+          }
+        },
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permet"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povolit"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillad"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlauben"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Να επιτρέπεται"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salli"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permettre d’ignorer les protections du système et des apps"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אישור"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engedélyezés"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izinkan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "허용"
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow"
+          }
+        },
+        "nb-NO" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillat"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sta 'Opheffing systeem- en appbeveiliging' toe"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozwól"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permiteți"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povoliť"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillåt"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İzin Ver"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозволити"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cho phép"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許"
+          }
+        }
+      }
+    },
+    "PermissionGuide.OK" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "موافق"
+          }
+        },
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D’acord"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceptar"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אישור"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OKE"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "확인"
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "nb-NO" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potvrdiť"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamam"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好"
           }
         }
       }
@@ -57238,6 +59886,226 @@
         }
       }
     },
+    "Review each warning. Click %@ if you agree." : {
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lees elke waarskuwing. Klik op %@ as jy saamstem."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "راجع كل تحذير وانقر على «%@» إذا وافقت."
+          }
+        },
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pročitajte svako upozorenje. Kliknite na %@ ako se slažete."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llegeix cada avís. Si hi estàs d’acord, fes clic a “%@”."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přečtěte si každé upozornění. Pokud souhlasíte, klikněte na %@."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Læs hver advarsel. Klik på %@, hvis du er enig."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lies jede Warnung. Klicke auf „%@“, wenn du zustimmst."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Διαβάστε κάθε προειδοποίηση. Αν συμφωνείτε, κάντε κλικ στο «%@»."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review each warning. Click %@ if you agree."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee cada aviso. Si estás de acuerdo, haz clic en %@."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هر هشدار را بخوانید. اگر موافقید، روی «%@» کلیک کنید."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lue jokainen varoitus. Jos hyväksyt sen, klikkaa %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lisez chaque avertissement. Cliquez sur %@ si vous acceptez."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש לקרוא כל אזהרה וללחוץ על ״%@״ במקרה של הסכמה."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olvassa el a figyelmeztetéseket. Ha egyetért, kattintson az „%@” gombra."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baca setiap peringatan. Klik %@ jika Anda setuju."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leggi ogni avviso. Se accetti, fai clic su “%@”."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各警告を読み、同意する場合は「%@」をクリックします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "각 경고를 읽고 동의하면 ‘%@’을 클릭하세요."
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "သတိပေးချက်တစ်ခုစီကို ဖတ်ပါ။ သဘောတူပါက %@ ကို နှိပ်ပါ။"
+          }
+        },
+        "nb-NO" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les hvert varsel. Klikk på «%@» hvis du godtar det."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lees elke waarschuwing. Klik op ‘%@’ als je akkoord gaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeczytaj każde ostrzeżenie. Jeśli się zgadzasz, kliknij „%@”."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leia cada aviso. Se concordar, clique em «%@»."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leia cada aviso. Se concordar, clique em “%@”."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Citiți fiecare avertisment. Dacă sunteți de acord, faceți clic pe „%@”."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прочитайте каждое предупреждение. Если согласны, нажмите «%@»."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prečítajte si každé upozornenie. Ak súhlasíte, kliknite na „%@“."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прочитајте свако упозорење. Ако се слажете, кликните на „%@“."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läs varje varning. Klicka på ”%@” om du godkänner den."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her uyarıyı okuyun. Kabul ediyorsanız “%@” düğmesine tıklayın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прочитайте кожне попередження. Якщо згодні, натисніть «%@»."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đọc từng cảnh báo. Bấm vào %@ nếu bạn đồng ý."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "逐条阅读警告，同意后点按「%@」。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "逐項閱讀警告，同意後按一下「%@」。"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "逐項閱讀警告，同意後按一下「%@」。"
+          }
+        }
+      }
+    },
     "Rewind" : {
       "localizations" : {
         "af" : {
@@ -64957,6 +67825,226 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已選取"
+          }
+        }
+      }
+    },
+    "Set up LinearMouse" : {
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stel LinearMouse op"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعداد LinearMouse"
+          }
+        },
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postavite LinearMouse"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura el LinearMouse"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavení LinearMouse"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indstil LinearMouse"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse einrichten"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Διαμόρφωση του LinearMouse"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set up LinearMouse"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar LinearMouse"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "راه‌اندازی LinearMouse"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ota LinearMouse käyttöön"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurer LinearMouse"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הגדרת LinearMouse"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A LinearMouse beállítása"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atur LinearMouse"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura LinearMouse"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse を設定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse 설정"
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse ကို စနစ်ထည့်သွင်းရန်"
+          }
+        },
+        "nb-NO" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfigurer LinearMouse"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse configureren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfiguracja LinearMouse"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar o LinearMouse"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar o LinearMouse"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurarea LinearMouse"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройка LinearMouse"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavenie LinearMouse"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подешавање апликације LinearMouse"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ställ in LinearMouse"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse’u ayarlayın"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Налаштування LinearMouse"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiết lập LinearMouse"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置 LinearMouse"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定 LinearMouse"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定 LinearMouse"
           }
         }
       }
@@ -72695,6 +75783,228 @@
         }
       }
     },
+    "System & App Protection Override" : {
+      "comment" : "System permission pane name on macOS 27.3 and later. Apple terminology where macOS supplies this language; English fallback for af, bs, fa, my and sr, which have no corresponding macOS UI localization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System & App Protection Override"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تجاوز حماية النظام والتطبيقات"
+          }
+        },
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System & App Protection Override"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omissió de les proteccions del sistema i de les apps"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obcházení ochrany systému a aplikací"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilsidesættelse af system- og appbeskyttelse"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umgehen von Schutzfunktionen für System und Apps"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Παράκαμψη της προστασίας συστήματος και εφαρμογών"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System & App Protection Override"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anulación de las protecciones del sistema y las apps"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System & App Protection Override"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Järjestelmä- ja appisuojauksen ohitus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorer les protections du système et des apps"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "עקיפת הגנות המערכת והיישומים"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rendszer- és appbiztonsági funkciók felülbírálása"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pengabaian Perlindungan Sistem & App"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignora protezioni di sistema e app"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システムとアプリの保護の上書き"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시스템 및 앱 보호 기능 오버라이드"
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System & App Protection Override"
+          }
+        },
+        "nb-NO" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overstyring av system- og appbeskyttelse"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opheffing systeem- en appbeveiliging"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obejście ochrony systemowej i aplikacji"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anulação das proteções do sistema e das aplicações"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorar Proteção do Sistema e dos Apps"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evitare protecție sistem și aplicații"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обход защиты системы и приложений"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obchádzanie ochrany systému a apiek"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System & App Protection Override"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förbigå skydd för system och appar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistem ve Uygulama Korumasını Geçersiz Kılma"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обхід захисту системи та програм"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghi đè biện pháp bảo vệ hệ thống & ứng dụng"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统与App保护覆盖"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "覆蓋系統與App防護"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系統與App保護覆蓋"
+          }
+        }
+      }
+    },
     "Thank you for participating in the beta test." : {
       "localizations" : {
         "af" : {
@@ -78270,6 +81580,228 @@
       }
     },
     "When a game hides the cursor, send one wheel click per notch instead of gliding." : {},
+    "When macOS asks, choose %@. LinearMouse adjusts mouse input in every app, so choosing only some apps isn’t enough." : {
+      "comment" : "%@ is the localized System Settings button for system-wide access.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wanneer macOS vra, kies %@. LinearMouse pas muisinvoer in elke app aan, dus is dit nie genoeg om net sommige apps te kies nie."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عندما يطلب منك macOS ذلك، اختر %@. يعدّل LinearMouse إدخال الماوس في كل التطبيقات، لذا لا يكفي اختيار بعض التطبيقات فقط."
+          }
+        },
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kada macOS pita, odaberite %@. LinearMouse prilagođava unos miša u svakoj aplikaciji, pa odabir samo nekih aplikacija nije dovoljan."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quan el macOS t’ho demani, tria %@. El LinearMouse ajusta l’entrada del ratolí a totes les apps, així que no n’hi ha prou de triar-ne només algunes."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Až se macOS zeptá, zvolte %@. LinearMouse upravuje vstup myši ve všech aplikacích, takže výběr jen některých aplikací nestačí."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når macOS spørger, skal du vælge %@. LinearMouse justerer input fra musen i alle apps, så det er ikke nok kun at vælge nogle apps."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn macOS fragt, wähle %@. LinearMouse passt die Mauseingabe in allen Apps an, daher reicht es nicht, nur einzelne Apps auszuwählen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Όταν σας ρωτήσει το macOS, επιλέξτε %@. Το LinearMouse προσαρμόζει την είσοδο του ποντικιού σε όλες τις εφαρμογές, επομένως δεν αρκεί να επιλέξετε μόνο ορισμένες εφαρμογές."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When macOS asks, choose %@. LinearMouse adjusts mouse input in every app, so choosing only some apps isn’t enough."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando macOS te lo pregunte, elige %@. LinearMouse ajusta la entrada del ratón en todas las apps, así que no basta con elegir solo algunas."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وقتی macOS پرسید، %@ را انتخاب کنید. LinearMouse ورودی ماوس را در همهٔ برنامه‌ها تنظیم می‌کند، بنابراین انتخاب فقط چند برنامه کافی نیست."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kun macOS kysyy, valitse %@. LinearMouse säätää hiiren syötettä kaikissa apeissa, joten pelkkien joidenkin appien valitseminen ei riitä."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lorsque macOS vous le demande, choisissez %@. LinearMouse ajuste la saisie de la souris dans toutes les apps : il ne suffit donc pas d’en choisir seulement quelques-unes."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כאשר macOS שואל, יש לבחור באפשרות %@. LinearMouse מתאים את קלט העכבר בכל היישומים, ולכן לא מספיק לבחור רק חלק מהיישומים."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amikor a macOS rákérdez, válassza a(z) %@ lehetőséget. A LinearMouse minden appban módosítja az egér bemenetét, ezért nem elég csak néhány appot kiválasztani."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat macOS bertanya, pilih %@. LinearMouse menyesuaikan input mouse di setiap app, jadi memilih beberapa app saja tidak cukup."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando macOS lo chiede, scegli %@. LinearMouse regola l’input del mouse in tutte le app, quindi sceglierne solo alcune non basta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS で確認されたら、%@を選択してください。LinearMouse はすべてのアプリでマウス入力を調整するため、一部のアプリだけを選択しても十分ではありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS에서 물으면 %@을(를) 선택하세요. LinearMouse는 모든 앱에서 마우스 입력을 조정하므로 일부 앱만 선택해서는 충분하지 않습니다."
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS က မေးသောအခါ %@ ကို ရွေးပါ။ LinearMouse သည် အက်ပ်တိုင်းတွင် မောက်စ်ထည့်သွင်းမှုကို ချိန်ညှိသောကြောင့် အက်ပ်အချို့ကိုသာ ရွေးခြင်းဖြင့် မလုံလောက်ပါ။"
+          }
+        },
+        "nb-NO" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når macOS spør, velger du %@. LinearMouse justerer musinndata i alle apper, så det holder ikke å velge bare noen apper."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als macOS erom vraagt, kies je %@. LinearMouse past de muisinvoer in elke app aan, dus alleen enkele apps kiezen is niet genoeg."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy macOS zapyta, wybierz %@. LinearMouse dostosowuje działanie myszy we wszystkich aplikacjach, więc wybranie tylko niektórych aplikacji nie wystarczy."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando o macOS perguntar, escolha %@. O LinearMouse ajusta a entrada do rato em todas as aplicações, por isso não basta escolher apenas algumas."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando o macOS perguntar, escolha %@. O LinearMouse ajusta a entrada do mouse em todos os apps, então não basta escolher apenas alguns."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Când macOS vă întreabă, alegeți %@. LinearMouse ajustează intrarea mouse-ului în toate aplicațiile, așa că nu este suficient să alegeți doar unele aplicații."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда macOS спросит, выберите %@. LinearMouse изменяет ввод мыши во всех приложениях, поэтому выбрать только некоторые приложения недостаточно."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keď sa macOS opýta, vyberte %@. LinearMouse upravuje vstup myši vo všetkých apkách, preto nestačí vybrať len niektoré apky."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Када macOS пита, изаберите %@. LinearMouse прилагођава унос миша у свакој апликацији, па избор само неких апликација није довољан."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När macOS frågar väljer du %@. LinearMouse justerar musens inmatning i alla appar, så det räcker inte att bara välja vissa appar."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS sorduğunda %@ seçeneğini seçin. LinearMouse fare girdisini tüm uygulamalarda ayarlar, bu nedenle yalnızca bazı uygulamaları seçmek yeterli değildir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коли macOS запитає, виберіть %@. LinearMouse змінює введення миші в усіх програмах, тому вибрати лише деякі програми недостатньо."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi macOS hỏi, hãy chọn %@. LinearMouse điều chỉnh đầu vào chuột trong mọi ứng dụng, vì vậy chỉ chọn một số ứng dụng là không đủ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 询问时，请选择%@。LinearMouse 会调整所有 App 中的鼠标输入，因此只选择部分 App 是不够的。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 詢問時，請選擇%@。LinearMouse 會調整所有 App 中的滑鼠輸入，因此只選擇部分 App 是不夠的。"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 詢問時，請選擇%@。LinearMouse 會調整所有 App 中的滑鼠輸入，因此只選擇部分 App 並不足夠。"
+          }
+        }
+      }
+    },
     "When needed" : {
       "localizations" : {
         "af" : {

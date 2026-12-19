@@ -85,8 +85,31 @@ final class SettingsWindowFollower {
 }
 
 enum PermissionGuidePlacement {
-    static func frame(size: CGSize, below target: CGRect, within visible: CGRect) -> CGRect {
-        let inset: CGFloat = 12
+    private static let inset: CGFloat = 12
+    private static let gap: CGFloat = 6
+
+    static func sideSpace(beside target: CGRect, within visible: CGRect) -> CGFloat {
+        max(visible.maxX - target.maxX, target.minX - visible.minX) - inset - gap
+    }
+
+    static func needsCompactGuide(size: CGSize, for target: CGRect, within visible: CGRect) -> Bool {
+        size.height > visible.height - 2 * inset ||
+            (sideSpace(beside: target, within: visible) < size.width &&
+                target.minY - gap - size.height < visible.minY + inset)
+    }
+
+    static func frame(size: CGSize, below target: CGRect, within visible: CGRect, manualSetup: Bool = false) -> CGRect {
+        // Leave the add button at the bottom of Settings accessible during manual setup.
+        if manualSetup, target.minY - gap - size.height < visible.minY + inset {
+            // If neither side fits, overlap as little of Settings as possible.
+            let right = target.maxX + gap
+            let left = target.minX - gap - size.width
+            let preferRight = right + size.width <= visible.maxX - inset ||
+                visible.maxX - target.maxX > target.minX - visible.minX
+            let x = preferRight ? min(right, visible.maxX - inset - size.width) : max(visible.minX + inset, left)
+            let y = min(target.maxY, visible.maxY - inset) - size.height
+            return CGRect(origin: CGPoint(x: x, y: max(visible.minY + inset, y)), size: size)
+        }
         return CGRect(
             x: min(max(target.maxX - size.width, visible.minX + inset), visible.maxX - size.width - inset),
             y: min(max(target.minY - size.height - 6, visible.minY + inset), visible.maxY - size.height - inset),
