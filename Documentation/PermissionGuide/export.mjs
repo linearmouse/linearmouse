@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises'
 import { chromium } from '../../build/walkthrough/node_modules/playwright-core/index.mjs'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
+import { pipeline } from 'node:stream/promises'
 import { fileURLToPath } from 'node:url'
 
 const fps = 30
@@ -38,16 +39,24 @@ async function encode(page, source, output) {
     '-g', String(Math.ceil(duration * fps)), '-sc_threshold', '0',
     '-pix_fmt', 'yuv420p', '-movflags', '+faststart', output
   ], { stdio: ['pipe', 'inherit', 'inherit'] })
-  const finished = once(encoder, 'close')
+  const finished = once(encoder, 'close').then(([code, signal]) => {
+    if (code !== 0) throw new Error(`ffmpeg exited with ${signal ?? 'code ' + code}`)
+  })
+  try {
+    await Promise.all([finished, pipeline(renderFrames(page, duration), encoder.stdin)])
+  } catch (error) {
+    encoder.kill()
+    throw error
+  }
+  console.log(output)
+}
+
+async function* renderFrames(page, duration) {
   for (let frame = 0; frame < duration * fps; frame++) {
     const data = await page.evaluate(t => {
       window.guide.draw(t)
       return document.querySelector('canvas').toDataURL().split(',')[1]
     }, frame / fps)
-    if (!encoder.stdin.write(Buffer.from(data, 'base64'))) await once(encoder.stdin, 'drain')
+    yield Buffer.from(data, 'base64')
   }
-  encoder.stdin.end()
-  const [code] = await finished
-  if (code) throw new Error('ffmpeg exited with code ' + code)
-  console.log(output)
 }

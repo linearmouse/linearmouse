@@ -285,7 +285,7 @@ struct PermissionDragPanelView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PlainButtonStyle())
-        .accessibility(label: Text("Cancel"))
+        .accessibility(label: permissionNaming.offersPerAppAccess ? Text("Close") : Text("Cancel"))
     }
 }
 
