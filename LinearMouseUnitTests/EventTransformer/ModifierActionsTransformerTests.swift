@@ -103,6 +103,108 @@ final class ModifierActionsTransformerTests: XCTestCase {
         XCTAssertEqual(view.deltaY, 4)
     }
 
+    func testSlowWheelAccumulatesFractionalLinesIndependentlyOnEachAxis() throws {
+        let modifiers = Scheme.Scrolling.Modifiers(option: .changeSpeed(scale: 0.5))
+        let transformer = ModifierActionsTransformer(
+            modifiers: .init(vertical: modifiers, horizontal: modifiers),
+            monotonicClock: { 0 },
+            zoomShortcut: Self.zoomShortcut
+        )
+        let context = EventTransformerContext(device: nil)
+        XCTAssertNil(try transformer.transform(optionWheel(vertical: 1), in: context))
+        XCTAssertNil(try transformer.transform(optionWheel(horizontal: -1), in: context))
+
+        let event = try XCTUnwrap(transformer.transform(optionWheel(vertical: 1), in: context))
+        XCTAssertEqual(event.flags, [])
+        let view = ScrollWheelEventView(event)
+        XCTAssertEqual(view.deltaY, 1)
+        XCTAssertEqual(view.deltaYPt, 10)
+        XCTAssertEqual(view.deltaYFixedPt, 1)
+        let horizontal = try XCTUnwrap(transformer.transform(optionWheel(horizontal: -1), in: context))
+        XCTAssertEqual(ScrollWheelEventView(horizontal).deltaX, -1)
+    }
+
+    func testSlowWheelKeepsHalfLinesAcrossPausesWhileOptionIsHeld() throws {
+        var now: UInt64 = 0
+        let transformer = ModifierActionsTransformer(
+            modifiers: .init(vertical: .init(option: .changeSpeed(scale: 0.5))),
+            monotonicClock: { now },
+            zoomShortcut: Self.zoomShortcut
+        )
+        let context = EventTransformerContext(device: nil)
+        for pause: UInt64 in [600_000_000, 5_000_000_000] {
+            XCTAssertNil(try transformer.transform(optionWheel(vertical: 1), in: context))
+            now += pause
+            let event = try XCTUnwrap(transformer.transform(optionWheel(vertical: 1), in: context))
+            XCTAssertEqual(ScrollWheelEventView(event).deltaY, 1)
+        }
+    }
+
+    func testSlowdownPrecedesZoomWhenBothModifiersAreHeld() throws {
+        for action: Scheme.Scrolling.Modifiers.Action in [.zoom, .zoomReversed] {
+            let simulator = RecordingModifierKeySimulator()
+            let transformer = ModifierActionsTransformer(
+                modifiers: .init(vertical: .init(command: .changeSpeed(scale: 0.5), option: action)),
+                keySimulator: simulator,
+                highResolutionWheelMultiplier: { _ in 8 },
+                monotonicClock: { 0 },
+                zoomShortcut: Self.zoomShortcut
+            )
+            // Each sample starts at half a detent. After scaling, two samples reach the zoom threshold.
+            for expectedCount in [0, 1] {
+                let event = try optionWheel(vertical: 1)
+                event.flags.insert(.maskCommand)
+                let view = ScrollWheelEventView(event)
+                view.deltaYFixedPt = 0.5
+                view.deltaYPt = 5
+                view.ioHidScrollY = 0
+                XCTAssertNil(transformer.transform(event, in: .init(device: nil)))
+                XCTAssertEqual(view.deltaYFixedPt, 0.25, accuracy: 0.001)
+                XCTAssertEqual(simulator.modifiedPresses.count, expectedCount)
+            }
+        }
+    }
+
+    func testSlowWheelDiscardsFractionsWhenDirectionOrModifiersChangeOrRouteDeactivates() throws {
+        let transformer = ModifierActionsTransformer(
+            modifiers: .init(vertical: .init(option: .changeSpeed(scale: 0.5))),
+            monotonicClock: { 0 },
+            zoomShortcut: Self.zoomShortcut
+        )
+        let context = EventTransformerContext(device: nil)
+        XCTAssertNil(try transformer.transform(optionWheel(vertical: 1), in: context))
+        XCTAssertNil(try transformer.transform(optionWheel(vertical: -1), in: context))
+        let release = try XCTUnwrap(CGEvent(source: nil))
+        release.type = .flagsChanged
+        release.flags = []
+        XCTAssertNotNil(transformer.transform(release, in: context))
+        XCTAssertNil(try transformer.transform(optionWheel(vertical: -1), in: context))
+        transformer.deactivate()
+        XCTAssertNil(try transformer.transform(optionWheel(vertical: -1), in: context))
+        let unmodified = try optionWheel(vertical: -1)
+        unmodified.flags = []
+        XCTAssertNotNil(transformer.transform(unmodified, in: context))
+        XCTAssertNil(try transformer.transform(optionWheel(vertical: -1), in: context))
+    }
+
+    private func optionWheel(vertical: Int32 = 0, horizontal: Int32 = 0) throws -> CGEvent {
+        let event = try XCTUnwrap(CGEvent(
+            scrollWheelEvent2Source: nil,
+            units: .line,
+            wheelCount: 2,
+            wheel1: vertical,
+            wheel2: horizontal,
+            wheel3: 0
+        ))
+        event.flags = .maskAlternate
+        let view = ScrollWheelEventView(event)
+        view.deltaXFixedPt = Double(horizontal)
+        view.deltaYFixedPt = Double(vertical)
+        view.deltaXPt = Double(horizontal) * 10
+        view.deltaYPt = Double(vertical) * 10
+        return event
+    }
+
     func testZoomAttachesCommandWithoutPressingCommandKey() throws {
         let keySimulator = RecordingModifierKeySimulator()
         var now: UInt64 = 0

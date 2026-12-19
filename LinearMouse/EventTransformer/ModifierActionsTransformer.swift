@@ -24,6 +24,9 @@ class ModifierActionsTransformer {
 
     private let modifiers: Modifiers
     private let keySimulator: KeySimulating
+    private let smoothing: SmoothedScrollingTransformer?
+    // A held speed modifier can span pauses longer than a scroll gesture.
+    private let slowedLines = ScrollMovementAccumulator(expiresAfterInactivity: false)
     private let zoomSteps: ScrollActionRecognizer
     private let highResolutionWheelMultiplier: (EventTransformerContext) -> Int?
     private let monotonicClock: () -> UInt64
@@ -34,6 +37,7 @@ class ModifierActionsTransformer {
 
     init(
         modifiers: Modifiers,
+        smoothing: SmoothedScrollingTransformer? = nil,
         keySimulator: KeySimulating? = nil,
         scrollGesture: ScrollGestureOwnership = .init(),
         highResolutionWheelMultiplier: @escaping (EventTransformerContext) -> Int? = { _ in nil },
@@ -41,6 +45,7 @@ class ModifierActionsTransformer {
         zoomShortcut: @escaping (Bool) -> KeyEquivalentResolver.Shortcut? = defaultZoomShortcut
     ) {
         self.modifiers = modifiers
+        self.smoothing = smoothing
         self.keySimulator = keySimulator ?? Self.defaultKeySimulator
         // Zoom is an incremental control like volume: it steps with the
         // movement instead of sharing the discrete-command cooldown.
@@ -73,9 +78,37 @@ extension ModifierActionsTransformer: EventTransformer {
         }
 
         guard event.type == .scrollWheel else {
+            if event.type == .flagsChanged {
+                slowedLines.discard()
+            }
             return event
         }
 
+        let flags = event.flags
+        var slowdown = 1.0
+        guard let input = applyModifiers(event, in: context, slowdown: &slowdown) else {
+            return nil
+        }
+        // Smoothing can consume fractional lines directly. Only round the remaining wheel output.
+        var output = input
+        if let smoothing {
+            guard let remaining = smoothing.transform(input, in: context, scale: slowdown) else {
+                return nil
+            }
+            output = remaining
+        }
+        if slowdown < 1 {
+            return slowWheel(output, factor: slowdown, flags: flags)
+        }
+        slowedLines.discard()
+        return output
+    }
+
+    private func applyModifiers(
+        _ event: CGEvent,
+        in context: EventTransformerContext,
+        slowdown: inout Double
+    ) -> CGEvent? {
         let scrollWheelEventView = ScrollWheelEventView(event)
         // Gesture boundaries end zoom progress even when they do not reach the
         // zoom action, e.g. without movement or after the modifier is released.
@@ -103,6 +136,18 @@ extension ModifierActionsTransformer: EventTransformer {
         ]
         var event = event
         for case let (flag, action) in actions where event.flags.contains(flag) {
+            if case let .changeSpeed(scale)? = action, scale > 0, scale < 1,
+               !scrollWheelEventView.continuous, phase == nil, scrollWheelEventView.momentumPhase == .none {
+                slowdown *= scale.asTruncatedDouble
+                event.flags.remove(flag)
+                continue
+            }
+            // Zoom consumes the event before smoothing or whole-line delivery can apply the factor.
+            if slowdown < 1, action == .zoom || action == .zoomReversed ||
+                action == .pinchZoom || action == .pinchZoomReversed {
+                scrollWheelEventView.scale(factor: slowdown)
+                slowdown = 1
+            }
             if let action, action != .auto {
                 guard let handledEvent = handleModifierKeyAction(for: event, action: action, in: context) else {
                     return nil
@@ -112,6 +157,29 @@ extension ModifierActionsTransformer: EventTransformer {
             }
         }
         return event
+    }
+
+    /// A single line scaled by 0.5 would otherwise round back to one on every tick.
+    /// Carry fractional lines across ticks and keep the wheel's other representations
+    /// in sync so that clients cannot recover a suppressed tick from another field.
+    private func slowWheel(_ event: CGEvent, factor: Double, flags: CGEventFlags) -> CGEvent? {
+        let view = ScrollWheelEventView(event)
+        let now = monotonicClock()
+        func scale(_ delta: Int64, axis: ScrollInput.Axis) -> Double {
+            guard delta != 0 else {
+                return factor
+            }
+            let lines = slowedLines.consume(
+                .init(axis: axis, delta: Double(delta) * factor, units: .lines),
+                mapping: Int(truncatingIfNeeded: flags.rawValue),
+                at: now
+            )
+            return Double(lines) / abs(Double(delta))
+        }
+
+        view.scale(factorX: scale(view.deltaX, axis: .horizontal), factorY: scale(view.deltaY, axis: .vertical))
+        return view.deltaX == 0 && view.deltaY == 0 && view.deltaXPt == 0 && view.deltaYPt == 0 &&
+            view.deltaXFixedPt == 0 && view.deltaYFixedPt == 0 ? nil : event
     }
 
     private func handleModifierKeyAction(
@@ -227,6 +295,8 @@ extension ModifierActionsTransformer: EventTransformer {
 
 extension ModifierActionsTransformer: Deactivatable {
     func deactivate() {
+        smoothing?.deactivate()
+        slowedLines.discard()
         // A reused route must not resume an earlier gesture's zoom progress.
         // Gesture ownership is shared and stays with the momentum tail.
         zoomSteps.discardMovement()
