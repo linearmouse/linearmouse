@@ -432,6 +432,12 @@ declare namespace Scheme {
     speed?: number | Unset;
 
     /**
+     * @title Pointer speed modifier
+     * @description Scale pointer movement, including drags, while holding a modifier key. Use "unset" to disable an inherited modifier.
+     */
+    speedModifier?: Pointer.SpeedModifier | Unset;
+
+    /**
      * @title Hardware DPI
      * @description A device-specific hardware DPI value for supported devices. If omitted, no hardware DPI will be applied.
      * @minimum 100
@@ -460,6 +466,17 @@ declare namespace Scheme {
   };
 
   namespace Pointer {
+    type SpeedModifier = {
+      key: Buttons.Mapping.Modifier;
+
+      /**
+       * @description A multiplier below 1 slows the pointer down. A multiplier above 1 speeds it up.
+       * @minimum 0.05
+       * @maximum 4
+       */
+      scale: number;
+    };
+
     /**
      * @description A mouse button, optionally with modifier keys. The primary button requires at least one modifier key.
      */

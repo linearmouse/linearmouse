@@ -131,15 +131,23 @@ class EventTransformerManager {
     private var configuration = Configuration()
     private var hasConfigurationSnapshot = false
     private var configuredMotionRequirements: PointerMotionRequirements = []
+    private var speedModifierFlags: CGEventFlags = []
+    private var heldModifierFlags: CGEventFlags = []
     private(set) var usesProcessConditions = false
     var onPointerMotionRequirementsChanged: ((PointerMotionRequirements) -> Void)?
     private var publishedMotionRequirements: PointerMotionRequirements = []
 
     var pointerMotionRequirements: PointerMotionRequirements {
-        if !activeInteractions.isEmpty || sharedAutoScrollTransformer?.needsPointerMotion == true {
+        if !activeInteractions.isEmpty || sharedAutoScrollTransformer?.needsPointerMotion == true
+            || !heldModifierFlags.isDisjoint(with: speedModifierFlags) {
             return .all
         }
         return configuredMotionRequirements
+    }
+
+    func updatePointerMotionModifiers(_ flags: CGEventFlags) {
+        heldModifierFlags = flags
+        publishPointerMotionRequirements()
     }
 
     private func publishPointerMotionRequirements() {
@@ -180,6 +188,10 @@ class EventTransformerManager {
                     self.hasConfigurationSnapshot = true
                     self.usesProcessConditions = configuration.usesProcessConditions
                     self.configuredMotionRequirements = .init(configuration: configuration)
+                    // A modifier can be held before entering the target app or display.
+                    self.speedModifierFlags = CGEventFlags(
+                        configuration.schemes.compactMap { $0.pointer.activeSpeedModifier?.key.flag }
+                    )
                     if diff.affectsEventTransformers {
                         self.invalidateConfigurationState()
                     }
@@ -1073,6 +1085,11 @@ class EventTransformerManager {
         if let redirectsToScroll = scheme.pointer.redirectsToScroll, redirectsToScroll,
            scheme.pointer.redirectsToScrollTrigger == nil {
             eventTransformer.append(PointerRedirectsToScrollTransformer(redirect: redirectPointerToScroll))
+        }
+
+        // Gesture recognition and pointer-to-scroll must see physical movement.
+        if let modifier = scheme.pointer.activeSpeedModifier {
+            eventTransformer.append(PointerSpeedModifierTransformer(modifier: modifier))
         }
 
         let route = TransformerRoute(

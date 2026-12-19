@@ -6,6 +6,22 @@ import IOKit.hidsystem
 import XCTest
 
 final class EventTapRecoveryTests: XCTestCase {
+    func testOnlySuccessfulRecoveryRefreshesAnEnabledTap() {
+        var refreshes = 0
+        let control = EventTap.Control { refreshes += 1 }
+        control.recover { false }
+        XCTAssertEqual(refreshes, 0)
+        control.recover { true }
+        XCTAssertEqual(refreshes, 1)
+
+        control.isEnabled = false
+        control.recover {
+            XCTFail("An intentionally disabled tap must stay disabled")
+            return true
+        }
+        XCTAssertEqual(refreshes, 1)
+    }
+
     func testStalePreflightGrantDoesNotHideRevocation() {
         for state in [kIOHIDAccessTypeDenied, kIOHIDAccessTypeUnknown] {
             XCTAssertFalse(

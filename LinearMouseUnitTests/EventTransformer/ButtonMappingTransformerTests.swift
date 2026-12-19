@@ -2564,6 +2564,26 @@ final class ButtonMappingTransformerTests: XCTestCase {
         XCTAssertEqual(keySimulator.events, [.down([.a]), .up([.a]), .reset])
     }
 
+    func testRemappedDragUsesPhysicalModifiersForPointerSpeed() throws {
+        let mapping = Mapping(
+            trigger: .init(input: .button(.mouse(4))),
+            outcomes: .init(press: .init(action: .arg0(.mouseButtonLeft), behavior: .remap))
+        )
+        let pipeline: [EventTransformer] = [
+            makeTransformer(mappings: [mapping], scheduler: ButtonMappingTestTimerScheduler()),
+            PointerSpeedModifierTransformer(modifier: .init(key: .option, scale: 0.25)) { point, _ in point }
+        ]
+        let context = EventTransformerContext(device: nil)
+        XCTAssertNotNil(try pipeline.transform(buttonEvent(pressed: true), in: context))
+        let drag = try draggedEvent(button: 4, deltaX: 8)
+        drag.flags = .maskAlternate
+        let result = try XCTUnwrap(pipeline.transform(drag, in: context))
+        XCTAssertEqual(result.type, .leftMouseDragged)
+        XCTAssertFalse(result.flags.contains(.maskAlternate))
+        XCTAssertEqual(result.getDoubleValueField(.mouseEventDeltaX), 2)
+        XCTAssertNotNil(try pipeline.transform(buttonEvent(pressed: false), in: context))
+    }
+
     func testRemapPressRewritesDownDragAndUpStream() throws {
         let scheduler = ButtonMappingTestTimerScheduler()
         var deferredEvents = [CGEventType]()

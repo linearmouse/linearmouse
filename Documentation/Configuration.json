@@ -1510,6 +1510,18 @@
           "maximum": 1,
           "minimum": 0,
           "title": "Pointer speed"
+        },
+        "speedModifier": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Scheme.Pointer.SpeedModifier"
+            },
+            {
+              "$ref": "#/definitions/Unset"
+            }
+          ],
+          "description": "Scale pointer movement, including drags, while holding a modifier key. Use \"unset\" to disable an inherited modifier.",
+          "title": "Pointer speed modifier"
         }
       },
       "type": "object"
@@ -1540,6 +1552,25 @@
       },
       "required": [
         "input"
+      ],
+      "type": "object"
+    },
+    "Scheme.Pointer.SpeedModifier": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "$ref": "#/definitions/Scheme.Buttons.Mapping.Modifier"
+        },
+        "scale": {
+          "description": "A multiplier below 1 slows the pointer down. A multiplier above 1 speeds it up.",
+          "maximum": 4,
+          "minimum": 0.05,
+          "type": "number"
+        }
+      },
+      "required": [
+        "key",
+        "scale"
       ],
       "type": "object"
     },
