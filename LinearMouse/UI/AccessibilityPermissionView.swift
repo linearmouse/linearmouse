@@ -7,6 +7,10 @@ struct AccessibilityPermissionView: View {
     var eventTapFailed = false
     var permissionNaming = AccessibilityPermission.Naming.current
 
+    private var showsSetupInstructions: Bool {
+        permissionNaming.offersPerAppAccess && !eventTapFailed
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             Image(nsImage: NSApplication.shared.applicationIconImage)
@@ -16,13 +20,21 @@ struct AccessibilityPermissionView: View {
                 .accessibility(hidden: true)
                 .padding(.bottom, 24)
 
+            if showsSetupInstructions {
+                Text("Set up LinearMouse")
+                    .font(.system(size: 18, weight: .semibold))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 12)
+            }
+
             explanation
                 .font(.system(size: 15))
                 .lineSpacing(4)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
-            if permissionNaming.formerNameKey != nil, !eventTapFailed {
+            if permissionNaming.formerNameKey != nil, !eventTapFailed, !showsSetupInstructions {
                 permissionFootnote
                     .font(.system(size: 12))
                     .foregroundColor(.secondary)
@@ -51,13 +63,20 @@ struct AccessibilityPermissionView: View {
             )
         }
         // Keep the sentence in one localization so each language controls its word order.
-        let parts = NSLocalizedString(
-            "LinearMouse needs %@ permission to customize scrolling, pointer movement, and mouse buttons.",
-            comment: "%@ is the localized system permission name."
-        ).components(separatedBy: "%@")
-        let permission = Text(NSLocalizedString(permissionNaming.settingsPaneKey, comment: "")).bold()
+        let message = permissionNaming.offersPerAppAccess
+            ? NSLocalizedString(
+                "LinearMouse needs %@ to customize scrolling, pointer movement, and mouse buttons across all apps.",
+                comment: "%@ is the localized system permission name."
+            )
+            : NSLocalizedString(
+                "LinearMouse needs %@ permission to customize scrolling, pointer movement, and mouse buttons.",
+                comment: "%@ is the localized system permission name."
+            )
+        let parts = message.components(separatedBy: "%@")
+        let paneName = AccessibilityPermission.Naming.localizedSystemName(permissionNaming.settingsPaneKey)
+        let permission = Text(paneName).bold()
         var marker = Text(verbatim: "")
-        if permissionNaming.formerNameKey != nil {
+        if permissionNaming.formerNameKey != nil, !showsSetupInstructions {
             marker = Text(verbatim: "1").font(.system(size: 10)).baselineOffset(5)
         }
         return Text(parts[0]) + permission + marker + Text(parts.dropFirst().joined(separator: "%@"))
@@ -68,7 +87,8 @@ struct AccessibilityPermissionView: View {
             "Called %@ in earlier versions of macOS.",
             comment: "Footnote explaining the system permission name in earlier macOS versions."
         ).components(separatedBy: "%@")
-        let formerName = NSLocalizedString(permissionNaming.formerNameKey ?? "Accessibility", comment: "")
+        let formerName = AccessibilityPermission.Naming
+            .localizedSystemName(permissionNaming.formerNameKey ?? "Accessibility")
         return Text("¹ " + parts[0]) + Text(formerName).bold()
             + Text(parts.dropFirst().joined(separator: "%@"))
     }
@@ -107,7 +127,7 @@ struct AccessibilityPermissionView: View {
 
     private var helpLink: some View {
         HyperLink(URL(string: "https://go.linearmouse.app/accessibility-permission")!) {
-            Text("Get more help")
+            Text(LocalizedStringKey(showsSetupInstructions ? "Learn more" : "Get more help"))
         }
     }
 }

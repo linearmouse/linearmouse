@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LinearMouse permission guide</title>
+<style>
+  body { margin: 0 }
+  canvas { display: block; margin: auto; width: min(100%, 500px); height: auto; border-radius: 16px; corner-shape: squircle }
+</style>
+<img hidden id="icon" alt="" src="../../LinearMouse/Assets.xcassets/AppIcon.appiconset/Icon-256.png">
+<img hidden id="arrow" alt="" src="arrow@5x.png">
+<canvas width="1000" height="760" aria-label="Add LinearMouse, select Override System Protections, review and confirm each warning, allow System &amp; App Protection Override, then authenticate with macOS."></canvas>
+<script>
+const canvas = document.querySelector('canvas')
+const ctx = canvas.getContext('2d')
+const icon = document.querySelector('#icon')
+const arrow = document.querySelector('#arrow')
+const cursorScale = 1.25
+const duration = 13.5
+const appearance = matchMedia('(prefers-color-scheme: dark)')
+if (!window.exportGuide) appearance.addEventListener('change', () => location.reload())
+const dark = appearance.matches
+const tone = (light, night) => dark ? night : light
+const ink = tone('#202124', '#f3f3f5'), grey = tone('#74757b', '#b8b8bf')
+const blue = tone('#067aff', '#0a75eb'), red = tone('#e92f35', '#ff6964')
+const panel = tone('#fff', '#29292c'), rowFill = tone('#f7f7f8', '#353538')
+const control = tone('#eeeef0', '#515155'), field = tone('#fff', '#252528')
+const divider = tone('#e3e3e7', '#49494c')
+const warnings = [
+  'Read, Change, Delete, and Export All Your Data',
+  'View Hidden and Recently Deleted Photos',
+  'View History and Browse As You on Websites',
+  'Control Your Mac, Apps, and Settings',
+  'Read and Monitor Everything'
+]
+const rowHeight = 44, pitch = 49, listTop = 116, visibleRows = 4
+const viewport = (visibleRows - 1) * pitch + rowHeight
+const scrollBy = (warnings.length - visibleRows) * pitch
+const okX = 422, footerY = 343
+const rowCenter = (index, scroll = 0) => listTop + rowHeight/2 + index*pitch - scroll
+// Leave reading time before each new decision. Group repeated taps around the scroll.
+const plusAt = 1, selectAt = 2.3, overrideAt = 4.7
+const confirmations = [6.4, 6.83, 7.26, 8.1, 8.53]
+const scrollAfter = 3
+const allowAt = 9.9, modifyAt = 12.65
+const modifyY = 293
+const listX = 164, listWidth = 312, toolbarY = 324
+const menuBottom = toolbarY - 18, menuItemY = menuBottom - 53
+const clicks = [
+  [0, 283, 264], [plusAt, listX+21, toolbarY+3], [selectAt, listX+155, menuItemY],
+  [overrideAt, 232, 311],
+  ...confirmations.map((at, i) =>
+    [at, okX+12, rowCenter(i, i < scrollAfter ? 0 : scrollBy)+5]),
+  [allowAt, 321, footerY+7], [modifyAt, 318, modifyY+4]
+]
+
+function ease(t, start, length) {
+  const x = Math.min(1, Math.max(0, (t - start) / length))
+  return x*x*(3-2*x)
+}
+
+// End at a zero-velocity point. Pointers stop at the first peak, while
+// panels settle at the second extremum after a small overshoot.
+function spring(t, start, length, bounce = false) {
+  const x = Math.min(1, Math.max(0, (t-start)/length))
+  const phase = bounce ? 2*Math.PI : Math.PI
+  const decay = bounce ? 6.4 : 3.2
+  const response = 1 - Math.exp(-decay*x) *
+    (Math.cos(phase*x) + decay/phase*Math.sin(phase*x))
+  return response / (1 - Math.exp(-decay)*Math.cos(phase))
+}
+
+function rect(x, y, w, h, radius, fill) {
+  ctx.beginPath()
+  if (!radius || radius >= Math.min(w, h)/2) {
+    // Straight edges, circles and capsules keep their geometry.
+    ctx.roundRect(x, y, w, h, radius)
+  } else {
+    // Approximate CSS squircle (x⁴ + y⁴ = 1). Two cubics per corner
+    // meet on the diagonal and have zero curvature at the straight edges.
+    const r = Math.min(radius*1.5, w/2, h/2)
+    const mid = Math.pow(0.5, 0.25)*r
+    const tangent = 2*mid-r
+    ctx.save()
+    ctx.translate(x, y)
+    for (const side of [w, h, w, h]) {
+      ctx.translate(side, 0)
+      ctx.lineTo(-r, 0)
+      ctx.bezierCurveTo(-0.62*r, 0, tangent-r, 0, mid-r, r-mid)
+      ctx.bezierCurveTo(0, r-tangent, 0, 0.62*r, 0, r)
+      ctx.rotate(Math.PI/2)
+    }
+    ctx.closePath()
+    ctx.restore()
+  }
+  ctx.fillStyle = fill
+  ctx.fill()
+}
+
+// Center the font's line box. A label with descenders shares the same baseline
+// as every other label in the same font, independent of the rendering scale.
+function label(value, x, y, size, weight = 500, color = ink, align = 'center', width = 490) {
+  ctx.font = weight + ' ' + size + 'px -apple-system, BlinkMacSystemFont, sans-serif'
+  ctx.textAlign = align
+  ctx.textBaseline = 'alphabetic'
+  const { fontBoundingBoxAscent, fontBoundingBoxDescent } = ctx.measureText(value)
+  const baseline = y + (fontBoundingBoxAscent - fontBoundingBoxDescent) / 2
+  ctx.fillStyle = color
+  ctx.fillText(value, x, baseline, width)
+}
+
+function button(title, x, centerY, width, height, fill, color) {
+  rect(x, centerY - height/2, width, height, height/3, fill)
+  label(title, x + width/2, centerY, 14.5, 540, color)
+}
+
+function surface(x, y, w, h, radius, floating = false) {
+  ctx.save()
+  ctx.shadowColor = floating ? tone('#13203826', '#00000065') : tone('#1320380b', '#00000025')
+  ctx.shadowBlur = floating ? 22 : 8
+  ctx.shadowOffsetY = floating ? 7 : 2
+  rect(x, y, w, h, radius, panel)
+  ctx.restore()
+  ctx.strokeStyle = tone('#16264314', '#ffffff1f')
+  ctx.lineWidth = 0.75
+  ctx.stroke()
+}
+
+function privacyHand() {
+  ctx.fillStyle = 'white'
+  ctx.fill(new Path2D('M25 218 v-2 a1 1 0 0 1 2 0 v5 h.7 v-6 a1 1 0 0 1 2 0 v6 h.7 v-5 a1 1 0 0 1 2 0 v6 h.7 v-4 a1 1 0 0 1 2 0 v5 q0 5 -5 5 q-3 0 -5 -3 l-3 -4 q0 -2 2 -1 l1.2 1.5 Z'))
+}
+
+function sidebar() {
+  rect(8, 8, 140, 364, 0, tone('#ebebed', '#222225'))
+  rect(147, 8, 1, 364, 0, tone('#dadadd', '#555559'))
+  const lights = ['#ff6159', '#ffbd2f', '#29c842']
+  lights.forEach((color, i) => rect(21+17*i, 24, 11, 11, 5.5, color))
+  rect(16, 51, 123, 23, 11.5, tone('#dedee1', '#49494e'))
+  ctx.strokeStyle = grey
+  ctx.lineWidth = 1.5
+  ctx.stroke(new Path2D('M32 61 a4 4 0 1 0 0 .01 M31 64 l4 4'))
+  label('Search', 41, 62.5, 11, 450, grey, 'left')
+
+  // Only the selected category needs a readable label at guide size.
+  const colors = ['#ef5257', '#ff5967', '#7060da', '#7362ea', '#6d7076',
+    blue, '#f59ba9', '#1698f9', '#85b5e2', '#92a0ac', '#94a1af']
+  colors.forEach((color, i) => {
+    const y = 92 + i*24 + (i >= 4 ? 9 : 0) + (i >= 8 ? 9 : 0)
+    if (i === 5) {
+      rect(15, y-12, 125, 24, 7, blue)
+      privacyHand()
+      label('Privacy & Security', 40, y, 10.5, 630, 'white', 'left', 95)
+    } else {
+      rect(22, y-7, 14, 14, 4, color)
+      rect(42, y-2.5, [65, 38, 41, 56, 47, 0, 76, 68, 44, 69, 57][i], 5, 2.5, tone('#c8c9cd', '#59595e'))
+    }
+  })
+}
+
+function settingsList(open) {
+  const row = 40, top = toolbarY-15-5*row
+  ctx.save()
+  rect(listX, top, listWidth, row*5+30, 10, rowFill)
+  ctx.clip()
+  for (let i = 0; i < 5; i++) {
+    const y = top + row*(i+0.5)
+    if (i) rect(listX+35, y-row/2, listWidth-45, 1, 0, tone('#e8e8ea', '#49494c'))
+    rect(listX+9, y-9, 18, 18, 5, ['#c9cdd5','#bac7dc','#ccc8d3','#a5afbf','#b1bdc8'][i])
+    rect(listX+35, y-9, [68, 96, 59, 84, 53][i], 6, 3, tone('#b9bac0', '#86868e'))
+    rect(listX+35, y+2, 9, 9, 4.5, '#ff5058')
+    label('!', listX+39.5, y+6.5, 7, 700, 'white')
+    rect(listX+49, y+4, 142, 4, 2, tone('#d8d8dc', '#626269'))
+    ctx.beginPath()
+    ctx.arc(listX+listWidth-16, y, 6, 0, Math.PI*2)
+    ctx.strokeStyle = tone('#b4b4ba', '#86868c')
+    ctx.lineWidth = 1.25
+    ctx.stroke()
+    label('i', listX+listWidth-16, y, 9, 620, tone('#999aa0', '#bcbcc2'))
+  }
+  rect(listX, toolbarY-15, listWidth, 30, 0, tone('#efeff1', '#3f3f43'))
+  rect(listX, toolbarY-15, listWidth, 1, 0, tone('#e2e2e5', '#515154'))
+  if (open) rect(listX, toolbarY-14, 32, 29, 0, tone('#dfdfe4', '#606066'))
+  rect(listX+32, toolbarY-9, 1, 18, 0, tone('#d6d6da', '#65656c'))
+  rect(listX+10, toolbarY-1, 12, 2, 1, tone('#48484c', '#eeeeef'))
+  rect(listX+15, toolbarY-6, 2, 12, 1, tone('#48484c', '#eeeeef'))
+  rect(listX+42, toolbarY-1, 12, 2, 1, tone('#ababaf', '#828287'))
+  ctx.restore()
+}
+
+function addApp(t) {
+  const open = ease(t, plusAt, 0.22) * (1-ease(t, selectAt+0.15, 0.17))
+  ctx.save()
+  surface(8, 8, 484, 364, 17)
+  ctx.clip()
+  sidebar()
+  surface(listX, 18, 53, 25, 13)
+  ctx.lineWidth = 1.6
+  ctx.lineCap = 'round'
+  ctx.strokeStyle = ink
+  ctx.stroke(new Path2D('M179 26 l-4 4.5 4 4.5'))
+  ctx.strokeStyle = tone('#b7b7bc', '#76767b')
+  ctx.stroke(new Path2D('M202 26 l4 4.5 -4 4.5'))
+  rect(190, 24, 1, 13, 0, tone('#dddde0', '#505055'))
+  label('System & App Protection Override', 226, 30.5, 14.5, 630, tone('#454549', '#e6e6ea'), 'left', 250)
+  rect(listX, 55, listWidth, 46, 10, rowFill)
+  rect(listX+9, 66, 23, 23, 6, '#1094fa')
+  ctx.strokeStyle = 'white'
+  ctx.stroke(new Path2D('M178 75 l7 -4 7 4 -7 4 Z M178 78.5 l7 4 7 -4 M178 82 l7 4 7 -4'))
+  label('System & App Protection Override', listX+40, 69, 12, 540, ink, 'left')
+  rect(listX+40, 80, 249, 4, 2, tone('#d6d6da', '#65656c'))
+  rect(listX+40, 88, 186, 4, 2, tone('#d6d6da', '#65656c'))
+  settingsList(open)
+  ctx.restore()
+  if (!open) return
+
+  ctx.save()
+  ctx.globalAlpha *= open
+  // Expand from the center of the + control, keeping its anchor fixed.
+  const scale = 0.78 + 0.22*spring(t, plusAt, 0.42, true)
+  ctx.translate(listX+16, menuBottom)
+  ctx.scale(scale, scale)
+  ctx.translate(-16, 0)
+  surface(0, -98, 192, 98, 13, true)
+  label('Recently Requested', 13, -82, 11.5, 580, grey, 'left')
+  const hover = Math.abs(pointerPosition(t).y - menuItemY) <= 15
+  const pressed = t >= selectAt && t < selectAt + 0.12
+  if (hover) rect(5, -68, 182, 30, 8, pressed ? '#005ac1' : blue)
+  ctx.drawImage(icon, 9, -65, 24, 24)
+  label('LinearMouse', 39, -53, 14, 510, hover ? 'white' : ink, 'left')
+  rect(12, -34, 168, 1, 0, tone('#e2e2e6', '#49494d'))
+  label('Choose App…', 39, -17, 13.5, 450, ink, 'left')
+  ctx.restore()
+}
+
+function chooseAccess(t) {
+  surface(12, 40, 476, 300, 22)
+  ctx.drawImage(icon, 218, 54, 64, 64)
+  label('Choose Apps for “LinearMouse” to Control', 250, 137, 18, 660)
+  label('Overriding system protections lets LinearMouse', 250, 166, 15, 440, grey)
+  label('access all your data and fully control your Mac.', 250, 185, 15, 440, grey)
+  label('You can choose specific apps instead.', 250, 231, 15, 440, grey)
+
+  const centerY = 300
+  rect(12, 259.5, 476, 1, 0, divider)
+  const pressed = t >= overrideAt && t < overrideAt + 0.2
+  button('Override System Protections', 26, centerY, 224, 34, pressed ? tone('#cfd0d4', '#67676d') : control, ink)
+  button('Cancel', 278, centerY, 72, 34, control, ink)
+  button('Choose Apps', 358, centerY, 116, 34, blue, 'white')
+}
+
+function warningIcon() {
+  const gradient = ctx.createLinearGradient(0, 20, 0, 54)
+  gradient.addColorStop(0, '#ff6558')
+  gradient.addColorStop(1, '#d61017')
+  ctx.beginPath()
+  for (let i = 0; i < 8; i++) {
+    const a = (i + 0.5) * Math.PI / 4
+    ctx.lineTo(250 + 17*Math.cos(a), 37 + 17*Math.sin(a))
+  }
+  ctx.closePath()
+  ctx.fillStyle = gradient
+  ctx.strokeStyle = gradient
+  ctx.lineJoin = 'round'
+  ctx.lineWidth = 3
+  ctx.stroke()
+  ctx.fill()
+  rect(248, 26, 4, 13, 2, 'white')
+  rect(247.75, 42, 4.5, 4.5, 2.25, 'white')
+}
+
+function warningRow(t, i, center) {
+  const done = ease(t, confirmations[i], 0.14)
+  ctx.save()
+  ctx.translate(0, center)
+  rect(34, -rowHeight/2, 432, rowHeight, 9, rowFill)
+  // Swing the shackle open while the button changes to Undo.
+  const lockColor = done > 0.5 ? red : tone('#858589', '#b1b1b6')
+  ctx.save()
+  ctx.translate(60.5, -3)
+  ctx.scale(1 - 2*done, 1)
+  ctx.beginPath()
+  ctx.arc(-4.5, 0, 4.5, Math.PI, 2*Math.PI)
+  ctx.lineTo(0, 2)
+  ctx.moveTo(-9, 0)
+  ctx.lineTo(-9, 2)
+  ctx.strokeStyle = lockColor
+  ctx.lineWidth = 2
+  ctx.lineCap = 'round'
+  ctx.stroke()
+  ctx.restore()
+  rect(48.5, -2, 15, 12, 2.5, lockColor)
+  label(warnings[i], 78, -7, 13.5, 630, ink, 'left', 304)
+  const details = [
+    'Access messages, mail, photos, files, and more',
+    'Access photos you hide or delete',
+    'See browsing history and act on your behalf',
+    'Use your Mac and apps, and change any setting',
+    'See what you type and every window and app'
+  ]
+  label(details[i], 78, 9, 11.5, 430, grey, 'left', 304)
+  button(done > 0.5 ? 'Undo' : 'OK', okX-28, 0, 56, 25,
+    done > 0 && done < 1 ? tone('#dadadd', '#555559') : tone('#e9e9eb', '#49494e'), done > 0.5 ? ink : red)
+  ctx.restore()
+}
+
+function review(t) {
+  surface(18, 8, 464, 364, 22)
+  warningIcon()
+  label('Your Mac will not be able to protect', 250, 71, 17, 660)
+  label('your data from “LinearMouse”.', 250, 92, 17, 660)
+  const scroll = spring(t, confirmations[scrollAfter-1]+0.2, 0.5, true)
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(34, listTop, 432, viewport)
+  ctx.clip()
+  warnings.forEach((_, i) => warningRow(t, i, rowCenter(i, scroll*scrollBy)))
+  ctx.restore()
+  const thumb = viewport*viewport/(viewport+scrollBy)
+  rect(472, listTop + (viewport-thumb)*scroll, 4, thumb, 2, tone('#b9b9be', '#848489'))
+  rect(18, 314.5, 464, 1, 0, divider)
+  const enabled = t >= confirmations.at(-1)+0.14
+  const waiting = t >= allowAt+0.15
+  button(waiting ? '' : 'Allow System & App Protection Override', 34, footerY, 310, 31,
+    !enabled || waiting ? tone('#f4f4f5', '#38383c') : t >= allowAt ? tone('#d9d9dc', '#5c5c61') : tone('#ececee', '#48484d'),
+    enabled ? red : tone('#aaaab0', '#929299'))
+  if (waiting) {
+    ctx.save()
+    ctx.translate(189, footerY)
+    ctx.rotate(Math.floor(t*12)*Math.PI/6)
+    for (let i = 0; i < 12; i++) {
+      ctx.rotate(Math.PI/6)
+      rect(-1, -8, 2, 4, 1, tone('rgba(90,90,95,', 'rgba(235,235,240,') + (i+1)/12 + ')')
+    }
+    ctx.restore()
+  }
+  button('Cancel', 382, footerY, 84, 31, control, ink)
+}
+
+function privacyBadge() {
+  ctx.save()
+  ctx.translate(173, 54)
+  const disc = ctx.createLinearGradient(0, -20, 0, 20)
+  disc.addColorStop(0, '#fff')
+  disc.addColorStop(1, '#d6d6da')
+  ctx.shadowColor = '#0002'
+  ctx.shadowBlur = 8
+  ctx.shadowOffsetY = 3
+  rect(-20, -20, 40, 40, 20, disc)
+  ctx.beginPath()
+  ctx.arc(0, -5, 5.5, Math.PI, 2*Math.PI)
+  ctx.lineTo(5.5, 0)
+  ctx.moveTo(-5.5, -5)
+  ctx.lineTo(-5.5, 0)
+  ctx.strokeStyle = '#111'
+  ctx.lineWidth = 2
+  ctx.stroke()
+  rect(-8, -2, 16, 14, 2, '#111')
+  rect(5, 0, 22, 22, 6, '#008aff')
+  ctx.translate(-13, -210)
+  privacyHand()
+  ctx.restore()
+}
+
+// A non-interactive illustration. Only decorative dots are drawn.
+function authentication(t) {
+  rect(0, 0, 500, 380, 0, tone('#30303440', '#00000073'))
+  ctx.save()
+  ctx.translate(250, 190)
+  const scale = 0.93 + 0.07*spring(t, allowAt+0.18, 0.5, true)
+  ctx.scale(scale, scale)
+  ctx.translate(-250, -190)
+  surface(131, 14, 238, 352, 24, true)
+  rect(131, 14, 238, 352, 24, tone('#f1f1f3', '#39393d'))
+  privacyBadge()
+  const lines = [
+    'Allow “LinearMouse” to',
+    'override system protections',
+    'so it can control your Mac',
+    'and apps?'
+  ]
+  lines.forEach((line, i) => label(line, 152, 99+i*16, 13.5, 660, ink, 'left'))
+  label('Enter your password to continue', 152, 168, 12.5, 430, ink, 'left')
+  label('with Privacy & Security.', 152, 183, 12.5, 430, ink, 'left')
+
+  rect(146, 205, 208, 25, 6, field)
+  ctx.strokeStyle = tone('#d5d5d8', '#585860')
+  ctx.lineWidth = 1
+  ctx.stroke()
+  label('Mac User', 153, 217.5, 13, 450, ink, 'left')
+  rect(145, 239, 210, 26, 7, field)
+  ctx.strokeStyle = tone('#86adfa', '#3684e9')
+  ctx.lineWidth = 3
+  ctx.stroke()
+  const dots = Math.min(7, Math.max(0, Math.floor((t - allowAt - 1.1)*10)))
+  if (!dots) label('Password', 154, 252, 13, 440, tone('#88888d', '#ababaf'), 'left')
+  for (let i = 0; i < dots; i++) rect(154+i*10, 249, 6, 6, 3, ink)
+  rect(152+dots*10, 244, 1.5, 16, 0.75, blue)
+  rect(146, modifyY-13, 208, 26, 13, t >= modifyAt && t < modifyAt+0.18 ? '#005ac1' : blue)
+  label('Modify Settings', 250, modifyY, 13, 530, 'white')
+  rect(146, 315, 208, 26, 13, tone('#dedee1', '#49494e'))
+  label('Cancel', 250, 328, 13, 460)
+  ctx.restore()
+}
+
+function pointerPosition(t) {
+  const i = clicks.findLastIndex(([at]) => at <= t)
+  const [at, x, y] = clicks[i]
+  const [next, endX, endY] = clicks[i+1] || clicks[i]
+  // Park the pointer below the text while the choice dialog opens.
+  if (at === selectAt) {
+    const enter = spring(t, selectAt+0.22, 0.45)
+    const move = spring(t, overrideAt-0.94, 0.72)
+    return { x: x + (endX-x)*enter, y: y + (247-y)*enter + (endY-247)*move, at }
+  }
+  // Approach the primary action from the side, clear of Cancel and the password field.
+  if (at === allowAt) {
+    const park = spring(t, allowAt+0.1, 0.3)
+    const approach = spring(t, modifyAt-0.84, 0.54)
+    return {
+      x: x + (378-x)*park + (endX-378)*approach,
+      y: y + (endY-y)*park, at
+    }
+  }
+  const move = spring(t, next - Math.min(0.84, (next-at)*0.78), Math.min(0.69, (next-at)*0.61))
+  return { x: x + (endX-x)*move, y: y + (endY-y)*move, at }
+}
+
+function cursor(t) {
+  const { x, y, at } = pointerPosition(t)
+  ctx.save()
+  ctx.translate(x, y)
+  const pulse = spring(t, at, confirmations.includes(at) ? 0.18 : 0.3)
+  if (at && pulse < 1) {
+    ctx.beginPath()
+    const [, hitX, hitY] = clicks.find(([time]) => time === at)
+    ctx.arc(hitX-x, hitY-y, 7+17*pulse, 0, Math.PI*2)
+    ctx.strokeStyle = 'rgba(25,127,255,' + (1-pulse)*0.8 + ')'
+    ctx.lineWidth = 2
+    ctx.stroke()
+  }
+  // NSCursor.arrow has a (5, 5) hotspot in its 28 by 40 point image.
+  ctx.shadowColor = '#0003'
+  ctx.shadowBlur = 2
+  ctx.shadowOffsetY = 1
+  const press = at ? 1 - 0.1*(1-spring(t, at, 0.26, true)) : 1
+  ctx.scale(cursorScale*press, cursorScale*press)
+  ctx.drawImage(arrow, -5, -5, 28, 40)
+  ctx.restore()
+}
+
+function draw(t) {
+  ctx.setTransform(2, 0, 0, 2, 0, 0)
+  rect(0, 0, 500, 380, 0, tone('#efeff2', '#1b1b1e'))
+  // Fade out the old text before the new sheet becomes readable.
+  const choiceAt = selectAt+0.38, reviewAt = overrideAt+0.32
+  const showChoice = ease(t, choiceAt, 0.22)
+  const showReview = ease(t, reviewAt, 0.22)
+  const showAuth = ease(t, allowAt+0.18, 0.32)
+  const reset = ease(t, duration-0.45, 0.26)
+  ctx.save()
+  ctx.globalAlpha = 1 - ease(t, choiceAt-0.18, 0.23) + ease(t, duration-0.24, 0.24)
+  addApp(reset > 0 ? 0 : t)
+  ctx.globalAlpha = showChoice - ease(t, reviewAt-0.18, 0.23)
+  ctx.save()
+  ctx.translate(0, 14*(1-spring(t, choiceAt, 0.46, true)))
+  chooseAccess(t)
+  ctx.restore()
+  ctx.globalAlpha = (showReview - reset)*(1-0.45*showAuth)
+  ctx.save()
+  ctx.translate(0, 12*(1-spring(t, reviewAt, 0.46, true)))
+  review(t)
+  ctx.restore()
+  ctx.globalAlpha = showAuth - reset
+  if (showAuth) authentication(t)
+  ctx.restore()
+  ctx.save()
+  ctx.globalAlpha = ease(t, 0, 0.16)*(1-ease(t, duration-0.52, 0.28))
+  cursor(t)
+  ctx.restore()
+}
+
+Promise.all([icon.decode(), arrow.decode()]).then(() => {
+  const start = performance.now()
+  function loop(now) {
+    draw(((now-start)/1000) % duration)
+    requestAnimationFrame(loop)
+  }
+  if (window.exportGuide) window.guide = { draw, duration }
+  else requestAnimationFrame(loop)
+})
+</script>
+</html>

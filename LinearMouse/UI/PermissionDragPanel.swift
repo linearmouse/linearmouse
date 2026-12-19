@@ -10,12 +10,15 @@ import SwiftUI
 // https://github.com/jaywcjlove/PermissionFlow/blob/cb96db4bfd2342e8d8c56f2a7d51ca65b8aed6e2/Sources/PermissionFlow/UI/PermissionFlowPanelView.swift
 
 final class PermissionDragPanel: NSPanel {
+    private let manualSetup = AccessibilityPermission.Naming.current.offersPerAppAccess
     private var contentWidth: CGFloat = 420
     private var contentHeight: CGFloat = 160
+    private var fullHeight: CGFloat = 0
+    private var compact = false
     private var launchSource: CGRect?
     private var launchTime: TimeInterval?
     private(set) var isDraggingApp = false
-    var onCancel: () -> Void = {}
+    var onClose: () -> Void = {}
 
     init() {
         super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
@@ -27,7 +30,6 @@ final class PermissionDragPanel: NSPanel {
         hidesOnDeactivate = false
         isMovableByWindowBackground = false
         collectionBehavior = [.fullScreenAuxiliary]
-        render(width: contentWidth)
     }
 
     override var canBecomeKey: Bool {
@@ -49,12 +51,29 @@ final class PermissionDragPanel: NSPanel {
         }) else {
             return
         }
-        let width = min(max(260, settingsFrame.width - 230), screen.visibleFrame.width - 24)
-        if !isDraggingApp, abs(width - contentWidth) > 0.5 {
+        let visible = screen.visibleFrame
+        let sideSpace = PermissionGuidePlacement.sideSpace(beside: settingsFrame, within: visible)
+        let width = manualSetup ? min(420, max(300, sideSpace)) : min(
+            max(260, settingsFrame.width - 230),
+            visible.width - 24
+        )
+        if !isDraggingApp, fullHeight == 0 || abs(width - contentWidth) > 0.5 {
             render(width: width)
         }
+        if manualSetup {
+            // Always compare the expanded height so hiding the video can't cause an oscillation.
+            let needsCompact = PermissionGuidePlacement.needsCompactGuide(
+                size: CGSize(width: contentWidth, height: fullHeight), for: settingsFrame, within: visible
+            )
+            if needsCompact != compact {
+                render(width: contentWidth, compact: needsCompact)
+            }
+        }
         let target = PermissionGuidePlacement.frame(
-            size: CGSize(width: contentWidth, height: contentHeight), below: settingsFrame, within: screen.visibleFrame
+            size: CGSize(width: contentWidth, height: contentHeight),
+            below: settingsFrame,
+            within: visible,
+            manualSetup: manualSetup
         )
         var destination = target
         if let source = launchSource, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
@@ -90,14 +109,19 @@ final class PermissionDragPanel: NSPanel {
         }
     }
 
-    private func render(width: CGFloat) {
+    private func render(width: CGFloat, compact: Bool = false) {
+        self.compact = compact
         contentWidth = width
         let view = NSHostingView(rootView: PermissionDragPanelView(
             width: width,
+            compact: compact,
             onDragging: { [weak self] in self?.setDragging($0) },
-            onCancel: { [weak self] in self?.onCancel() }
+            onClose: { [weak self] in self?.onClose() }
         ))
         contentHeight = view.fittingSize.height
+        if !compact {
+            fullHeight = contentHeight
+        }
         if #available(macOS 13.3, *) {
             view.sizingOptions = []
         }
@@ -117,38 +141,126 @@ final class PermissionDragPanel: NSPanel {
 
 struct PermissionDragPanelView: View {
     var width: CGFloat = 420
+    var compact = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var permissionNaming = AccessibilityPermission.Naming.current
     var onDragging: (Bool) -> Void = { _ in }
-    var onCancel: () -> Void = {}
+    var onClose: () -> Void = {}
 
     var body: some View {
         VStack(spacing: 12) {
-            HStack(alignment: .top, spacing: 10) {
-                directionIcon
-                    .foregroundColor(.accentColor)
-                    .accessibility(hidden: true)
-                Text("Drag the LinearMouse icon below into the list above.")
-                    .fixedSize(horizontal: false, vertical: true)
+            if let choiceKey = permissionNaming.systemWideChoiceKey {
+                systemWideHint(choiceKey: choiceKey)
+            } else {
+                dragInstructions
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.trailing, 28)
-            PermissionAppDragSource(onDragging: onDragging)
-                .frame(maxWidth: .infinity)
-                .frame(height: 52)
-                .background(Color.primary.opacity(0.04))
-                .cornerRadius(8)
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.primary.opacity(0.1), lineWidth: 1))
-                .contextMenu {
-                    Button("Reveal in Finder") {
-                        NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
-                    }
-                }
         }
         .padding(16)
         .frame(width: width)
         .background(PanelMaterial())
-        .cornerRadius(16)
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .fixedSize(horizontal: false, vertical: true)
         .overlay(closeButton.padding(10), alignment: .topTrailing)
+    }
+
+    @ViewBuilder
+    private var dragInstructions: some View {
+        HStack(alignment: .top, spacing: 10) {
+            directionIcon
+                .foregroundColor(.accentColor)
+                .accessibility(hidden: true)
+            Text("Drag the LinearMouse icon below into the list above.")
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.trailing, 28)
+        PermissionAppDragSource(onDragging: onDragging)
+            .frame(maxWidth: .infinity)
+            .frame(height: 52)
+            .background(Color.primary.opacity(0.04))
+            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(
+                Color.primary.opacity(0.1),
+                lineWidth: 1
+            ))
+            .contextMenu {
+                Button("Reveal in Finder") {
+                    NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
+                }
+            }
+    }
+
+    /// Choosing only some apps leaves LinearMouse without event access, so setup never completes.
+    private func systemWideHint(choiceKey: String) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if #available(macOS 27.3, *), !compact {
+                PermissionWalkthrough()
+            }
+            step(1, Text("Click + and select LinearMouse."))
+                .padding(.trailing, compact || reduceMotion ? 28 : 0)
+            step(2, Self.text(
+                NSLocalizedString("Choose %@.", comment: "%@ is the system-wide access option in System Settings."),
+                highlighting: choiceKey
+            ))
+            step(3, Self.text(
+                NSLocalizedString(
+                    "Review each warning. Click %@ if you agree.",
+                    comment: "%@ is the system OK button."
+                ),
+                highlighting: "PermissionGuide.OK"
+            ))
+            step(4, Self.text(
+                NSLocalizedString(
+                    "Click %@, then use Touch ID or your password.",
+                    comment: "%@ is the system Allow button."
+                ),
+                highlighting: "PermissionGuide.Allow"
+            ))
+            if #available(macOS 27.3, *) {
+                securityNotice
+                    .padding(.top, 4)
+            }
+        }
+        .font(.system(size: 13))
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @available(macOS 27.3, *)
+    private var securityNotice: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("About the security warnings")
+                .fontWeight(.semibold)
+            Text(
+                "macOS lists what this permission allows. LinearMouse is [open source](https://github.com/linearmouse/linearmouse) and processes mouse input locally without reading your documents, photos, or messages."
+            )
+            .foregroundColor(.secondary)
+            .tint(.primary)
+            .lineSpacing(1)
+        }
+        .font(.system(size: 12))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(Color.primary.opacity(0.045))
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private func step(_ number: Int, _ label: Text) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(verbatim: String(number))
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundColor(.accentColor)
+                .frame(width: 18, height: 18)
+                .background(Circle().fill(Color.accentColor.opacity(0.12)))
+            label.fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Keep each sentence in one localization so each language controls its word order.
+    private static func text(_ format: String, highlighting key: String) -> Text {
+        let parts = format.components(separatedBy: "%@")
+        let name = Text(AccessibilityPermission.Naming.localizedSystemName(key)).bold()
+        return Text(verbatim: parts[0]) + name + Text(verbatim: parts.dropFirst().joined(separator: "%@"))
     }
 
     @ViewBuilder private var directionIcon: some View {
@@ -160,7 +272,7 @@ struct PermissionDragPanelView: View {
     }
 
     private var closeButton: some View {
-        Button(action: onCancel) {
+        Button(action: onClose) {
             Group {
                 if #available(macOS 11, *) {
                     Image(systemName: "xmark.circle.fill")
@@ -173,7 +285,7 @@ struct PermissionDragPanelView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PlainButtonStyle())
-        .accessibility(label: Text("Cancel"))
+        .accessibility(label: permissionNaming.offersPerAppAccess ? Text("Close") : Text("Cancel"))
     }
 }
 
