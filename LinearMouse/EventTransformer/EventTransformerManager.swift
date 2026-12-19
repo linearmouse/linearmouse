@@ -875,6 +875,12 @@ class EventTransformerManager {
         scrollGestures[scrollKey] = scrollGesture
         var eventTransformer: [EventTransformer] = [ScrollGestureTransformer(ownership: scrollGesture)]
 
+        if let device,
+           SmartbuySideWheelTransformer.supports(device),
+           let registryID = device.pointerDevice.registryID {
+            eventTransformer.append(SmartbuySideWheelTransformer(senderID: registryID))
+        }
+
         if let reverse = scheme.scrolling.$reverse {
             let vertical = reverse.vertical ?? false
             let horizontal = reverse.horizontal ?? false

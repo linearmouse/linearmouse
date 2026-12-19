@@ -1750,6 +1750,18 @@
           "$ref": "#/definitions/Scheme.Scrolling.Modifiers.ChangeSpeed"
         },
         {
+          "$ref": "#/definitions/Scheme.Scrolling.Modifiers.ChangeVolume"
+        },
+        {
+          "$ref": "#/definitions/Scheme.Scrolling.Modifiers.ChangeBrightness"
+        },
+        {
+          "$ref": "#/definitions/Scheme.Scrolling.Modifiers.SwitchDesktop"
+        },
+        {
+          "$ref": "#/definitions/Scheme.Scrolling.Modifiers.MissionControl"
+        },
+        {
           "$ref": "#/definitions/Scheme.Scrolling.Modifiers.Zoom"
         },
         {
@@ -1791,6 +1803,20 @@
       ],
       "type": "object"
     },
+    "Scheme.Scrolling.Modifiers.ChangeBrightness": {
+      "additionalProperties": false,
+      "description": "Change the display brightness.",
+      "properties": {
+        "type": {
+          "const": "changeBrightness",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
     "Scheme.Scrolling.Modifiers.ChangeSpeed": {
       "additionalProperties": false,
       "description": "Scale the scrolling speed.",
@@ -1810,12 +1836,40 @@
       ],
       "type": "object"
     },
+    "Scheme.Scrolling.Modifiers.ChangeVolume": {
+      "additionalProperties": false,
+      "description": "Change the volume.",
+      "properties": {
+        "type": {
+          "const": "changeVolume",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
     "Scheme.Scrolling.Modifiers.Ignore": {
       "additionalProperties": false,
       "description": "Ignore modifier.",
       "properties": {
         "type": {
           "const": "ignore",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "Scheme.Scrolling.Modifiers.MissionControl": {
+      "additionalProperties": false,
+      "description": "Show Mission Control when scrolling up and the current application's windows when scrolling down. Triggered once per continuous scroll gesture.",
+      "properties": {
+        "type": {
+          "const": "missionControl",
           "type": "string"
         }
       },
@@ -1873,6 +1927,20 @@
       "properties": {
         "type": {
           "const": "preventDefault",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "Scheme.Scrolling.Modifiers.SwitchDesktop": {
+      "additionalProperties": false,
+      "description": "Switch between desktops.",
+      "properties": {
+        "type": {
+          "const": "switchDesktop",
           "type": "string"
         }
       },

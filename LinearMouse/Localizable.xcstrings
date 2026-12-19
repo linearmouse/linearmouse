@@ -14008,6 +14008,23 @@
         }
       }
     },
+    "Change brightness" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change brightness"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить яркость"
+          }
+        }
+      }
+    },
     "Change speed" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14225,6 +14242,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "變更速度"
+          }
+        }
+      }
+    },
+    "Change volume" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change volume"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить громкость"
           }
         }
       }
@@ -75551,6 +75585,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "向上滑動："
+          }
+        }
+      }
+    },
+    "Switch desktops" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch desktops"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переключать рабочие столы"
           }
         }
       }
