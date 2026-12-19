@@ -59,7 +59,7 @@
         },
         "fa" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "new",
             "value" : "- %@"
           }
         },
@@ -745,7 +745,7 @@
         },
         "fa" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "new",
             "value" : "%#@value@"
           },
           "substitutions" : {
@@ -2165,7 +2165,7 @@
         },
         "fa" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "new",
             "value" : "%1$@ (%2$@)"
           }
         },
@@ -3533,7 +3533,7 @@
         },
         "fa" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "new",
             "value" : "⇧ (Shift)"
           }
         },
@@ -3747,7 +3747,7 @@
         },
         "fa" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "new",
             "value" : "⌃ (Control)"
           }
         },
@@ -3961,7 +3961,7 @@
         },
         "fa" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "new",
             "value" : "⌘ (Command)"
           }
         },
@@ -4175,7 +4175,7 @@
         },
         "fa" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "new",
             "value" : "⌥ (Option)"
           }
         },
@@ -4389,7 +4389,7 @@
         },
         "fa" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "new",
             "value" : "▾"
           }
         },
@@ -4825,7 +4825,7 @@
         },
         "fa" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "new",
             "value" : "Accessibility"
           }
         },
@@ -17440,7 +17440,7 @@
       "localizations" : {
         "af" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "new",
             "value" : "Control Your Entire Mac and All Apps"
           }
         },
@@ -17452,7 +17452,7 @@
         },
         "bs" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "new",
             "value" : "Control Your Entire Mac and All Apps"
           }
         },
@@ -17500,7 +17500,7 @@
         },
         "fa" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "new",
             "value" : "Control Your Entire Mac and All Apps"
           }
         },
@@ -17554,7 +17554,7 @@
         },
         "my" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "new",
             "value" : "Control Your Entire Mac and All Apps"
           }
         },
@@ -17608,7 +17608,7 @@
         },
         "sr" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "new",
             "value" : "Control Your Entire Mac and All Apps"
           }
         },
@@ -21575,7 +21575,7 @@
         },
         "fa" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "new",
             "value" : "Device Control and Data Access"
           }
         },
@@ -37669,7 +37669,7 @@
         },
         "fa" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "new",
             "value" : "Launchpad"
           }
         },
@@ -43051,7 +43051,7 @@
         },
         "fa" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "new",
             "value" : "Mission Control"
           }
         },
@@ -48146,7 +48146,7 @@
       "localizations" : {
         "af" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "new",
             "value" : "Override System Protections"
           }
         },
@@ -48158,7 +48158,7 @@
         },
         "bs" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "new",
             "value" : "Override System Protections"
           }
         },
@@ -48206,7 +48206,7 @@
         },
         "fa" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "new",
             "value" : "Override System Protections"
           }
         },
@@ -48260,7 +48260,7 @@
         },
         "my" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "new",
             "value" : "Override System Protections"
           }
         },
@@ -48314,7 +48314,7 @@
         },
         "sr" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "new",
             "value" : "Override System Protections"
           }
         },
@@ -73353,7 +73353,7 @@
       "localizations" : {
         "af" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "new",
             "value" : "System & App Protection Override"
           }
         },
@@ -73365,7 +73365,7 @@
         },
         "bs" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "new",
             "value" : "System & App Protection Override"
           }
         },
@@ -73413,7 +73413,7 @@
         },
         "fa" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "new",
             "value" : "System & App Protection Override"
           }
         },
@@ -73467,7 +73467,7 @@
         },
         "my" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "new",
             "value" : "System & App Protection Override"
           }
         },
@@ -73521,7 +73521,7 @@
         },
         "sr" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "new",
             "value" : "System & App Protection Override"
           }
         },
