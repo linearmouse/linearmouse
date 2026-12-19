@@ -32,42 +32,19 @@ class AccessibilityPermissionWindow: NSWindow {
         }
     }
 
-    private var session = AuthorizationSession()
+    private(set) var session = AuthorizationSession()
     private var permissionTimer: Timer?
     private var checking = false
     private var authorizationID = 0
-    private lazy var dragPanel: PermissionDragPanel = {
+    private(set) lazy var dragPanel: PermissionDragPanel = {
         let panel = PermissionDragPanel()
-        panel.onClose = { [weak self] in
-            guard let self else {
-                return
-            }
-            // Closing the instructions shouldn't put another window over System Settings.
-            stopGuidance(keepPolling: AccessibilityPermission.Naming.current.offersPerAppAccess)
-            if !session.isPolling {
-                show()
-            }
-        }
+        panel.onClose = { [weak self] in self?.returnToPermissionWindow() }
         return panel
     }()
 
     private lazy var follower: SettingsWindowFollower = {
         let follower = SettingsWindowFollower { [weak self] frame in self?.dragPanel.follow(frame) }
-        follower.onUnavailable = { [weak self] in
-            guard let self else {
-                return
-            }
-            // Settings can disappear during authentication. Keep polling and preserve
-            // the original AX state even if the user opens Settings again.
-            stopGuidance(keepPolling: AccessibilityPermission.Naming.current.offersPerAppAccess)
-            if session.isPolling {
-                // Don't take keyboard focus from the system authentication dialog.
-                render(eventTapFailed: false)
-                orderFront(nil)
-            } else {
-                show()
-            }
-        }
+        follower.onUnavailable = { [weak self] in self?.returnToPermissionWindow() }
         return follower
     }()
 
@@ -100,18 +77,33 @@ class AccessibilityPermissionWindow: NSWindow {
 
     func beginAuthorization() {
         if !session.followingSettings {
-            session.begin(accessibilityTrusted: AccessibilityPermission.enabled)
-            dragPanel.prepare(from: NSEvent.mouseLocation)
-            orderOut(nil)
-            follower.start()
+            beginGuidance()
         }
+        AccessibilityPermission.openSettings()
+        checkPermission()
+    }
+
+    func beginGuidance() {
+        session.begin(accessibilityTrusted: AccessibilityPermission.enabled)
+        dragPanel.prepare(from: NSEvent.mouseLocation)
+        orderOut(nil)
+        follower.start()
         if permissionTimer == nil {
             let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.checkPermission() }
             RunLoop.main.add(timer, forMode: .common)
             permissionTimer = timer
         }
-        AccessibilityPermission.openSettings()
-        checkPermission()
+    }
+
+    private func returnToPermissionWindow() {
+        stopGuidance(keepPolling: AccessibilityPermission.Naming.current.offersPerAppAccess)
+        if session.isPolling {
+            // Keep Quit reachable without taking focus from System Settings or authentication.
+            render(eventTapFailed: false)
+            orderFront(nil)
+        } else {
+            show()
+        }
     }
 
     func dismiss() {

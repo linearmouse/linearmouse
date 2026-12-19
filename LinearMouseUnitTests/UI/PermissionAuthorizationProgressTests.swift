@@ -77,6 +77,23 @@ final class PermissionAuthorizationProgressTests: XCTestCase {
         XCTAssertFalse(session.shouldRestart(after: snapshot(ax: true), isDragging: false))
     }
 
+    @MainActor
+    func testManualGuideReturnsToPermissionWindowWhilePolling() throws {
+        guard #available(macOS 27.3, *) else {
+            throw XCTSkip("Manual permission setup requires macOS 27.3")
+        }
+        let window = AccessibilityPermissionWindow()
+        window.alphaValue = 0
+        defer { window.dismiss() }
+
+        window.beginGuidance()
+        XCTAssertFalse(window.isVisible)
+        window.dragPanel.onClose()
+        XCTAssertTrue(window.isVisible)
+        XCTAssertFalse(window.session.followingSettings)
+        XCTAssertTrue(window.session.isPolling)
+    }
+
     func testQuitAfterClosingGuideIgnoresLatePermissionGrant() {
         var session = AccessibilityPermissionWindow.AuthorizationSession()
         session.begin(accessibilityTrusted: false)
