@@ -11,18 +11,35 @@ struct PointerSettings: View {
         DetailView {
             Form {
                 Section {
-                    HStack(spacing: 15) {
-                        Toggle(isOn: $state.pointerDisableAcceleration.animation()) {
-                            Text("Disable pointer acceleration")
-                        }
+                    if !state.windowsAccelerationEnabled {
+                        HStack(spacing: 15) {
+                            Toggle(isOn: $state.pointerDisableAcceleration.animation()) {
+                                Text("Disable pointer acceleration")
+                            }
 
-                        HelpButton {
-                            NSWorkspace.shared
-                                .open(URL(string: "https://go.linearmouse.app/disable-pointer-acceleration-and-speed")!)
+                            HelpButton {
+                                NSWorkspace.shared
+                                    .open(
+                                        URL(
+                                            string: "https://go.linearmouse.app/disable-pointer-acceleration-and-speed"
+                                        )!
+                                    )
+                            }
                         }
                     }
 
-                    if !state.pointerDisableAcceleration {
+                    Toggle(isOn: $state.windowsAccelerationEnabled.animation()) {
+                        withDescription {
+                            Text("Use Windows pointer acceleration (Beta)")
+                            Text(
+                                "Replaces macOS pointer acceleration and speed with the Windows “Enhance pointer precision” curve."
+                            )
+                        }
+                    }
+
+                    if state.windowsAccelerationEnabled {
+                        windowsAccelerationControls
+                    } else if !state.pointerDisableAcceleration {
                         HStack(alignment: .firstTextBaseline) {
                             Slider(
                                 value: $state.pointerAcceleration,
@@ -183,6 +200,60 @@ struct PointerSettings: View {
 
     private func revertPointerSpeed() {
         state.revertPointerSpeed()
+    }
+
+    @ViewBuilder
+    private var windowsAccelerationControls: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Slider(
+                value: $state.windowsAccelerationSensitivity,
+                in: Scheme.Pointer.WindowsAcceleration.sensitivityRange
+            ) {
+                labelWithDescription {
+                    Text("Sensitivity")
+                    Text("(1–20, 10 matches the Windows default)")
+                }
+            }
+            TextField(
+                String(""),
+                value: $state.windowsAccelerationSensitivity,
+                formatter: state.windowsAccelerationSensitivityFormatter
+            )
+            .labelsHidden()
+            .textFieldStyle(.roundedBorder)
+            .multilineTextAlignment(.trailing)
+            .frame(width: 80)
+        }
+
+        Picker(selection: $state.windowsAccelerationDisplayScale) {
+            ForEach(state.windowsAccelerationDisplayScaleOptions, id: \.self) { scale in
+                Text(verbatim: "\(scale)%").tag(scale)
+            }
+        } label: {
+            withDescription {
+                Text("Display scale")
+                Text("The scale of the Windows display you are matching.")
+            }
+        }
+        .modifier(PickerViewModifier())
+
+        if state.showsPointerHardwareDPIControl {
+            pointerHardwareDPIControl
+        }
+
+        if #available(macOS 11.0, *) {
+            Button("Revert to system defaults") {
+                revertPointerSpeed()
+            }
+            .keyboardShortcut("z", modifiers: [.control, .command, .shift])
+
+            Text("You may also press ⌃⇧⌘Z to revert to system defaults.")
+                .settingsDescriptionStyle()
+        } else {
+            Button("Revert to system defaults") {
+                revertPointerSpeed()
+            }
+        }
     }
 
     private var pointerRedirectsToScrollControl: some View {

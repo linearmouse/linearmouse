@@ -1108,6 +1108,36 @@ To convert movement only while a button is held, add `redirectsToScrollTrigger`.
 }
 ```
 
+### Windows pointer acceleration (Beta)
+
+The `windowsAcceleration` property is an opt-in alternative to macOS pointer acceleration. When enabled, LinearMouse applies the Windows “Enhance pointer precision” curve, which can help if you are used to how a mouse feels on Windows. It is off by default.
+
+```json
+{
+  "schemes": [
+    {
+      "if": {
+        "device": {
+          "category": "mouse"
+        }
+      },
+      "pointer": {
+        "windowsAcceleration": {
+          "enabled": true,
+          "sensitivity": 10,
+          "displayScale": 100
+        }
+      }
+    }
+  ]
+}
+```
+
+- `sensitivity` is the Windows pointer speed, from 1 to 20. `10` matches the Windows default (6/11).
+- `displayScale` is the scale of the Windows display you are matching, in percent. The default is `100`.
+
+While enabled, `acceleration`, `speed` and `disableAcceleration` do not take effect, and macOS pointer acceleration is turned off so that the curve receives unaccelerated movement. `hardwareDPI` still applies; for the closest match, use the same hardware DPI and polling rate as on Windows.
+
 ### Deprecated gesture button configuration and migration
 
 `buttons.gesture` and all of its fields are **deprecated**. Use

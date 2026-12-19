@@ -791,9 +791,11 @@ extension Device {
     /// Restore only software pointer properties. UI-level pointer-speed reset
     /// must not cancel hardware work that remains configured for the device.
     func restorePointerAccelerationAndPointerSpeed() {
+        // Invalidate first so Windows acceleration stops before native
+        // acceleration is restored, and the two never stack.
+        pointerSchemeState.invalidate()
         restorePointerSpeed()
         restorePointerAcceleration()
-        pointerSchemeState.invalidate()
     }
 
     private func restoreUseLinearScalingMouseAcceleration() {

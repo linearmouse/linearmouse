@@ -270,4 +270,42 @@ final class PointerSchemeApplicationTests: XCTestCase {
         Application().apply(.init(), to: otherTarget)
         XCTAssertEqual(otherTarget.actions, initialActions)
     }
+
+    func testWindowsAccelerationOverridesNativeValuesAndRestoresThemWhenDisabled() {
+        for modern in [true, false] {
+            let target = Target()
+            target.supportsLinearPointerScaling = modern
+            let application = Application()
+            var pointer = Scheme.Pointer()
+            pointer.speed = .value(0.5)
+            pointer.acceleration = .value(2)
+            pointer.windowsAcceleration = .init(enabled: true)
+            XCTAssertTrue(application.apply(pointer, to: target))
+            XCTAssertEqual(target.actions, modern ? ["linear:true", "acceleration:1.0"] : ["acceleration:-1.0"])
+            target.actions.removeAll()
+            pointer.windowsAcceleration?.sensitivity = 15
+            XCTAssertTrue(application.apply(pointer, to: target))
+            XCTAssertTrue(target.actions.isEmpty)
+            pointer.windowsAcceleration?.enabled = false
+            XCTAssertTrue(application.apply(pointer, to: target))
+            XCTAssertEqual(
+                target.actions,
+                modern ? ["linear:false", "speed:0.5", "acceleration:2.0"] : ["speed:0.5", "acceleration:2.0"]
+            )
+        }
+    }
+
+    func testFailedWindowsAccelerationBaselinePreventsTransformingAndCanBeRetried() {
+        let target = Target()
+        target.failingAction = "acceleration:1.0"
+        let state = PointerSchemeApplicationState()
+        let scheme = Scheme(pointer: .init(windowsAcceleration: .init(enabled: true)))
+        XCTAssertFalse(state.apply(scheme, to: target))
+        XCTAssertFalse(state.isWindowsAccelerationReady)
+        target.failingAction = nil
+        XCTAssertTrue(state.apply(scheme, to: target))
+        XCTAssertTrue(state.isWindowsAccelerationReady)
+        state.invalidate()
+        XCTAssertFalse(state.isWindowsAccelerationReady)
+    }
 }
