@@ -34,6 +34,24 @@ final class PermissionNamingTests: XCTestCase {
         }
     }
 
+    func testGuideUsesTheSystemDialogsButtonLabels() {
+        let cases = [
+            ("zh-Hans", "覆盖系统保护", "好", "允许"),
+            ("zh-Hant", "覆蓋系統防護", "好", "允許"),
+            ("ja", "システム保護を上書き", "OK", "許可"),
+            ("es", "Anular protecciones del sistema", "Aceptar", "Permitir"),
+            ("ar", "تجاوز حمايات النظام", "موافق", "سماح")
+        ]
+        for (language, choice, ok, allow) in cases {
+            func name(_ key: String) -> String {
+                AccessibilityPermission.Naming.localizedSystemName(key, preferredLanguages: [language])
+            }
+            XCTAssertEqual(name("Override System Protections"), choice, language)
+            XCTAssertEqual(name("PermissionGuide.OK"), ok, language)
+            XCTAssertEqual(name("PermissionGuide.Allow"), allow, language)
+        }
+    }
+
     func testSystemNamesFollowTheSystemLanguage() {
         let name = AccessibilityPermission.Naming.localizedSystemName(
             "Override System Protections",

@@ -45,8 +45,27 @@ enum AccessibilityPermission {
         }
     }
 
+    /// Resolve the 27.3 symbols at runtime so builds with earlier SDKs still work.
+    static let allApplicationsOptions: CFDictionary? = {
+        guard #available(macOS 27.3, *),
+              let bundle = CFBundleGetBundleWithIdentifier("com.apple.ApplicationServices" as CFString) else {
+            return nil
+        }
+        func constant(_ name: String) -> String? {
+            CFBundleGetDataPointerForName(bundle, name as CFString)?.load(as: CFString.self) as String?
+        }
+        guard let key = constant("kAXTrustedCheckOptionTargetBundleIdentifier"),
+              let target = constant("kAXTrustedCheckTargetAllApplications") else {
+            return nil
+        }
+        return [key: target] as CFDictionary
+    }()
+
     static var enabled: Bool {
-        AXIsProcessTrusted()
+        if let allApplicationsOptions {
+            return AXIsProcessTrustedWithOptions(allApplicationsOptions)
+        }
+        return AXIsProcessTrusted()
     }
 
     static func check(completion: @escaping (Snapshot) -> Void) {
@@ -80,7 +99,7 @@ enum AccessibilityPermission {
         completion()
     }
 
-    /// Drag-to-authorize is a manual Settings flow. Request APIs would also leave
+    /// Authorization is a manual Settings flow. Request APIs would also leave
     /// a separate system consent alert open alongside our floating guide.
     static func openSettings() {
         NSWorkspace.shared
@@ -98,7 +117,7 @@ enum AccessibilityPermission {
 
         /// macOS 27.3 split the pane and lets users limit access to chosen apps,
         /// which cannot cover an event tap that handles input for every app.
-        private var offersPerAppAccess: Bool {
+        var offersPerAppAccess: Bool {
             (macOSMajorVersion, macOSMinorVersion) >= (27, 3)
         }
 

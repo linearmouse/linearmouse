@@ -41,4 +41,48 @@ final class PermissionAuthorizationProgressTests: XCTestCase {
         XCTAssertFalse(progress.shouldRestart(after: snapshot(ax: false), isDragging: false))
         XCTAssertTrue(progress.shouldRestart(after: snapshot(ax: true), isDragging: false))
     }
+
+    func testReopeningSettingsAfterOverridePreservesTheOriginalGrantTransition() {
+        var session = AccessibilityPermissionWindow.AuthorizationSession()
+        session.begin(accessibilityTrusted: false)
+        session.endGuide(keepPolling: true)
+        XCTAssertFalse(session.followingSettings)
+        XCTAssertTrue(session.isPolling)
+        session.begin(accessibilityTrusted: true)
+        let stale = snapshot(ax: true, hid: kIOHIDAccessTypeUnknown)
+        XCTAssertTrue(session.shouldRestart(after: stale, isDragging: false))
+        XCTAssertFalse(session.shouldRestart(after: stale, isDragging: false))
+    }
+
+    func testAuthorizationCanFinishWhileSettingsIsHiddenButNotAfterCancellation() {
+        var session = AccessibilityPermissionWindow.AuthorizationSession()
+        session.begin(accessibilityTrusted: false)
+        session.endGuide(keepPolling: true)
+        XCTAssertTrue(session.shouldRestart(after: snapshot(ax: true), isDragging: false))
+        session.endGuide(keepPolling: false)
+        session.begin(accessibilityTrusted: false)
+        session.endGuide(keepPolling: false)
+        XCTAssertFalse(session.isPolling)
+        XCTAssertFalse(session.shouldRestart(after: snapshot(ax: true), isDragging: false))
+    }
+
+    func testClosingManualGuideKeepsCheckingUntilOverrideIsGranted() {
+        var session = AccessibilityPermissionWindow.AuthorizationSession()
+        session.begin(accessibilityTrusted: false)
+        session.endGuide(keepPolling: true)
+        XCTAssertFalse(session.followingSettings)
+        XCTAssertTrue(session.isPolling)
+        XCTAssertFalse(session.shouldRestart(after: snapshot(ax: false), isDragging: false))
+        XCTAssertTrue(session.shouldRestart(after: snapshot(ax: true), isDragging: false))
+        XCTAssertFalse(session.shouldRestart(after: snapshot(ax: true), isDragging: false))
+    }
+
+    func testAllApplicationsOptionsAreAvailableOnMacOS27_3() {
+        if #available(macOS 27.3, *) {
+            let options = AccessibilityPermission.allApplicationsOptions as? [String: String]
+            XCTAssertEqual(options?["AXTrustedCheckOptionTargetBundleIdentifier"], "*")
+        } else {
+            XCTAssertNil(AccessibilityPermission.allApplicationsOptions)
+        }
+    }
 }
