@@ -55,7 +55,8 @@ struct AccessibilityPermissionView: View {
             "LinearMouse needs %@ permission to customize scrolling, pointer movement, and mouse buttons.",
             comment: "%@ is the localized system permission name."
         ).components(separatedBy: "%@")
-        let permission = Text(NSLocalizedString(permissionNaming.settingsPaneKey, comment: "")).bold()
+        let paneName = AccessibilityPermission.Naming.localizedSystemName(permissionNaming.settingsPaneKey)
+        let permission = Text(paneName).bold()
         var marker = Text(verbatim: "")
         if permissionNaming.formerNameKey != nil {
             marker = Text(verbatim: "1").font(.system(size: 10)).baselineOffset(5)
@@ -68,7 +69,8 @@ struct AccessibilityPermissionView: View {
             "Called %@ in earlier versions of macOS.",
             comment: "Footnote explaining the system permission name in earlier macOS versions."
         ).components(separatedBy: "%@")
-        let formerName = NSLocalizedString(permissionNaming.formerNameKey ?? "Accessibility", comment: "")
+        let formerName = AccessibilityPermission.Naming
+            .localizedSystemName(permissionNaming.formerNameKey ?? "Accessibility")
         return Text("¹ " + parts[0]) + Text(formerName).bold()
             + Text(parts.dropFirst().joined(separator: "%@"))
     }

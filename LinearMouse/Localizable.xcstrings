@@ -6908,6 +6908,228 @@
         }
       }
     },
+    "Already chose apps? Click ⓘ next to LinearMouse and turn on %@." : {
+      "comment" : "%@ is the localized System Settings switch for system-wide access.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het jy reeds apps gekies? Klik ⓘ langs LinearMouse en skakel %@ aan."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل اخترت تطبيقات بالفعل؟ انقر على ⓘ بجانب LinearMouse ثم شغّل %@."
+          }
+        },
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Već ste odabrali aplikacije? Kliknite ⓘ pored LinearMouse i uključite %@."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ja has triat apps? Fes clic a ⓘ al costat del LinearMouse i activa %@."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Už jste vybrali aplikace? Klikněte na ⓘ vedle LinearMouse a zapněte %@."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Har du allerede valgt apps? Klik på ⓘ ud for LinearMouse, og slå %@ til."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schon Apps ausgewählt? Klicke neben LinearMouse auf ⓘ und aktiviere %@."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έχετε ήδη επιλέξει εφαρμογές; Κάντε κλικ στο ⓘ δίπλα στο LinearMouse και ενεργοποιήστε την επιλογή %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already chose apps? Click ⓘ next to LinearMouse and turn on %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Ya elegiste apps? Haz clic en ⓘ junto a LinearMouse y activa %@."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قبلاً برنامه‌ها را انتخاب کرده‌اید؟ روی ⓘ کنار LinearMouse کلیک کنید و %@ را روشن کنید."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valitsitko jo appeja? Osoita ⓘ LinearMousen vieressä ja laita %@ päälle."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez déjà choisi des apps ? Cliquez sur ⓘ à côté de LinearMouse, puis activez %@."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כבר בחרת יישומים? יש ללחוץ על ⓘ ליד LinearMouse ולהפעיל את %@."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Már kiválasztott appokat? Kattintson a LinearMouse melletti ⓘ gombra, és kapcsolja be a(z) %@ lehetőséget."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sudah memilih app? Klik ⓘ di samping LinearMouse, lalu nyalakan %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai già scelto delle app? Fai clic su ⓘ accanto a LinearMouse e attiva %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すでにアプリを選択した場合は、LinearMouse の横にある ⓘ をクリックし、%@をオンにしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미 앱을 선택했나요? LinearMouse 옆의 ⓘ를 클릭하고 %@을(를) 켜세요."
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "အက်ပ်များကို ရွေးပြီးပြီလား။ LinearMouse ဘေးရှိ ⓘ ကို နှိပ်ပြီး %@ ကို ဖွင့်ပါ။"
+          }
+        },
+        "nb-NO" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Har du allerede valgt apper? Klikk på ⓘ ved siden av LinearMouse, og slå på %@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al apps gekozen? Klik op ⓘ naast LinearMouse en schakel %@ in."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybrano już aplikacje? Kliknij ⓘ obok LinearMouse i włącz %@."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já escolheu aplicações? Clique em ⓘ junto ao LinearMouse e ative %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já escolheu apps? Clique em ⓘ ao lado do LinearMouse e ative %@."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ați ales deja aplicații? Faceți clic pe ⓘ lângă LinearMouse și activați %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уже выбрали приложения? Нажмите ⓘ рядом с LinearMouse и включите %@."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Už ste vybrali apky? Kliknite na ⓘ vedľa LinearMouse a zapnite %@."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Већ сте изабрали апликације? Кликните на ⓘ поред LinearMouse и укључите %@."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Har du redan valt appar? Klicka på ⓘ bredvid LinearMouse och slå på %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uygulamaları zaten seçtiniz mi? LinearMouse’un yanındaki ⓘ simgesini tıklayın ve %@ seçeneğini açın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уже вибрали програми? Натисніть ⓘ поруч із LinearMouse і ввімкніть %@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã chọn ứng dụng? Bấm vào ⓘ bên cạnh LinearMouse và bật %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已经选择了 App？请点按 LinearMouse 旁边的 ⓘ，然后打开%@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已經選擇了 App？請按一下 LinearMouse 旁的 ⓘ，然後開啟%@。"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已經選擇了 App？請按一下 LinearMouse 旁的 ⓘ，然後開啟%@。"
+          }
+        }
+      }
+    },
     "Alter orientation" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -17208,6 +17430,228 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "設定長按後，此按鍵的一般點按可能會延遲。"
+          }
+        }
+      }
+    },
+    "Control Your Entire Mac and All Apps" : {
+      "comment" : "System Settings switch that widens per-app access to all apps on macOS 27.3 and later. Apple terminology where macOS supplies this language; English fallback for af, bs, fa, my and sr, which have no corresponding macOS UI localization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control Your Entire Mac and All Apps"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التحكم في Mac بالكامل وجميع التطبيقات"
+          }
+        },
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control Your Entire Mac and All Apps"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control complet del Mac i de totes les apps"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovládání celého Macu i všech aplikací"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Styre hele din Mac og alle apps"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den gesamten Mac und alle Apps steuern"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έλεγχος ολόκληρου του Mac και όλων των εφαρμογών"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control Your Entire Mac and All Apps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlar todo el Mac y las apps"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control Your Entire Mac and All Apps"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voi hallita koko Macia ja kaikkia appeja"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contrôler l’ensemble de votre Mac et toutes les apps"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שליטה מלאה ב‑Mac ובכל היישומים"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A teljes Mac és az összes app vezérlése"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mengontrol Seluruh Mac Anda dan Semua App"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controllare completamente il Mac e tutte le app"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このMac全体とすべてのアプリを制御"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 전체 및 모든 앱 제어"
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control Your Entire Mac and All Apps"
+          }
+        },
+        "nb-NO" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Styre hele Macen og alle apper"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hele Mac en alle apps bedienen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sterowanie wszystkimi funkcjami Maca i aplikacjami"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlar o Mac e todas as aplicações"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlar Todo o Mac e Todos os Apps"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vă controlează în întregime Mac‑ul și toate aplicațiile"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Управление Mac и всеми приложениями"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovládanie celého Macu a všetkých apiek"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control Your Entire Mac and All Apps"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Styra datorn och alla appar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac’inizin Tamamını ve Tüm Uygulamalarınızı Denetleme"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Керування компʼютером Mac і всіма програмами"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Điều khiển toàn bộ máy Mac và tất cả các ứng dụng của bạn"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "控制整台Mac和所有App"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "控制整部Mac和所有App"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "控制你的整部Mac和所有App"
           }
         }
       }
@@ -47696,6 +48140,228 @@
         }
       }
     },
+    "Override System Protections" : {
+      "comment" : "System Settings button that grants access to all apps on macOS 27.3 and later. Apple terminology where macOS supplies this language; English fallback for af, bs, fa, my and sr, which have no corresponding macOS UI localization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Override System Protections"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تجاوز حمايات النظام"
+          }
+        },
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Override System Protections"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignora les proteccions del sistema"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obejít systémové ochrany"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilsidesæt systembeskyttelser"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schutzfunktionen des Systems umgehen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Παράκαμψη των προστασιών συστήματος"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Override System Protections"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anular protecciones del sistema"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Override System Protections"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohita järjestelmäsuojaukset"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorer les protections système"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "עקיפת הגנות המערכת"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rendszerbiztonsági funkciók felülbírálása"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abaikan Perlindungan Sistem"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignora protezioni di sistema"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システム保護を上書き"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시스템 보호 기능 오버라이드"
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Override System Protections"
+          }
+        },
+        "nb-NO" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overstyr systembeskyttelse"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opheffing systeembeveiligingen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obejście ochrony systemowej"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorar proteções do sistema"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorar Proteções do Sistema"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evitați protecțiile de sistem"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обойти защиту системы"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obchádzať systémové ochrany"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Override System Protections"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förbigå systemskydd"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistem Korumalarını Geçersiz Kıl"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обхід системних захистів"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghi đè biện pháp bảo vệ hệ thống"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "覆盖系统保护"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "覆蓋系統防護"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "覆蓋系統保護"
+          }
+        }
+      }
+    },
     "Perform once on press" : {
       "localizations" : {
         "af" : {
@@ -72681,6 +73347,228 @@
         }
       }
     },
+    "System & App Protection Override" : {
+      "comment" : "System permission pane name on macOS 27.3 and later. Apple terminology where macOS supplies this language; English fallback for af, bs, fa, my and sr, which have no corresponding macOS UI localization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System & App Protection Override"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تجاوز حماية النظام والتطبيقات"
+          }
+        },
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System & App Protection Override"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omissió de les proteccions del sistema i de les apps"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obcházení ochrany systému a aplikací"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilsidesættelse af system- og appbeskyttelse"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umgehen von Schutzfunktionen für System und Apps"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Παράκαμψη της προστασίας συστήματος και εφαρμογών"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System & App Protection Override"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anulación de las protecciones del sistema y las apps"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System & App Protection Override"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Järjestelmä- ja appisuojauksen ohitus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorer les protections du système et des apps"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "עקיפת הגנות המערכת והיישומים"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rendszer- és appbiztonsági funkciók felülbírálása"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pengabaian Perlindungan Sistem & App"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignora protezioni di sistema e app"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システムとアプリの保護の上書き"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시스템 및 앱 보호 기능 오버라이드"
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System & App Protection Override"
+          }
+        },
+        "nb-NO" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overstyring av system- og appbeskyttelse"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opheffing systeem- en appbeveiliging"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obejście ochrony systemowej i aplikacji"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anulação das proteções do sistema e das aplicações"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorar Proteção do Sistema e dos Apps"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evitare protecție sistem și aplicații"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обход защиты системы и приложений"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obchádzanie ochrany systému a apiek"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System & App Protection Override"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förbigå skydd för system och appar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistem ve Uygulama Korumasını Geçersiz Kılma"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обхід захисту системи та програм"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghi đè biện pháp bảo vệ hệ thống & ứng dụng"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统与App保护覆盖"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "覆蓋系統與App防護"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系統與App保護覆蓋"
+          }
+        }
+      }
+    },
     "Thank you for participating in the beta test." : {
       "localizations" : {
         "af" : {
@@ -78251,6 +79139,228 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每週"
+          }
+        }
+      }
+    },
+    "When macOS asks, choose %@. LinearMouse adjusts mouse input in every app, so choosing only some apps isn’t enough." : {
+      "comment" : "%@ is the localized System Settings button for system-wide access.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wanneer macOS vra, kies %@. LinearMouse pas muisinvoer in elke app aan, dus is dit nie genoeg om net sommige apps te kies nie."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عندما يطلب منك macOS ذلك، اختر %@. يعدّل LinearMouse إدخال الماوس في كل التطبيقات، لذا لا يكفي اختيار بعض التطبيقات فقط."
+          }
+        },
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kada macOS pita, odaberite %@. LinearMouse prilagođava unos miša u svakoj aplikaciji, pa odabir samo nekih aplikacija nije dovoljan."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quan el macOS t’ho demani, tria %@. El LinearMouse ajusta l’entrada del ratolí a totes les apps, així que no n’hi ha prou de triar-ne només algunes."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Až se macOS zeptá, zvolte %@. LinearMouse upravuje vstup myši ve všech aplikacích, takže výběr jen některých aplikací nestačí."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når macOS spørger, skal du vælge %@. LinearMouse justerer input fra musen i alle apps, så det er ikke nok kun at vælge nogle apps."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn macOS fragt, wähle %@. LinearMouse passt die Mauseingabe in allen Apps an, daher reicht es nicht, nur einzelne Apps auszuwählen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Όταν σας ρωτήσει το macOS, επιλέξτε %@. Το LinearMouse προσαρμόζει την είσοδο του ποντικιού σε όλες τις εφαρμογές, επομένως δεν αρκεί να επιλέξετε μόνο ορισμένες εφαρμογές."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When macOS asks, choose %@. LinearMouse adjusts mouse input in every app, so choosing only some apps isn’t enough."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando macOS te lo pregunte, elige %@. LinearMouse ajusta la entrada del ratón en todas las apps, así que no basta con elegir solo algunas."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وقتی macOS پرسید، %@ را انتخاب کنید. LinearMouse ورودی ماوس را در همهٔ برنامه‌ها تنظیم می‌کند، بنابراین انتخاب فقط چند برنامه کافی نیست."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kun macOS kysyy, valitse %@. LinearMouse säätää hiiren syötettä kaikissa apeissa, joten pelkkien joidenkin appien valitseminen ei riitä."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lorsque macOS vous le demande, choisissez %@. LinearMouse ajuste la saisie de la souris dans toutes les apps : il ne suffit donc pas d’en choisir seulement quelques-unes."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כאשר macOS שואל, יש לבחור באפשרות %@. LinearMouse מתאים את קלט העכבר בכל היישומים, ולכן לא מספיק לבחור רק חלק מהיישומים."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amikor a macOS rákérdez, válassza a(z) %@ lehetőséget. A LinearMouse minden appban módosítja az egér bemenetét, ezért nem elég csak néhány appot kiválasztani."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat macOS bertanya, pilih %@. LinearMouse menyesuaikan input mouse di setiap app, jadi memilih beberapa app saja tidak cukup."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando macOS lo chiede, scegli %@. LinearMouse regola l’input del mouse in tutte le app, quindi sceglierne solo alcune non basta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS で確認されたら、%@を選択してください。LinearMouse はすべてのアプリでマウス入力を調整するため、一部のアプリだけを選択しても十分ではありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS에서 물으면 %@을(를) 선택하세요. LinearMouse는 모든 앱에서 마우스 입력을 조정하므로 일부 앱만 선택해서는 충분하지 않습니다."
+          }
+        },
+        "my" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS က မေးသောအခါ %@ ကို ရွေးပါ။ LinearMouse သည် အက်ပ်တိုင်းတွင် မောက်စ်ထည့်သွင်းမှုကို ချိန်ညှိသောကြောင့် အက်ပ်အချို့ကိုသာ ရွေးခြင်းဖြင့် မလုံလောက်ပါ။"
+          }
+        },
+        "nb-NO" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når macOS spør, velger du %@. LinearMouse justerer musinndata i alle apper, så det holder ikke å velge bare noen apper."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als macOS erom vraagt, kies je %@. LinearMouse past de muisinvoer in elke app aan, dus alleen enkele apps kiezen is niet genoeg."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy macOS zapyta, wybierz %@. LinearMouse dostosowuje działanie myszy we wszystkich aplikacjach, więc wybranie tylko niektórych aplikacji nie wystarczy."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando o macOS perguntar, escolha %@. O LinearMouse ajusta a entrada do rato em todas as aplicações, por isso não basta escolher apenas algumas."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando o macOS perguntar, escolha %@. O LinearMouse ajusta a entrada do mouse em todos os apps, então não basta escolher apenas alguns."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Când macOS vă întreabă, alegeți %@. LinearMouse ajustează intrarea mouse-ului în toate aplicațiile, așa că nu este suficient să alegeți doar unele aplicații."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда macOS спросит, выберите %@. LinearMouse изменяет ввод мыши во всех приложениях, поэтому выбрать только некоторые приложения недостаточно."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keď sa macOS opýta, vyberte %@. LinearMouse upravuje vstup myši vo všetkých apkách, preto nestačí vybrať len niektoré apky."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Када macOS пита, изаберите %@. LinearMouse прилагођава унос миша у свакој апликацији, па избор само неких апликација није довољан."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När macOS frågar väljer du %@. LinearMouse justerar musens inmatning i alla appar, så det räcker inte att bara välja vissa appar."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS sorduğunda %@ seçeneğini seçin. LinearMouse fare girdisini tüm uygulamalarda ayarlar, bu nedenle yalnızca bazı uygulamaları seçmek yeterli değildir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коли macOS запитає, виберіть %@. LinearMouse змінює введення миші в усіх програмах, тому вибрати лише деякі програми недостатньо."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi macOS hỏi, hãy chọn %@. LinearMouse điều chỉnh đầu vào chuột trong mọi ứng dụng, vì vậy chỉ chọn một số ứng dụng là không đủ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 询问时，请选择%@。LinearMouse 会调整所有 App 中的鼠标输入，因此只选择部分 App 是不够的。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 詢問時，請選擇%@。LinearMouse 會調整所有 App 中的滑鼠輸入，因此只選擇部分 App 是不夠的。"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 詢問時，請選擇%@。LinearMouse 會調整所有 App 中的滑鼠輸入，因此只選擇部分 App 並不足夠。"
           }
         }
       }
