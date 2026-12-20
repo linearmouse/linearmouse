@@ -1089,7 +1089,7 @@ class EventTransformerManager {
 
         // Gesture recognition and pointer-to-scroll must see physical movement.
         if let modifier = scheme.pointer.activeSpeedModifier {
-            eventTransformer.append(PointerSpeedModifierTransformer(modifier: modifier))
+            eventTransformer.append(PointerSpeedModifierTransformer(modifier: modifier, warpPointer: warpPointer))
         }
 
         let route = TransformerRoute(

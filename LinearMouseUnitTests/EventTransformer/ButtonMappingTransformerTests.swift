@@ -2571,7 +2571,8 @@ final class ButtonMappingTransformerTests: XCTestCase {
         )
         let pipeline: [EventTransformer] = [
             makeTransformer(mappings: [mapping], scheduler: ButtonMappingTestTimerScheduler()),
-            PointerSpeedModifierTransformer(modifier: .init(key: .option, scale: 0.25)) { point, _ in point }
+            PointerSpeedModifierTransformer(modifier: .init(key: .option, scale: 0.25), warpPointer: { _ in
+            }) { point, _ in point }
         ]
         let context = EventTransformerContext(device: nil)
         XCTAssertNotNil(try pipeline.transform(buttonEvent(pressed: true), in: context))
