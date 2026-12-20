@@ -216,6 +216,33 @@ final class PointerSpeedModifierTransformerTests: XCTestCase {
         XCTAssertEqual(result.getDoubleValueField(.mouseEventDeltaX), 2)
     }
 
+    func testOneReplayCarriesFractionsAcrossRoutesWithTheSameSpeed() throws {
+        func stage(_ scale: Decimal) -> PointerSpeedModifierTransformer {
+            PointerSpeedModifierTransformer(
+                modifier: .init(key: .option, scale: scale),
+                warpPointer: { _ in XCTFail("Only live motion may warp the cursor") }
+            ) { point, _ in point }
+        }
+        let first = stage(0.25)
+        let second = stage(0.25)
+        var replay = context
+        replay.replayBatch = .init()
+        func drag(_ transformer: PointerSpeedModifierTransformer) throws -> Int64 {
+            let event = try movement(.leftMouseDragged, dy: 0)
+            let output = try XCTUnwrap(transformer.transform(event, in: replay))
+            return output.getIntegerValueField(.mouseEventDeltaX)
+        }
+
+        XCTAssertEqual(try drag(first), 0)
+        XCTAssertEqual(try drag(first), 0)
+        first.deactivate()
+        XCTAssertEqual(try drag(second) + drag(second), 1)
+
+        // A different multiplier must not inherit the previous route's half point.
+        XCTAssertEqual(try drag(second) + drag(second), 0)
+        XCTAssertEqual(try drag(stage(0.5)), 0)
+    }
+
     func testSeparateReplayBatchesReanchorEvenWhenTimestampsAreClose() throws {
         let transformer = PointerSpeedModifierTransformer(
             modifier: .init(key: .option, scale: 0.25),

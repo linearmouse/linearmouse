@@ -10,7 +10,11 @@ struct EventTransformerContext {
     /// Preserve the input flags through remapping and deferred replay.
     var physicalModifierFlags: CGEventFlags?
     /// All events drained from one buffer share a token. A live continuation has no token.
-    final class ReplayBatch {}
+    final class ReplayBatch {
+        /// A buffered stream may resume through several routes before it drains.
+        var pointerMotion: PointerSpeedModifierTransformer.ReplayMotion?
+    }
+
     typealias Continuation = (CGEvent, ReplayBatch?) -> Void
     var replayBatch: ReplayBatch?
     fileprivate var resumeEvent: Continuation?

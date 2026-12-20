@@ -1550,6 +1550,79 @@ final class EventTransformerManagerTests: XCTestCase {
         XCTAssertFalse(initialTransformer.hasActiveInteraction)
     }
 
+    func testBypassedMotionInvalidatesTheLiveCursorAnchor() throws {
+        var scheme = Scheme()
+        scheme.pointer.speedModifier = .value(.init(key: .option, scale: 0.25))
+        ConfigurationState.shared.configuration = .init(schemes: [scheme])
+        let manager = makeManager()
+        let previous = manager.bypassEventsFromOtherApplications
+        manager.bypassEventsFromOtherApplications = true
+        defer { manager.bypassEventsFromOtherApplications = previous }
+
+        func move(from x: CGFloat, at time: UInt64, source: pid_t? = nil) throws {
+            let event = try mouseEvent(type: .mouseMoved, button: .left, location: CGPoint(x: x, y: 100))
+            event.timestamp = time
+            event.flags = .maskAlternate
+            event.setDoubleValueField(.mouseEventDeltaX, value: 8)
+            let resolution = manager.resolve(
+                withCGEvent: event,
+                withSourcePid: source,
+                withTargetPid: nil,
+                withMouseLocationPid: nil,
+                withDisplay: nil
+            )
+            _ = resolution.transform(event)
+        }
+
+        try move(from: 100, at: 1_000_000)
+        try move(from: 102, at: 2_000_000, source: getpid())
+        try move(from: 110, at: 3_000_000)
+        XCTAssertEqual(warpedPositions.map(\.x), [102, 112])
+    }
+
+    func testChangingOnlyPointerSpeedPreservesPendingAutoScroll() throws {
+        var scheme = Scheme()
+        scheme.buttons.autoScroll.enabled = true
+        scheme.buttons.autoScroll.modes = [.hold]
+        scheme.buttons.autoScroll.trigger = .init(button: .mouse(2))
+        ConfigurationState.shared.configuration = .init(schemes: [scheme])
+        let manager = makeManager()
+        func route() throws -> [EventTransformer] {
+            try XCTUnwrap(manager.get(withDevice: nil, withPid: nil, withDisplay: nil) as? [EventTransformer])
+        }
+        let initial = try route()
+        let pending = try XCTUnwrap(initial.compactMap { $0 as? AutoScrollTransformer }.first)
+        let context = EventTransformerContext(device: nil) { [weak self] in self?.postedEvents.append($0) }
+        let down = try mouseEvent(type: .otherMouseDown, button: .center)
+        down.flags = []
+        XCTAssertNil(initial.transform(down, in: context))
+        XCTAssertTrue(pending.needsPointerMotion)
+        XCTAssertFalse(pending.isAutoscrollActive)
+
+        scheme.pointer.speedModifier = .value(.init(key: .option, scale: 0.25))
+        ConfigurationState.shared.configuration = .init(schemes: [scheme])
+        let updated = try route()
+        XCTAssertTrue(updated.contains { $0 is PointerSpeedModifierTransformer })
+        XCTAssertIdentical(updated.compactMap { $0 as? AutoScrollTransformer }.first, pending)
+        XCTAssertTrue(postedEvents.isEmpty)
+        let drag = try mouseEvent(type: .otherMouseDragged, button: .center, location: CGPoint(x: 40, y: 0))
+        _ = updated.transform(drag, in: context)
+        XCTAssertTrue(pending.isAutoscrollActive)
+        _ = try updated.transform(mouseEvent(type: .otherMouseUp, button: .center), in: context)
+        XCTAssertFalse(pending.needsPointerMotion)
+
+        // Removing Auto Scroll itself must still release the buffered press.
+        let nextDown = try mouseEvent(type: .otherMouseDown, button: .center)
+        nextDown.flags = []
+        XCTAssertNil(updated.transform(nextDown, in: context))
+        XCTAssertTrue(pending.needsPointerMotion)
+        postedEvents.removeAll()
+        scheme.buttons.autoScroll.enabled = false
+        ConfigurationState.shared.configuration = .init(schemes: [scheme])
+        XCTAssertFalse(pending.needsPointerMotion)
+        XCTAssertEqual(postedEvents.map(\.type), [.otherMouseDown])
+    }
+
     func testOwnedDragKeepsButtonRemapButUsesCurrentPointerSpeed() throws {
         let mapping = Scheme.Buttons.Mapping(
             trigger: .init(input: .button(.mouse(4))),
@@ -1586,6 +1659,9 @@ final class EventTransformerManagerTests: XCTestCase {
         XCTAssertEqual(bypassed.type, .leftMouseDragged)
         XCTAssertEqual(bypassed.getDoubleValueField(.mouseEventDeltaX), 8)
         XCTAssertTrue(warpedPositions.isEmpty)
+        let resumed = try send(.otherMouseDragged)
+        XCTAssertEqual(resumed.location.x, 102)
+        warpedPositions.removeAll()
 
         ConfigurationState.shared.configuration = .init()
         let unscaled = try send(.otherMouseDragged)

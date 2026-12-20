@@ -11,15 +11,19 @@ final class PointerSpeedModifierTransformer: EventTransformer, Deactivatable {
     private let constrain: (CGPoint, CGPoint) -> CGPoint
     private let pointerInput: (CGEvent) -> CGPoint?
     private let warpPointer: (CGPoint) -> Void
-    private struct Motion {
+    fileprivate struct Motion {
         var lastTarget: CGPoint?
         var lastTimestamp: CGEventTimestamp = 0
         var remainder = CGPoint.zero
     }
 
+    struct ReplayMotion {
+        fileprivate let flag: CGEventFlags
+        fileprivate let scale: Double
+        fileprivate var motion: Motion
+    }
+
     private var live = Motion()
-    private var replay = Motion()
-    private weak var replayBatch: EventTransformerContext.ReplayBatch?
 
     init(
         modifier: Scheme.Pointer.SpeedModifier,
@@ -64,14 +68,17 @@ final class PointerSpeedModifierTransformer: EventTransformer, Deactivatable {
             return event
         }
         let deferred = context.replayBatch != nil
-        if let batch = context.replayBatch, batch !== replayBatch {
-            replayBatch = batch
-            replay = Motion()
+        var motion = live
+        if let batch = context.replayBatch {
+            if let saved = batch.pointerMotion, saved.flag == flag, saved.scale == scale {
+                motion = saved.motion
+            } else {
+                motion = Motion()
+            }
         }
-        var motion = deferred ? replay : live
         defer {
-            if deferred {
-                replay = motion
+            if let batch = context.replayBatch {
+                batch.pointerMotion = ReplayMotion(flag: flag, scale: scale, motion: motion)
             } else {
                 live = motion
             }
@@ -145,6 +152,5 @@ final class PointerSpeedModifierTransformer: EventTransformer, Deactivatable {
 
     func deactivate() {
         live = Motion()
-        replay = Motion()
     }
 }
