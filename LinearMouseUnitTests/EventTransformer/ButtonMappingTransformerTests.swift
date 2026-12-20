@@ -1561,6 +1561,32 @@ final class ButtonMappingTransformerTests: XCTestCase {
         }
     }
 
+    func testLiveDragAfterAbandonedChordStillMovesTheCursor() throws {
+        let scheduler = ButtonMappingTestTimerScheduler()
+        let mapping = Mapping(
+            trigger: .init(input: .button(.mouse(0)), simultaneous: [.mouse(1)]),
+            outcomes: .init(shortPress: .arg0(.none))
+        )
+        var targets: [CGPoint] = []
+        let pipeline: [EventTransformer] = [
+            makeTransformer(mappings: [mapping], scheduler: scheduler),
+            PointerSpeedModifierTransformer(
+                modifier: .init(key: .option, scale: 0.25),
+                warpPointer: { targets.append($0) }
+            ) { point, _ in point }
+        ]
+        var delivered: [CGEventType] = []
+        let context = EventTransformerContext(device: nil) { delivered.append($0.type) }
+        XCTAssertNil(try pipeline.transform(buttonEvent(button: 0, pressed: true), in: context))
+        scheduler.advance(to: ms(80))
+        let drag = try draggedEvent(button: 0, deltaX: 8)
+        drag.location = CGPoint(x: 100, y: 100)
+        drag.flags = .maskAlternate
+        XCTAssertNil(pipeline.transform(drag, in: context))
+        XCTAssertEqual(delivered, [.leftMouseDown, .leftMouseDragged])
+        XCTAssertEqual(targets.map(\.x), [102])
+    }
+
     func testFailedPrimarySecondaryChordForwardsDragAndReleaseThroughDeferredSink() throws {
         let scheduler = ButtonMappingTestTimerScheduler()
         var fallbackEvents = [CGEventType]()

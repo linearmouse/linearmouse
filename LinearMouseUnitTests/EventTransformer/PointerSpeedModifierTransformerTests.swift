@@ -216,6 +216,25 @@ final class PointerSpeedModifierTransformerTests: XCTestCase {
         XCTAssertEqual(result.getDoubleValueField(.mouseEventDeltaX), 2)
     }
 
+    func testSeparateReplayBatchesReanchorEvenWhenTimestampsAreClose() throws {
+        let transformer = PointerSpeedModifierTransformer(
+            modifier: .init(key: .option, scale: 0.25),
+            warpPointer: { _ in XCTFail("Replays must not warp the cursor") }
+        ) { point, _ in point }
+        var replay = context
+        replay.replayBatch = .init()
+        for index in 0 ..< 3 {
+            let event = try movement(.leftMouseDragged, dx: 8, dy: 0)
+            event.timestamp = UInt64(index + 1) * 1_000_000
+            if index == 2 {
+                replay.replayBatch = .init()
+                event.location = CGPoint(x: 500, y: 100)
+            }
+            let result = try XCTUnwrap(transformer.transform(event, in: replay))
+            XCTAssertEqual(result.location.x, [102, 104, 502][index])
+        }
+    }
+
     func testSmallMovementsAccumulateIndependentlyAcrossBothAxes() throws {
         let transformer = PointerSpeedModifierTransformer(
             modifier: .init(key: .option, scale: 0.25),

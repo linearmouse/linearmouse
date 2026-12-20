@@ -19,6 +19,7 @@ final class PointerSpeedModifierTransformer: EventTransformer, Deactivatable {
 
     private var live = Motion()
     private var replay = Motion()
+    private weak var replayBatch: EventTransformerContext.ReplayBatch?
 
     init(
         modifier: Scheme.Pointer.SpeedModifier,
@@ -62,7 +63,11 @@ final class PointerSpeedModifierTransformer: EventTransformer, Deactivatable {
               !event.isLinearMouseSyntheticEvent else {
             return event
         }
-        let deferred = context.isDeferredReplay
+        let deferred = context.replayBatch != nil
+        if let batch = context.replayBatch, batch !== replayBatch {
+            replayBatch = batch
+            replay = Motion()
+        }
         var motion = deferred ? replay : live
         defer {
             if deferred {
