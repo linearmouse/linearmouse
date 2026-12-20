@@ -31,8 +31,8 @@ class ModifierActionsTransformer {
     private let monotonicClock: () -> UInt64
     private let zoomShortcut: (Bool) -> KeyEquivalentResolver.Shortcut?
 
-    private var pinchZoomBegan = false
-    private var pinchZoomReversed = false
+    private let postPinchZoom: (CGSGesturePhase, Double) -> Void
+    private var activePinchAxis: ScrollInput.Axis?
 
     init(
         modifiers: Modifiers,
@@ -40,6 +40,9 @@ class ModifierActionsTransformer {
         scrollGesture: ScrollGestureOwnership = .init(),
         glideHandoff: GlideModifierHandoff? = nil,
         highResolutionWheelMultiplier: @escaping (EventTransformerContext) -> Int? = { _ in nil },
+        postPinchZoom: @escaping (CGSGesturePhase, Double) -> Void = { phase, magnification in
+            GestureEvent(zoomSource: nil, phase: phase, magnification: magnification)?.post(tap: .cgSessionEventTap)
+        },
         monotonicClock: @escaping () -> UInt64 = { DispatchTime.now().uptimeNanoseconds },
         zoomShortcut: @escaping (Bool) -> KeyEquivalentResolver.Shortcut? = defaultZoomShortcut
     ) {
@@ -49,6 +52,7 @@ class ModifierActionsTransformer {
         // Zoom is an incremental control like volume: it steps with the
         // movement instead of sharing the discrete-command cooldown.
         zoomSteps = ScrollActionRecognizer(gesture: scrollGesture)
+        self.postPinchZoom = postPinchZoom
         self.highResolutionWheelMultiplier = highResolutionWheelMultiplier
         self.monotonicClock = monotonicClock
         self.zoomShortcut = zoomShortcut
@@ -72,20 +76,29 @@ extension ModifierActionsTransformer: EventTransformer {
     }
 
     func transform(_ event: CGEvent, in context: EventTransformerContext) -> CGEvent? {
-        if event.type == .scrollWheel {
-            // A speed factor only ever applies to the event that set it.
-            glideHandoff?.reset()
-        }
-
-        if pinchZoomBegan {
-            return handlePinchZoom(event, reverse: pinchZoomReversed)
+        if event.type == .flagsChanged {
+            endPinchZoom()
         }
 
         guard event.type == .scrollWheel else {
             return event
         }
 
+        // A speed factor only ever applies to the event that set it.
+        glideHandoff?.reset()
+
         let scrollWheelEventView = ScrollWheelEventView(event)
+        let axis = scrollWheelEventView.modifierAxis
+        if let activePinchAxis {
+            guard scrollWheelEventView.deltaXSignum != 0 || scrollWheelEventView.deltaYSignum != 0 else {
+                return nil
+            }
+            // Compare the physical wheels before actions such as Shift swap the axes.
+            if activePinchAxis != axis {
+                endPinchZoom()
+            }
+        }
+
         // Gesture boundaries end zoom progress even when they do not reach the
         // zoom action, e.g. without movement or after the modifier is released.
         // A zooming end sample is still counted before its progress is cleared.
@@ -98,9 +111,7 @@ extension ModifierActionsTransformer: EventTransformer {
                 zoomSteps.discardMovement()
             }
         }
-        guard let modifiers = scrollWheelEventView.deltaYSignum != 0
-            ? modifiers.vertical
-            : modifiers.horizontal else {
+        guard let modifiers = axis == .vertical ? modifiers.vertical : modifiers.horizontal else {
             return event
         }
 
@@ -113,7 +124,9 @@ extension ModifierActionsTransformer: EventTransformer {
         var event = event
         for case let (flag, action) in actions where event.flags.contains(flag) {
             if let action, action != .auto {
-                guard let handledEvent = handleModifierKeyAction(for: event, action: action, in: context) else {
+                guard let handledEvent = handleModifierKeyAction(
+                    for: event, action: action, routingAxis: axis, in: context
+                ) else {
                     return nil
                 }
                 event = handledEvent
@@ -127,6 +140,7 @@ extension ModifierActionsTransformer: EventTransformer {
     private func handleModifierKeyAction(
         for event: CGEvent,
         action: Action,
+        routingAxis: ScrollInput.Axis,
         in context: EventTransformerContext
     ) -> CGEvent? {
         let scrollWheelEventView = ScrollWheelEventView(event)
@@ -168,7 +182,7 @@ extension ModifierActionsTransformer: EventTransformer {
             guard scrollWheelEventView.momentumPhase == .none else {
                 return nil
             }
-            let axis: ScrollInput.Axis = scrollWheelEventView.deltaYSignum != 0 ? .vertical : .horizontal
+            let axis = scrollWheelEventView.modifierAxis
             let steps = zoomSteps(for: scrollWheelEventView, axis: axis, flags: event.flags, in: context)
             let restoringModifierFlags = ModifierState.normalize(event.flags)
             if steps > 0, let shortcut = zoomShortcut(deltaSignum > 0) {
@@ -182,12 +196,9 @@ extension ModifierActionsTransformer: EventTransformer {
                 }
             }
             return nil
-        case .pinchZoom:
-            pinchZoomReversed = false
-            return handlePinchZoom(event, reverse: false)
-        case .pinchZoomReversed:
-            pinchZoomReversed = true
-            return handlePinchZoom(event, reverse: true)
+        case .pinchZoom, .pinchZoomReversed:
+            updatePinchZoom(scrollWheelEventView, routingAxis: routingAxis, reverse: action == .pinchZoomReversed)
+            return nil
         }
 
         return event
@@ -221,32 +232,30 @@ extension ModifierActionsTransformer: EventTransformer {
         return zoomSteps.consume(input, mapping: 0, policy: .steps, at: monotonicClock())
     }
 
-    private func handlePinchZoom(_ event: CGEvent, reverse: Bool) -> CGEvent? {
-        guard event.type == .scrollWheel || event.type == .flagsChanged else {
-            return event
+    private func updatePinchZoom(_ view: ScrollWheelEventView, routingAxis: ScrollInput.Axis, reverse: Bool) {
+        let axis = view.modifierAxis
+        let delta = axis == .vertical ? view.deltaYPt : view.deltaXPt
+        guard delta != 0 else {
+            return
         }
-
-        if event.type == .flagsChanged {
-            pinchZoomBegan = false
-            pinchZoomReversed = false
-            GestureEvent(zoomSource: nil, phase: .ended, magnification: 0)?.post(tap: .cgSessionEventTap)
-            os_log("pinch zoom ended", log: Self.log, type: .info)
-            return event
-        }
-
-        if !pinchZoomBegan {
-            GestureEvent(zoomSource: nil, phase: .began, magnification: 0)?.post(tap: .cgSessionEventTap)
-            pinchZoomBegan = true
+        if activePinchAxis == nil {
+            postPinchZoom(.began, 0)
+            activePinchAxis = routingAxis
             os_log("pinch zoom began", log: Self.log, type: .info)
         }
 
-        let scrollWheelEventView = ScrollWheelEventView(event)
-        let direction = reverse ? -1.0 : 1.0
-        let magnification = Double(scrollWheelEventView.deltaYPt) * 0.005 * direction
-        GestureEvent(zoomSource: nil, phase: .changed, magnification: magnification)?.post(tap: .cgSessionEventTap)
+        let magnification = delta * 0.005 * (reverse ? -1 : 1)
+        postPinchZoom(.changed, magnification)
         os_log("pinch zoom changed: magnification=%f", log: Self.log, type: .info, magnification)
+    }
 
-        return nil
+    private func endPinchZoom() {
+        guard activePinchAxis != nil else {
+            return
+        }
+        activePinchAxis = nil
+        postPinchZoom(.ended, 0)
+        os_log("pinch zoom ended", log: Self.log, type: .info)
     }
 }
 
@@ -255,11 +264,12 @@ extension ModifierActionsTransformer: Deactivatable {
         // A reused route must not resume an earlier gesture's zoom progress.
         // Gesture ownership is shared and stays with the momentum tail.
         zoomSteps.discardMovement()
-        if pinchZoomBegan {
-            pinchZoomBegan = false
-            pinchZoomReversed = false
-            GestureEvent(zoomSource: nil, phase: .ended, magnification: 0)?.post(tap: .cgSessionEventTap)
-            os_log("ModifierActionsTransformer is inactive, pinch zoom ended", log: Self.log, type: .info)
-        }
+        endPinchZoom()
+    }
+}
+
+private extension ScrollWheelEventView {
+    var modifierAxis: ScrollInput.Axis {
+        deltaYSignum != 0 ? .vertical : .horizontal
     }
 }
