@@ -11,9 +11,14 @@ final class PointerSpeedModifierTransformer: EventTransformer, Deactivatable {
     private let constrain: (CGPoint, CGPoint) -> CGPoint
     private let pointerInput: (CGEvent) -> CGPoint?
     private let warpPointer: (CGPoint) -> Void
-    private var lastTarget: CGPoint?
-    private var lastTimestamp: CGEventTimestamp = 0
-    private var remainder = CGPoint.zero
+    private struct Motion {
+        var lastTarget: CGPoint?
+        var lastTimestamp: CGEventTimestamp = 0
+        var remainder = CGPoint.zero
+    }
+
+    private var live = Motion()
+    private var replay = Motion()
 
     init(
         modifier: Scheme.Pointer.SpeedModifier,
@@ -57,8 +62,17 @@ final class PointerSpeedModifierTransformer: EventTransformer, Deactivatable {
               !event.isLinearMouseSyntheticEvent else {
             return event
         }
+        let deferred = context.isDeferredReplay
+        var motion = deferred ? replay : live
+        defer {
+            if deferred {
+                replay = motion
+            } else {
+                live = motion
+            }
+        }
         guard (context.physicalModifierFlags ?? event.flags).contains(flag) else {
-            deactivate()
+            motion = Motion()
             return event
         }
         guard event.type.isPointerMotion else {
@@ -69,48 +83,55 @@ final class PointerSpeedModifierTransformer: EventTransformer, Deactivatable {
         var dx = event.getDoubleValueField(.mouseEventDeltaX)
         var dy = event.getDoubleValueField(.mouseEventDeltaY)
         guard dx.isFinite, dy.isFinite else {
-            deactivate()
+            motion = Motion()
             return event
         }
-        let elapsed = event.timestamp &- lastTimestamp
-        let inBurst = lastTarget != nil && elapsed < 100_000_000
+        let elapsed = event.timestamp &- motion.lastTimestamp
+        let inBurst = motion.lastTarget != nil && elapsed < 100_000_000
         var gain = scale
         if scale > 1 {
             guard let input = pointerInput(event), input.x.isFinite, input.y.isFinite else {
-                deactivate()
+                motion = Motion()
                 return event
             }
-            // Preserve the system tracking curve for small movements. Never amplify a
-            // correction beyond the physical report, or against the device direction.
+            // The first report after a pause has no previous warp to feed back. Keep
+            // native tracking acceleration even if it exceeds the HID delta. Only
+            // bound subsequent live reports that may include our own correction.
             func bounded(_ delta: Double, by physical: Double) -> Double {
                 guard delta.sign == physical.sign else {
                     return 0
+                }
+                guard inBurst, !deferred else {
+                    return delta
                 }
                 return delta.sign == .minus ? -min(-delta, -physical) : min(delta, physical)
             }
             dx = bounded(dx, by: input.x)
             dy = bounded(dy, by: input.y)
-            // A new burst has no measured interval. Start at a nominal 125 Hz.
-            let seconds = inBurst && elapsed > 0 ? max(0.001, Double(elapsed) / 1e9) : 0.008
+            // Preserve sub-millisecond report intervals. Only a new burst or a
+            // duplicate timestamp lacks a usable interval.
+            let seconds = inBurst && elapsed > 0 ? Double(elapsed) / 1e9 : 0.008
             gain = Self.movementScale(maximum: scale, speed: hypot(dx, dy) / seconds)
         }
         // Carry the subpixel error so even one-point movements eventually move the cursor.
-        let x = dx * gain + remainder.x
-        let y = dy * gain + remainder.y
+        let x = dx * gain + motion.remainder.x
+        let y = dy * gain + motion.remainder.y
         let scaledX = x.rounded(.toNearestOrEven)
         let scaledY = y.rounded(.toNearestOrEven)
-        remainder = CGPoint(x: x - scaledX, y: y - scaledY)
+        motion.remainder = CGPoint(x: x - scaledX, y: y - scaledY)
 
         // Several HID events can be queued before WindowServer applies the first warp.
         // Integrate from our last target within a burst, then re-anchor after a pause.
         // The HID tap sees the cursor origin, before this movement is applied.
-        let start = inBurst ? lastTarget ?? original : original
+        let start = inBurst ? motion.lastTarget ?? original : original
         let proposed = CGPoint(x: start.x + scaledX, y: start.y + scaledY)
         let target = constrain(proposed, start)
         // Changing the CGEvent alone does not move the system cursor.
-        lastTimestamp = event.timestamp
-        lastTarget = target
-        warpPointer(target)
+        motion.lastTimestamp = event.timestamp
+        motion.lastTarget = target
+        if !deferred {
+            warpPointer(target)
+        }
         event.location = target
         event.setDoubleValueField(.mouseEventDeltaX, value: target.x - start.x)
         event.setDoubleValueField(.mouseEventDeltaY, value: target.y - start.y)
@@ -118,7 +139,7 @@ final class PointerSpeedModifierTransformer: EventTransformer, Deactivatable {
     }
 
     func deactivate() {
-        lastTarget = nil
-        remainder = .zero
+        live = Motion()
+        replay = Motion()
     }
 }

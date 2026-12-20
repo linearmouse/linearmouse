@@ -9,6 +9,8 @@ struct EventTransformerContext {
     var device: Device?
     /// Preserve the input flags through remapping and deferred replay.
     var physicalModifierFlags: CGEventFlags?
+    /// Buffered events resume at their historical location after live input has moved on.
+    var isDeferredReplay = false
     var deferredEventSink: ((CGEvent) -> Void)?
     /// Reconcile route ownership after a timer resumes a suspended pipeline.
     var didTransformDeferredEvent: (() -> Void)?
@@ -118,7 +120,9 @@ extension [EventTransformer]: EventTransformer {
                 let remainingTransformers = Array(dropFirst(index + 1))
                 transformerContext.deferredEventSink = { [context] deferredEvent in
                     defer { context.didTransformDeferredEvent?() }
-                    if let transformedEvent = remainingTransformers.transform(deferredEvent, in: context) {
+                    var replayContext = context
+                    replayContext.isDeferredReplay = true
+                    if let transformedEvent = remainingTransformers.transform(deferredEvent, in: replayContext) {
                         finalSink(transformedEvent)
                     }
                 }

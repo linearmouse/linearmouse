@@ -470,7 +470,7 @@ declare namespace Scheme {
       key: Buttons.Mapping.Modifier;
 
       /**
-       * @description A multiplier below 1 slows the pointer down. A multiplier above 1 speeds it up.
+       * @description Values below 1 apply a fixed slowdown. At 1, tracking stays unchanged. Values above 1 set the maximum multiplier for progressive acceleration. Slow movements stay near normal speed and faster movements approach the maximum. Acceleration requires a device pointer report. If unavailable, the event passes through unchanged.
        * @minimum 0.05
        * @maximum 4
        */

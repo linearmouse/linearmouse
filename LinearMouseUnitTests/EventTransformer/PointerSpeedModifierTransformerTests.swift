@@ -63,6 +63,42 @@ final class PointerSpeedModifierTransformerTests: XCTestCase {
         XCTAssertEqual(transformer.transform(slow, in: context)?.location.x, 102)
     }
 
+    func testHighReportingRatesUseTheMeasuredInterval() throws {
+        for interval: UInt64 in [1_000_000, 500_000, 250_000, 125_000] {
+            let transformer = PointerSpeedModifierTransformer(
+                modifier: .init(key: .option, scale: 4),
+                warpPointer: { _ in },
+                pointerInput: Self.testMovement
+            ) { point, _ in point }
+            // 8,000 points/s at each rate. Start with no movement to initialize the clock.
+            let start = try movement(dx: 0, dy: 0)
+            start.timestamp = 10_000_000
+            _ = transformer.transform(start, in: context)
+            let dx = Double(interval) / 125_000
+            let event = try movement(dx: dx, dy: 0)
+            event.timestamp = start.timestamp + interval
+            let result = try XCTUnwrap(transformer.transform(event, in: context))
+            XCTAssertEqual(result.getDoubleValueField(.mouseEventDeltaX), dx * 4)
+        }
+    }
+
+    func testFirstAcceleratedReportKeepsNativeTrackingAfterReleaseOrPause() throws {
+        let transformer = PointerSpeedModifierTransformer(
+            modifier: .init(key: .option, scale: 2),
+            warpPointer: { _ in },
+            pointerInput: { _ in CGPoint(x: 5, y: 0) }
+        ) { point, _ in point }
+        for timestamp: UInt64 in [1, 200_000_001, 201_000_001] {
+            let event = try movement(dx: 20, dy: 0)
+            event.timestamp = timestamp
+            let result = try XCTUnwrap(transformer.transform(event, in: context))
+            XCTAssertGreaterThanOrEqual(result.getDoubleValueField(.mouseEventDeltaX), 20)
+            if timestamp == 200_000_001 {
+                _ = try transformer.transform(movement(.flagsChanged, flags: []), in: context)
+            }
+        }
+    }
+
     func testAccelerationDoesNotAmplifyPreviousCursorCorrections() throws {
         var targets: [CGPoint] = []
         var report = CGPoint(x: 1, y: -1)
@@ -134,11 +170,14 @@ final class PointerSpeedModifierTransformerTests: XCTestCase {
         final class BufferedDrag: EventTransformer {
             var replay: (() -> Void)?
 
-            func needsDeferredEventContinuation(for _: CGEvent) -> Bool {
-                true
+            func needsDeferredEventContinuation(for event: CGEvent) -> Bool {
+                event.type == .otherMouseDragged
             }
 
             func transform(_ event: CGEvent, in context: EventTransformerContext) -> CGEvent? {
+                guard event.type == .otherMouseDragged else {
+                    return event
+                }
                 event.type = .leftMouseDragged
                 event.flags = []
                 replay = { context.deferredEventSink?(event) }
@@ -147,17 +186,30 @@ final class PointerSpeedModifierTransformerTests: XCTestCase {
         }
 
         let buffer = BufferedDrag()
+        var targets: [CGPoint] = []
         let pipeline: [EventTransformer] = [
             buffer,
-            PointerSpeedModifierTransformer(modifier: .init(key: .option, scale: 0.25), warpPointer: { _ in
-            }) { point, _ in point }
+            PointerSpeedModifierTransformer(
+                modifier: .init(key: .option, scale: 0.25),
+                warpPointer: { targets.append($0) }
+            ) { point, _ in point }
         ]
         var replayed: CGEvent?
         let resolution = EventTransformerResolution(transformer: pipeline, context: context)
         let drag = try movement(.otherMouseDragged, dx: 8, dy: 0)
         XCTAssertNil(resolution.transform(drag) { replayed = $0 })
         XCTAssertNil(replayed)
+        _ = try resolution.transform(movement(.flagsChanged, flags: []))
+        let live = try movement(dx: 8, dy: 0)
+        live.location = CGPoint(x: 400, y: 300)
+        live.timestamp = drag.timestamp + 1_000_000
+        _ = resolution.transform(live)
         buffer.replay?()
+        XCTAssertEqual(targets, [CGPoint(x: 402, y: 300)])
+        let next = try movement(dx: 8, dy: 0)
+        next.timestamp = live.timestamp + 1_000_000
+        _ = resolution.transform(next)
+        XCTAssertEqual(targets.last, CGPoint(x: 404, y: 300))
         let result = try XCTUnwrap(replayed)
         XCTAssertEqual(result.flags, [])
         XCTAssertEqual(result.location, CGPoint(x: 102, y: 100))
