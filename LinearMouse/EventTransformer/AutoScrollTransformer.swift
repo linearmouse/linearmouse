@@ -44,7 +44,7 @@ final class AutoScrollTransformer {
 
     private struct DeferredEvent {
         var event: CGEvent
-        var sink: (CGEvent) -> Void
+        var sink: EventTransformerContext.Continuation
     }
 
     private enum PendingActivationStrategy {
@@ -392,7 +392,7 @@ extension AutoScrollTransformer: EventTransformer {
     private func deferredEvent(_ event: CGEvent, in context: EventTransformerContext) -> DeferredEvent {
         .init(
             event: event.copy() ?? event,
-            sink: context.deferredEventSink ?? fallbackEventSink
+            sink: context.continuation(fallback: fallbackEventSink)
         )
     }
 
@@ -444,8 +444,10 @@ extension AutoScrollTransformer: EventTransformer {
         if let finalEvent {
             events.append(finalEvent)
         }
+        // Share fractional pointer movement only within this pending activation.
+        let batch = EventTransformerContext.ReplayBatch()
         for event in events {
-            event.sink(event.event)
+            event.sink(event.event, batch)
         }
     }
 
