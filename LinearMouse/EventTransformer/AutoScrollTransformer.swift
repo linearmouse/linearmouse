@@ -161,7 +161,11 @@ extension AutoScrollTransformer: EventTransformer {
     func transform(_ event: CGEvent, in context: EventTransformerContext) -> CGEvent? {
         guard !SettingsState.shared.recording else {
             if case .pending = state {
-                replayPendingActivation(including: deferredEvent(event, in: context))
+                // Drain older input first, then resume the event that started recording
+                // as live input. A replay token would suppress its cursor correction.
+                let current = deferredEvent(event, in: context)
+                replayPendingActivation()
+                current.sink(current.event, nil)
                 return nil
             }
 

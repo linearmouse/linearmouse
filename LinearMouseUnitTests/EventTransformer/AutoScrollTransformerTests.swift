@@ -612,6 +612,35 @@ final class AutoScrollTransformerTests: XCTestCase {
         XCTAssertFalse(transformer.isAutoscrollActive)
     }
 
+    func testRecordingFlushReplaysBufferedDragsButMovesCursorForCurrentDrag() throws {
+        let autoScroll = pressableElementTransformer { _ in XCTFail("Expected downstream delivery") }
+        var warps = [CGPoint]()
+        let speed = PointerSpeedModifierTransformer(
+            modifier: .init(key: .option, scale: 0.25),
+            warpPointer: { warps.append($0) }
+        ) { point, _ in point }
+        let pipeline: [EventTransformer] = [autoScroll, speed]
+        var delivered = [CGEvent]()
+        let context = EventTransformerContext(device: nil) { delivered.append($0) }
+        let down = try mouseEvent(type: .otherMouseDown, location: CGPoint(x: 100, y: 100))
+        down.flags = []
+        XCTAssertNil(pipeline.transform(down, in: context))
+
+        func drag(at x: CGFloat) throws {
+            let event = try mouseEvent(type: .otherMouseDragged, location: CGPoint(x: x, y: 100))
+            event.flags = .maskAlternate
+            event.setIntegerValueField(.mouseEventDeltaX, value: 4)
+            XCTAssertNil(pipeline.transform(event, in: context))
+        }
+        try drag(at: 104)
+        XCTAssertTrue(delivered.isEmpty)
+        SettingsState.shared.beginButtonMappingRecording(sessionID: UUID())
+        try drag(at: 108)
+        XCTAssertEqual(delivered.map(\.type), [.otherMouseDown, .otherMouseDragged, .otherMouseDragged])
+        XCTAssertEqual(delivered.map(\.location.x), [100, 105, 109])
+        XCTAssertEqual(warps, [CGPoint(x: 109, y: 100)])
+    }
+
     func testFallbackAccumulatesFractionalDragsOnlyWithinOneReplay() throws {
         let autoScroll = pressableElementTransformer { _ in XCTFail("Expected downstream replay") }
         let speed = PointerSpeedModifierTransformer(

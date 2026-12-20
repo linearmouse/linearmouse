@@ -1550,6 +1550,59 @@ final class EventTransformerManagerTests: XCTestCase {
         XCTAssertFalse(initialTransformer.hasActiveInteraction)
     }
 
+    func testOwnedDragKeepsButtonRemapButUsesCurrentPointerSpeed() throws {
+        let mapping = Scheme.Buttons.Mapping(
+            trigger: .init(input: .button(.mouse(4))),
+            outcomes: .init(press: .init(action: .arg0(.mouseButtonLeft), behavior: .remap))
+        )
+        var scheme = Scheme(buttons: .init(mappings: [mapping]))
+        scheme.pointer.speedModifier = .value(.init(key: .option, scale: 0.25))
+        ConfigurationState.shared.configuration = .init(schemes: [scheme])
+        let manager = makeManager()
+        let button = try XCTUnwrap(CGMouseButton(rawValue: 4))
+
+        func send(_ type: CGEventType, source: pid_t? = nil) throws -> CGEvent {
+            let event = try mouseEvent(type: type, button: button, location: CGPoint(x: 100, y: 100))
+            event.flags = type == .otherMouseDragged ? .maskAlternate : []
+            event.setDoubleValueField(.mouseEventDeltaX, value: 8)
+            return try XCTUnwrap(manager.resolve(
+                withCGEvent: event,
+                withSourcePid: source,
+                withTargetPid: nil,
+                withMouseLocationPid: nil,
+                withDisplay: nil
+            )
+            .transform(event) { _ in })
+        }
+
+        XCTAssertEqual(try send(.otherMouseDown).type, .leftMouseDown)
+        XCTAssertEqual(try send(.otherMouseDragged).getDoubleValueField(.mouseEventDeltaX), 2)
+        warpedPositions.removeAll()
+
+        let previousBypass = manager.bypassEventsFromOtherApplications
+        manager.bypassEventsFromOtherApplications = true
+        defer { manager.bypassEventsFromOtherApplications = previousBypass }
+        let bypassed = try send(.otherMouseDragged, source: getpid())
+        XCTAssertEqual(bypassed.type, .leftMouseDragged)
+        XCTAssertEqual(bypassed.getDoubleValueField(.mouseEventDeltaX), 8)
+        XCTAssertTrue(warpedPositions.isEmpty)
+
+        ConfigurationState.shared.configuration = .init()
+        let unscaled = try send(.otherMouseDragged)
+        XCTAssertEqual(unscaled.type, .leftMouseDragged)
+        XCTAssertEqual(unscaled.getDoubleValueField(.mouseEventDeltaX), 8)
+        XCTAssertTrue(warpedPositions.isEmpty)
+
+        var replacement = Scheme()
+        replacement.pointer.speedModifier = .value(.init(key: .option, scale: 0.5))
+        ConfigurationState.shared.configuration = .init(schemes: [replacement])
+        let rescaled = try send(.otherMouseDragged)
+        XCTAssertEqual(rescaled.type, .leftMouseDragged)
+        XCTAssertEqual(rescaled.getDoubleValueField(.mouseEventDeltaX), 4)
+        XCTAssertEqual(warpedPositions.count, 1)
+        XCTAssertEqual(try send(.otherMouseUp).type, .leftMouseUp)
+    }
+
     func testConfigurationReloadLetsMouseInteractionDrainBeforeUsingNewMapping() throws {
         let originalMapping = Scheme.Buttons.Mapping(
             trigger: .init(input: .button(.mouse(4))),

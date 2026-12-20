@@ -15,18 +15,39 @@ class EventTransformerManager {
 
     private final class TransformerRoute {
         let id = UUID()
-        let transformer: EventTransformer
+        private let stages: [EventTransformer]
+        var transformer: EventTransformer {
+            stages
+        }
+
         let autoScroll: AutoScrollTransformer?
         let autoScrollConfiguration: AutoScrollConfiguration?
 
         init(
-            transformer: EventTransformer,
+            transformer: [EventTransformer],
             autoScroll: AutoScrollTransformer?,
             autoScrollConfiguration: AutoScrollConfiguration?
         ) {
-            self.transformer = transformer
+            stages = transformer
             self.autoScroll = autoScroll
             self.autoScrollConfiguration = autoScrollConfiguration
+        }
+
+        /// Button identity stays with the press, but the final speed stage follows
+        /// the current scheme. Bypassed sources only need the original button handling.
+        func buttonStream(using current: TransformerRoute?) -> EventTransformer {
+            guard self !== current else {
+                return stages
+            }
+            let speed = current?.stages.last as? PointerSpeedModifierTransformer
+            var stream = stages
+            if stream.last is PointerSpeedModifierTransformer {
+                stream.removeLast()
+            }
+            if let speed {
+                stream.append(speed)
+            }
+            return stream
         }
     }
 
@@ -303,7 +324,7 @@ class EventTransformerManager {
                 // route for this exceptional event so its preprocessing stays
                 // identical to the accepted press.
                 return drainingResolution(
-                    transformer: interaction.route.transformer,
+                    transformer: interaction.route.buttonStream(using: nil),
                     interaction: interaction,
                     selection: effectiveSelection,
                     mouseButtonTransition: mouseButtonTransition
@@ -322,7 +343,7 @@ class EventTransformerManager {
             if let (_, interaction) = activeInteraction,
                interactionOwnsContinuation(cgEvent, interaction: interaction) {
                 return drainingResolution(
-                    transformer: interaction.route.transformer,
+                    transformer: interaction.route.buttonStream(using: nil),
                     interaction: interaction,
                     selection: effectiveSelection,
                     mouseButtonTransition: mouseButtonTransition
@@ -352,7 +373,7 @@ class EventTransformerManager {
                 // button identities. Newly pressed, unclaimed buttons are pinned
                 // here as well so their pass-through down/up pair stays balanced.
                 return drainingResolution(
-                    transformer: interaction.route.transformer,
+                    transformer: interaction.route.buttonStream(using: route),
                     interaction: interaction,
                     selection: effectiveSelection,
                     mouseButtonTransition: mouseButtonTransition
@@ -1087,7 +1108,7 @@ class EventTransformerManager {
             eventTransformer.append(PointerRedirectsToScrollTransformer(redirect: redirectPointerToScroll))
         }
 
-        // Gesture recognition and pointer-to-scroll must see physical movement.
+        // Keep speed last so pinned button streams can use the current scheme’s speed stage.
         if let modifier = scheme.pointer.activeSpeedModifier {
             eventTransformer.append(PointerSpeedModifierTransformer(modifier: modifier, warpPointer: warpPointer))
         }
