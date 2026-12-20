@@ -26,7 +26,7 @@ class ModifierActionsTransformer {
     private let keySimulator: KeySimulating
     private let smoothing: SmoothedScrollingTransformer?
     // A held speed modifier can span pauses longer than a scroll gesture.
-    private let slowedLines = ScrollMovementAccumulator(expiresAfterInactivity: false)
+    private var wheelRemainders: [ScrollInput.Axis: WheelRemainder] = [:]
     private let zoomSteps: ScrollActionRecognizer
     private let highResolutionWheelMultiplier: (EventTransformerContext) -> Int?
     private let monotonicClock: () -> UInt64
@@ -79,7 +79,7 @@ extension ModifierActionsTransformer: EventTransformer {
 
         guard event.type == .scrollWheel else {
             if event.type == .flagsChanged {
-                slowedLines.discard()
+                wheelRemainders.removeAll()
             }
             return event
         }
@@ -100,7 +100,7 @@ extension ModifierActionsTransformer: EventTransformer {
         if slowdown < 1 {
             return slowWheel(output, factor: slowdown, flags: flags)
         }
-        slowedLines.discard()
+        wheelRemainders.removeAll()
         return output
     }
 
@@ -159,25 +159,53 @@ extension ModifierActionsTransformer: EventTransformer {
         return event
     }
 
-    /// A single line scaled by 0.5 would otherwise round back to one on every tick.
-    /// Carry fractional lines across ticks and keep the wheel's other representations
-    /// in sync so that clients cannot recover a suppressed tick from another field.
+    /// Each column of ScrollWheelEventView.matrixValue contains lines, fixed-point lines,
+    /// points and HID movement. Their ratios can change from tick to tick after speed adjustment.
+    private struct WheelRemainder {
+        let flags: CGEventFlags
+        let direction: FloatingPointSign
+        var pending = SIMD4<Double>.zero
+
+        mutating func consume(_ tick: SIMD4<Double>) -> SIMD4<Double> {
+            pending += tick
+            let lines = floor(abs(pending.x) + 1e-9)
+            guard lines >= 1 else {
+                return .zero
+            }
+
+            // Only the last tick can straddle the whole-line boundary. Keep its unused
+            // share and carry rounding error at the precision of the Core Graphics fields.
+            let remainder = max(0, abs(pending.x) - lines)
+            var output = pending - tick * (remainder / abs(tick.x))
+            output.x = direction == .minus ? -lines : lines
+            output.y = (output.y * 65_536).rounded() / 65_536
+            output.z = output.z.rounded()
+            pending -= output
+            return output
+        }
+    }
+
     private func slowWheel(_ event: CGEvent, factor: Double, flags: CGEventFlags) -> CGEvent? {
         let view = ScrollWheelEventView(event)
-        let now = monotonicClock()
-        func scale(_ delta: Int64, axis: ScrollInput.Axis) -> Double {
-            guard delta != 0 else {
-                return factor
+        func scale(_ input: SIMD4<Double>, axis: ScrollInput.Axis) -> SIMD4<Double> {
+            let tick = input * factor
+            guard tick.x != 0 else {
+                return tick
             }
-            let lines = slowedLines.consume(
-                .init(axis: axis, delta: Double(delta) * factor, units: .lines),
-                mapping: Int(truncatingIfNeeded: flags.rawValue),
-                at: now
-            )
-            return Double(lines) / abs(Double(delta))
+            var state = WheelRemainder(flags: flags, direction: tick.x.sign)
+            if let previous = wheelRemainders[axis], previous.flags == flags, previous.direction == tick.x.sign {
+                state = previous
+            }
+            let output = state.consume(tick)
+            wheelRemainders[axis] = state
+            return output
         }
 
-        view.scale(factorX: scale(view.deltaX, axis: .horizontal), factorY: scale(view.deltaY, axis: .vertical))
+        let input = view.matrixValue
+        let x = scale(input[0], axis: .horizontal)
+        let y = scale(input[1], axis: .vertical)
+        (view.deltaX, view.deltaXFixedPt, view.deltaXPt, view.ioHidScrollX) = (Int64(x.x), x.y, x.z, x.w)
+        (view.deltaY, view.deltaYFixedPt, view.deltaYPt, view.ioHidScrollY) = (Int64(y.x), y.y, y.z, y.w)
         return view.deltaX == 0 && view.deltaY == 0 && view.deltaXPt == 0 && view.deltaYPt == 0 &&
             view.deltaXFixedPt == 0 && view.deltaYFixedPt == 0 ? nil : event
     }
@@ -296,7 +324,7 @@ extension ModifierActionsTransformer: EventTransformer {
 extension ModifierActionsTransformer: Deactivatable {
     func deactivate() {
         smoothing?.deactivate()
-        slowedLines.discard()
+        wheelRemainders.removeAll()
         // A reused route must not resume an earlier gesture's zoom progress.
         // Gesture ownership is shared and stays with the momentum tail.
         zoomSteps.discardMovement()

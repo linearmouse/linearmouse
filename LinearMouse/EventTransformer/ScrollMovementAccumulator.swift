@@ -18,16 +18,11 @@ final class ScrollMovementAccumulator {
         var threshold: Double
     }
 
-    private let expiresAfterInactivity: Bool
     private var states: [Axis: State] = [:]
-
-    init(expiresAfterInactivity: Bool = true) {
-        self.expiresAfterInactivity = expiresAfterInactivity
-    }
 
     /// Snapshot the remainder for a gesture tail independently of route teardown.
     func snapshot() -> ScrollMovementAccumulator {
-        let copy = ScrollMovementAccumulator(expiresAfterInactivity: expiresAfterInactivity)
+        let copy = ScrollMovementAccumulator()
         copy.states = states
         return copy
     }
@@ -58,7 +53,7 @@ final class ScrollMovementAccumulator {
            previous.units != input.units || previous.hasPhase != input.hasPhase ||
            previous.roundToNearestStep != roundToNearestStep || previous.threshold != threshold ||
            previous.mapping != mapping || previous.direction != direction || now < previous.lastTime ||
-           (expiresAfterInactivity && !input.hasPhase && now - previous.lastTime >
+           (!input.hasPhase && now - previous.lastTime >
                (input.units == .detents ? 1_000_000_000 : 500_000_000)) {
             state = nil
         }

@@ -124,6 +124,44 @@ final class ModifierActionsTransformerTests: XCTestCase {
         XCTAssertEqual(ScrollWheelEventView(horizontal).deltaX, -1)
     }
 
+    func testSlowWheelPreservesAdjustedPointAndFixedPointTotals() throws {
+        let context = EventTransformerContext(device: nil)
+        let adjust = ScrollingAccelerationSpeedAdjustmentTransformer(
+            acceleration: .init(),
+            speed: .init(vertical: 5, horizontal: 5)
+        )
+        let modifiers = Scheme.Scrolling.Modifiers(option: .changeSpeed(scale: 0.5))
+        let slow = ModifierActionsTransformer(
+            modifiers: .init(vertical: modifiers, horizontal: modifiers),
+            zoomShortcut: Self.zoomShortcut
+        )
+
+        // A speed offset turns 1 and 3 lines into 15 and 35 points. Test both orders:
+        // a suppressed tick followed by a larger one, and a partially emitted tick.
+        for ticks: [Int32] in [[1, 3], [3, 1]] {
+            var lines: Int64 = 0
+            var points = 0.0
+            var fixed = 0.0
+            for tick in ticks {
+                let event = try optionWheel(vertical: tick, horizontal: -tick)
+                let adjusted = try XCTUnwrap(adjust.transform(event, in: context))
+                guard let output = slow.transform(adjusted, in: context) else {
+                    continue
+                }
+                let view = ScrollWheelEventView(output)
+                XCTAssertEqual(view.deltaX, -view.deltaY)
+                XCTAssertEqual(view.deltaXPt, -view.deltaYPt)
+                XCTAssertEqual(view.deltaXFixedPt, -view.deltaYFixedPt, accuracy: 0.0001)
+                lines += view.deltaY
+                points += view.deltaYPt
+                fixed += view.deltaYFixedPt
+            }
+            XCTAssertEqual(lines, 2)
+            XCTAssertEqual(points, 25)
+            XCTAssertEqual(fixed, 2.5, accuracy: 0.0001)
+        }
+    }
+
     func testSlowWheelKeepsHalfLinesAcrossPausesWhileOptionIsHeld() throws {
         var now: UInt64 = 0
         let transformer = ModifierActionsTransformer(
