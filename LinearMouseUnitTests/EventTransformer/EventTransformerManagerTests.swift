@@ -1565,14 +1565,14 @@ final class EventTransformerManagerTests: XCTestCase {
             let event = try mouseEvent(type: type, button: button, location: CGPoint(x: 100, y: 100))
             event.flags = type == .otherMouseDragged ? .maskAlternate : []
             event.setDoubleValueField(.mouseEventDeltaX, value: 8)
-            return try XCTUnwrap(manager.resolve(
+            let resolution = manager.resolve(
                 withCGEvent: event,
                 withSourcePid: source,
                 withTargetPid: nil,
                 withMouseLocationPid: nil,
                 withDisplay: nil
             )
-            .transform(event) { _ in })
+            return try XCTUnwrap(resolution.transform(event) { _ in })
         }
 
         XCTAssertEqual(try send(.otherMouseDown).type, .leftMouseDown)
