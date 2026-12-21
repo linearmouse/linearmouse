@@ -10,6 +10,8 @@ final class PointerSpeedModifierTransformer: EventTransformer, Deactivatable {
     private let scale: Double
     private let constrain: (CGPoint, CGPoint) -> CGPoint
     private let pointerInput: (CGEvent) -> CGPoint?
+    private weak var autoScroll: AutoScrollTransformer?
+    private let cursorLocation: () -> CGPoint?
     private let warpPointer: (CGPoint) -> Void
     fileprivate struct Motion {
         var lastTarget: CGPoint?
@@ -24,10 +26,13 @@ final class PointerSpeedModifierTransformer: EventTransformer, Deactivatable {
     }
 
     private var live = Motion()
+    private var observedReplayGeneration: UInt64 = 0
 
     init(
         modifier: Scheme.Pointer.SpeedModifier,
         warpPointer: @escaping (CGPoint) -> Void,
+        autoScroll: AutoScrollTransformer? = nil,
+        cursorLocation: @escaping () -> CGPoint? = { CGEvent(source: nil)?.location },
         pointerInput: @escaping (CGEvent) -> CGPoint? = PointerSpeedModifierTransformer.deviceMovement,
         constrain: @escaping (CGPoint, CGPoint) -> CGPoint = {
             ScreenManager.shared.constrainedPointerLocation($0, from: $1)
@@ -36,6 +41,8 @@ final class PointerSpeedModifierTransformer: EventTransformer, Deactivatable {
         flag = modifier.key.flag
         scale = modifier.effectiveScale
         self.constrain = constrain
+        self.autoScroll = autoScroll
+        self.cursorLocation = cursorLocation
         self.warpPointer = warpPointer
         self.pointerInput = pointerInput
     }
@@ -135,7 +142,16 @@ final class PointerSpeedModifierTransformer: EventTransformer, Deactivatable {
         // Several HID events can be queued before WindowServer applies the first warp.
         // Integrate from our last target within a burst, then re-anchor after a pause.
         // The HID tap sees the cursor origin, before this movement is applied.
-        let start = inBurst ? motion.lastTarget ?? original : original
+        var start = inBurst ? motion.lastTarget ?? original : original
+        if !deferred, let generation = autoScroll?.motionReplayGeneration,
+           generation != observedReplayGeneration {
+            observedReplayGeneration = generation
+            // Reposted drags may have moved the system cursor since this HID event
+            // was queued. Sample once, preserving the live timing and remainder.
+            if inBurst {
+                start = cursorLocation() ?? original
+            }
+        }
         let proposed = CGPoint(x: start.x + scaledX, y: start.y + scaledY)
         let target = constrain(proposed, start)
         // Changing the CGEvent alone does not move the system cursor.

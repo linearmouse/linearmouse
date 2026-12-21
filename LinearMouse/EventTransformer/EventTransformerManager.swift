@@ -1102,7 +1102,11 @@ class EventTransformerManager {
 
         // Keep speed last so pinned button streams can use the current scheme’s speed stage.
         if let modifier = scheme.pointer.activeSpeedModifier {
-            eventTransformer.append(PointerSpeedModifierTransformer(modifier: modifier, warpPointer: warpPointer))
+            eventTransformer.append(PointerSpeedModifierTransformer(
+                modifier: modifier,
+                warpPointer: warpPointer,
+                autoScroll: autoScrollTransformer
+            ))
         }
 
         let route = TransformerRoute(

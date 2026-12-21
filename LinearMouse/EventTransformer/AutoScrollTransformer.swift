@@ -83,6 +83,9 @@ final class AutoScrollTransformer {
         case active(anchor: CGPoint, current: CGPoint, session: Session)
     }
 
+    /// Live pointer stages can outlast a replay, including when its events cross routes.
+    private(set) var motionReplayGeneration: UInt64 = 0
+
     var onPointerMotionRequirementChanged: (() -> Void)?
     var needsPointerMotion: Bool {
         hasPendingActivation || isAutoscrollActive
@@ -450,8 +453,12 @@ extension AutoScrollTransformer: EventTransformer {
         }
         // Share fractional pointer movement only within this pending activation.
         let batch = EventTransformerContext.ReplayBatch()
+        let hasMotion = events.contains(where: \.event.type.isPointerMotion)
         for event in events {
             event.sink(event.event, batch)
+        }
+        if hasMotion {
+            motionReplayGeneration &+= 1
         }
     }
 

@@ -641,6 +641,56 @@ final class AutoScrollTransformerTests: XCTestCase {
         XCTAssertEqual(warps, [CGPoint(x: 109, y: 100)])
     }
 
+    func testLiveMotionResamplesSystemPositionOnceAfterAutoScrollReplay() throws {
+        // The same replay can leave the cursor still or move it before the next HID sample.
+        for offset in [CGPoint(x: 2, y: -1), .zero] {
+            let autoScroll = pressableElementTransformer { _ in XCTFail("Expected downstream replay") }
+            var warps = [CGPoint]()
+            var reads = 0
+            var cursor = CGPoint(x: 100, y: 100)
+            let speed = PointerSpeedModifierTransformer(
+                modifier: .init(key: .option, scale: 0.25),
+                warpPointer: { warps.append($0) },
+                autoScroll: autoScroll,
+                cursorLocation: {
+                    reads += 1
+                    return cursor
+                }
+            ) { point, _ in point }
+            let pipeline: [EventTransformer] = [autoScroll, speed]
+            var replayed = [CGEventType]()
+            let context = EventTransformerContext(device: nil) { replayed.append($0.type) }
+            var timestamp: UInt64 = 0
+            func send(_ type: CGEventType, dx: Int64 = 0, dy: Int64 = 0) throws -> CGEvent? {
+                let event = try mouseEvent(type: type, location: CGPoint(x: 100, y: 100))
+                timestamp += 1_000_000
+                event.timestamp = timestamp
+                event.flags = type == .otherMouseDown ? [] : .maskAlternate
+                event.setIntegerValueField(.mouseEventDeltaX, value: dx)
+                event.setIntegerValueField(.mouseEventDeltaY, value: dy)
+                return pipeline.transform(event, in: context)
+            }
+
+            _ = try send(.mouseMoved, dx: 1)
+            XCTAssertNil(try send(.otherMouseDown))
+            XCTAssertNil(try send(.otherMouseDragged, dx: 8, dy: -4))
+            XCTAssertNil(try send(.otherMouseUp))
+            XCTAssertEqual(replayed, [.otherMouseDown, .otherMouseDragged, .otherMouseUp])
+            XCTAssertEqual(warps, [cursor])
+            XCTAssertEqual(reads, 0)
+
+            cursor = CGPoint(x: 100 + offset.x, y: 100 + offset.y)
+            let resumed = try XCTUnwrap(send(.mouseMoved))
+            XCTAssertEqual(resumed.location, cursor)
+            XCTAssertEqual(resumed.getIntegerValueField(.mouseEventDeltaX), 0)
+            XCTAssertEqual(warps.last, cursor)
+            // Keep the pre-replay quarter point. A queued event still has the old origin.
+            let next = try XCTUnwrap(send(.mouseMoved, dx: 2))
+            XCTAssertEqual(next.location.x, cursor.x + 1)
+            XCTAssertEqual(reads, 1)
+        }
+    }
+
     func testFallbackAccumulatesFractionalDragsOnlyWithinOneReplay() throws {
         let autoScroll = pressableElementTransformer { _ in XCTFail("Expected downstream replay") }
         let speed = PointerSpeedModifierTransformer(
