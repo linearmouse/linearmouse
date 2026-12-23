@@ -45,6 +45,14 @@ final class ConfigurationDiffTests: XCTestCase {
         scheme.pointer.redirectsToScroll = true
         XCTAssertTrue(diff(Scheme(), scheme).affectsEventTransformers)
         XCTAssertTrue(diff(Scheme(), scheme).affectsFocusFollowsMouse)
+
+        var previous = Scheme()
+        previous.pointer.redirectsToScroll = true
+        previous.pointer.redirectsToScrollTrigger = .init(input: .button(.mouse(3)))
+        var updated = previous
+        updated.pointer.redirectsToScrollTriggerMode = .toggle
+        XCTAssertTrue(diff(previous, updated).affectsEventTransformers)
+        XCTAssertFalse(diff(previous, updated).affectsFocusFollowsMouse)
     }
 
     func testExplicitFalseOverrideMustNotBeNormalizedAwayBeforeMerging() {
