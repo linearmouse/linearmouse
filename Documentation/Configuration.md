@@ -1062,6 +1062,18 @@ Example usage:
 
 ## Pointer settings
 
+### Pointer speed modifier
+
+Hold the key in `pointer.speedModifier.key` to change pointer speed during movement and drags.
+For example, `"speedModifier": { "key": "option", "scale": 0.25 }` inside `pointer` gives
+quarter-speed movement while Option is held. Values above 1 set the maximum gain for progressive
+acceleration. Use `"speedModifier": "unset"` to disable an inherited setting.
+
+> **Downgrading:** Back up your active `linearmouse.json` before opening it in a version that
+> predates `pointer.speedModifier`. An older version can read the file but may drop this field,
+> including an explicit `"unset"`, when it saves settings or migrates legacy gestures at startup.
+> After upgrading again, quit LinearMouse and restore the missing entries from your backup.
+
 ### Redirects to scroll
 
 The `redirectsToScroll` property allows you to redirect pointer movements to scroll events. This is useful for scenarios where you want mouse movements to control scrolling instead of cursor positioning.

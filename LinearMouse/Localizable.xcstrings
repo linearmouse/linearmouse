@@ -34413,6 +34413,16 @@
         }
       }
     },
+    "Hold to change pointer speed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住修饰键更改指针速度"
+          }
+        }
+      }
+    },
     "Hold to scroll" : {
       "comment" : "Autoscroll mode label. The trigger must stay held down while moving to scroll.",
       "localizations" : {

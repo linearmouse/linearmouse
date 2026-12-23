@@ -35,7 +35,7 @@ final class ButtonMappingTransformer: EventTransformer {
 
     private struct DeferredEvent {
         var event: CGEvent
-        var sink: (CGEvent) -> Void
+        var sink: EventTransformerContext.Continuation
     }
 
     private struct SyntheticClickRequest {
@@ -364,7 +364,7 @@ final class ButtonMappingTransformer: EventTransformer {
         let forwardedEvent: DeferredEvent? = if output.forwardsCapturedEvent {
             .init(
                 event: event.copy() ?? event,
-                sink: context.deferredEventSink ?? fallbackEventSink
+                sink: context.continuation(fallback: fallbackEventSink)
             )
         } else {
             nil
@@ -373,13 +373,13 @@ final class ButtonMappingTransformer: EventTransformer {
         if output.consumesEvent, output.buffersEvent, canBuffer, forwardedEvent == nil {
             recognition.lane?.bufferedEvents.append(.init(
                 event: event.copy() ?? event,
-                sink: context.deferredEventSink ?? fallbackEventSink
+                sink: context.continuation(fallback: fallbackEventSink)
             ))
         }
 
         process(output, in: recognition.lane)
         if let forwardedEvent {
-            forwardedEvent.sink(forwardedEvent.event)
+            forwardedEvent.sink(forwardedEvent.event, nil)
         }
         pruneRecognitionLanes()
         scheduleNextDeadline()
@@ -602,8 +602,9 @@ final class ButtonMappingTransformer: EventTransformer {
             if let request = syntheticClickRequest(from: events) {
                 replaySyntheticClick(request)
             } else {
+                let batch = EventTransformerContext.ReplayBatch()
                 for deferredEvent in events {
-                    deferredEvent.sink(deferredEvent.event)
+                    deferredEvent.sink(deferredEvent.event, batch)
                 }
             }
         } else if output.discardsBufferedEvents {
@@ -718,9 +719,10 @@ final class ButtonMappingTransformer: EventTransformer {
     private func replayBufferedEvents(in lane: RecognitionLane?, remappingTo target: CGMouseButton) {
         let events = lane?.bufferedEvents ?? []
         lane?.bufferedEvents.removeAll()
+        let batch = EventTransformerContext.ReplayBatch()
         for deferredEvent in events {
             remapMouseEvent(deferredEvent.event, to: target)
-            deferredEvent.sink(deferredEvent.event)
+            deferredEvent.sink(deferredEvent.event, batch)
         }
     }
 

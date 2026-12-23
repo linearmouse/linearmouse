@@ -612,6 +612,125 @@ final class AutoScrollTransformerTests: XCTestCase {
         XCTAssertFalse(transformer.isAutoscrollActive)
     }
 
+    func testRecordingFlushReplaysBufferedDragsButMovesCursorForCurrentDrag() throws {
+        let autoScroll = pressableElementTransformer { _ in XCTFail("Expected downstream delivery") }
+        var warps = [CGPoint]()
+        let speed = PointerSpeedModifierTransformer(
+            modifier: .init(key: .option, scale: 0.25),
+            warpPointer: { warps.append($0) }
+        ) { point, _ in point }
+        let pipeline: [EventTransformer] = [autoScroll, speed]
+        var delivered = [CGEvent]()
+        let context = EventTransformerContext(device: nil) { delivered.append($0) }
+        let down = try mouseEvent(type: .otherMouseDown, location: CGPoint(x: 100, y: 100))
+        down.flags = []
+        XCTAssertNil(pipeline.transform(down, in: context))
+
+        func drag(at x: CGFloat) throws {
+            let event = try mouseEvent(type: .otherMouseDragged, location: CGPoint(x: x, y: 100))
+            event.flags = .maskAlternate
+            event.setIntegerValueField(.mouseEventDeltaX, value: 4)
+            XCTAssertNil(pipeline.transform(event, in: context))
+        }
+        try drag(at: 104)
+        XCTAssertTrue(delivered.isEmpty)
+        SettingsState.shared.beginButtonMappingRecording(sessionID: UUID())
+        try drag(at: 108)
+        XCTAssertEqual(delivered.map(\.type), [.otherMouseDown, .otherMouseDragged, .otherMouseDragged])
+        XCTAssertEqual(delivered.map(\.location.x), [100, 105, 109])
+        XCTAssertEqual(warps, [CGPoint(x: 109, y: 100)])
+    }
+
+    func testLiveMotionResamplesSystemPositionOnceAfterAutoScrollReplay() throws {
+        // The same replay can leave the cursor still or move it before the next HID sample.
+        for offset in [CGPoint(x: 2, y: -1), .zero] {
+            let autoScroll = pressableElementTransformer { _ in XCTFail("Expected downstream replay") }
+            var warps = [CGPoint]()
+            var reads = 0
+            var cursor = CGPoint(x: 100, y: 100)
+            let speed = PointerSpeedModifierTransformer(
+                modifier: .init(key: .option, scale: 0.25),
+                warpPointer: { warps.append($0) },
+                autoScroll: autoScroll,
+                cursorLocation: {
+                    reads += 1
+                    return cursor
+                }
+            ) { point, _ in point }
+            let pipeline: [EventTransformer] = [autoScroll, speed]
+            var replayed = [CGEventType]()
+            let context = EventTransformerContext(device: nil) { replayed.append($0.type) }
+            var timestamp: UInt64 = 0
+            func send(_ type: CGEventType, dx: Int64 = 0, dy: Int64 = 0) throws -> CGEvent? {
+                let event = try mouseEvent(type: type, location: CGPoint(x: 100, y: 100))
+                timestamp += 1_000_000
+                event.timestamp = timestamp
+                event.flags = type == .otherMouseDown ? [] : .maskAlternate
+                event.setIntegerValueField(.mouseEventDeltaX, value: dx)
+                event.setIntegerValueField(.mouseEventDeltaY, value: dy)
+                return pipeline.transform(event, in: context)
+            }
+
+            _ = try send(.mouseMoved, dx: 1)
+            XCTAssertNil(try send(.otherMouseDown))
+            XCTAssertNil(try send(.otherMouseDragged, dx: 8, dy: -4))
+            XCTAssertNil(try send(.otherMouseUp))
+            XCTAssertEqual(replayed, [.otherMouseDown, .otherMouseDragged, .otherMouseUp])
+            XCTAssertEqual(warps, [cursor])
+            XCTAssertEqual(reads, 0)
+
+            cursor = CGPoint(x: 100 + offset.x, y: 100 + offset.y)
+            let resumed = try XCTUnwrap(send(.mouseMoved))
+            XCTAssertEqual(resumed.location, cursor)
+            XCTAssertEqual(resumed.getIntegerValueField(.mouseEventDeltaX), 0)
+            XCTAssertEqual(warps.last, cursor)
+            // Keep the pre-replay quarter point. A queued event still has the old origin.
+            let next = try XCTUnwrap(send(.mouseMoved, dx: 2))
+            XCTAssertEqual(next.location.x, cursor.x + 1)
+            XCTAssertEqual(reads, 1)
+        }
+    }
+
+    func testFallbackAccumulatesFractionalDragsOnlyWithinOneReplay() throws {
+        let autoScroll = pressableElementTransformer { _ in XCTFail("Expected downstream replay") }
+        let speed = PointerSpeedModifierTransformer(
+            modifier: .init(key: .option, scale: 0.25),
+            warpPointer: { _ in XCTFail("Replayed drags must not move the live cursor") }
+        ) { point, _ in point }
+        let pipeline: [EventTransformer] = [autoScroll, speed]
+        var deltas = [Int64]()
+        let context = EventTransformerContext(device: nil) { event in
+            if event.type == .otherMouseDragged {
+                deltas.append(event.getIntegerValueField(.mouseEventDeltaX))
+            }
+        }
+
+        func replay(_ count: Int) throws -> [Int64] {
+            deltas.removeAll()
+            let anchor = CGPoint(x: 100, y: 100)
+            let down = try mouseEvent(type: .otherMouseDown, location: anchor)
+            down.flags = []
+            XCTAssertNil(pipeline.transform(down, in: context))
+            for index in 1 ... count {
+                let location = CGPoint(x: anchor.x + CGFloat(index), y: anchor.y)
+                let drag = try mouseEvent(type: .otherMouseDragged, location: location)
+                drag.flags = .maskAlternate
+                drag.setIntegerValueField(.mouseEventDeltaX, value: 1)
+                XCTAssertNil(pipeline.transform(drag, in: context))
+            }
+            XCTAssertTrue(deltas.isEmpty)
+            let up = try mouseEvent(type: .otherMouseUp, location: CGPoint(x: anchor.x + CGFloat(count), y: anchor.y))
+            up.flags = .maskAlternate
+            XCTAssertNil(pipeline.transform(up, in: context))
+            return deltas
+        }
+
+        // Two independent half-point drags must not combine across button releases.
+        XCTAssertEqual(try replay(2), [0, 0])
+        XCTAssertEqual(try replay(2), [0, 0])
+        XCTAssertEqual(try replay(4).reduce(0, +), 1)
+    }
+
     func testToggleOnlyModeActivatesAfterDraggingPressableElement() throws {
         var trigger = Mapping()
         trigger.button = .mouse(2)

@@ -44,7 +44,7 @@ final class AutoScrollTransformer {
 
     private struct DeferredEvent {
         var event: CGEvent
-        var sink: (CGEvent) -> Void
+        var sink: EventTransformerContext.Continuation
     }
 
     private enum PendingActivationStrategy {
@@ -82,6 +82,9 @@ final class AutoScrollTransformer {
         case pending(PendingActivation)
         case active(anchor: CGPoint, current: CGPoint, session: Session)
     }
+
+    /// Live pointer stages can outlast a replay, including when its events cross routes.
+    private(set) var motionReplayGeneration: UInt64 = 0
 
     var onPointerMotionRequirementChanged: (() -> Void)?
     var needsPointerMotion: Bool {
@@ -161,7 +164,11 @@ extension AutoScrollTransformer: EventTransformer {
     func transform(_ event: CGEvent, in context: EventTransformerContext) -> CGEvent? {
         guard !SettingsState.shared.recording else {
             if case .pending = state {
-                replayPendingActivation(including: deferredEvent(event, in: context))
+                // Drain older input first, then resume the event that started recording
+                // as live input. A replay token would suppress its cursor correction.
+                let current = deferredEvent(event, in: context)
+                replayPendingActivation()
+                current.sink(current.event, nil)
                 return nil
             }
 
@@ -392,7 +399,7 @@ extension AutoScrollTransformer: EventTransformer {
     private func deferredEvent(_ event: CGEvent, in context: EventTransformerContext) -> DeferredEvent {
         .init(
             event: event.copy() ?? event,
-            sink: context.deferredEventSink ?? fallbackEventSink
+            sink: context.continuation(fallback: fallbackEventSink)
         )
     }
 
@@ -444,8 +451,14 @@ extension AutoScrollTransformer: EventTransformer {
         if let finalEvent {
             events.append(finalEvent)
         }
+        // Share fractional pointer movement only within this pending activation.
+        let batch = EventTransformerContext.ReplayBatch()
+        let hasMotion = events.contains(where: \.event.type.isPointerMotion)
         for event in events {
-            event.sink(event.event)
+            event.sink(event.event, batch)
+        }
+        if hasMotion {
+            motionReplayGeneration &+= 1
         }
     }
 

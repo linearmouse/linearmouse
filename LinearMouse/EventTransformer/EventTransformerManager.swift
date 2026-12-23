@@ -15,18 +15,43 @@ class EventTransformerManager {
 
     private final class TransformerRoute {
         let id = UUID()
-        let transformer: EventTransformer
+        private let stages: [EventTransformer]
+        var transformer: EventTransformer {
+            stages
+        }
+
         let autoScroll: AutoScrollTransformer?
         let autoScrollConfiguration: AutoScrollConfiguration?
 
         init(
-            transformer: EventTransformer,
+            transformer: [EventTransformer],
             autoScroll: AutoScrollTransformer?,
             autoScrollConfiguration: AutoScrollConfiguration?
         ) {
-            self.transformer = transformer
+            stages = transformer
             self.autoScroll = autoScroll
             self.autoScrollConfiguration = autoScrollConfiguration
+        }
+
+        var pointerSpeed: PointerSpeedModifierTransformer? {
+            stages.last as? PointerSpeedModifierTransformer
+        }
+
+        /// Button identity stays with the press, but the final speed stage follows
+        /// the current scheme. Bypassed sources only need the original button handling.
+        func buttonStream(using current: TransformerRoute?) -> EventTransformer {
+            guard self !== current else {
+                return stages
+            }
+            let speed = current?.pointerSpeed
+            var stream = stages
+            if stream.last is PointerSpeedModifierTransformer {
+                stream.removeLast()
+            }
+            if let speed {
+                stream.append(speed)
+            }
+            return stream
         }
     }
 
@@ -131,15 +156,23 @@ class EventTransformerManager {
     private var configuration = Configuration()
     private var hasConfigurationSnapshot = false
     private var configuredMotionRequirements: PointerMotionRequirements = []
+    private var speedModifierFlags: CGEventFlags = []
+    private var heldModifierFlags: CGEventFlags = []
     private(set) var usesProcessConditions = false
     var onPointerMotionRequirementsChanged: ((PointerMotionRequirements) -> Void)?
     private var publishedMotionRequirements: PointerMotionRequirements = []
 
     var pointerMotionRequirements: PointerMotionRequirements {
-        if !activeInteractions.isEmpty || sharedAutoScrollTransformer?.needsPointerMotion == true {
+        if !activeInteractions.isEmpty || sharedAutoScrollTransformer?.needsPointerMotion == true
+            || !heldModifierFlags.isDisjoint(with: speedModifierFlags) {
             return .all
         }
         return configuredMotionRequirements
+    }
+
+    func updatePointerMotionModifiers(_ flags: CGEventFlags) {
+        heldModifierFlags = flags
+        publishPointerMotionRequirements()
     }
 
     private func publishPointerMotionRequirements() {
@@ -180,8 +213,14 @@ class EventTransformerManager {
                     self.hasConfigurationSnapshot = true
                     self.usesProcessConditions = configuration.usesProcessConditions
                     self.configuredMotionRequirements = .init(configuration: configuration)
+                    // A modifier can be held before entering the target app or display.
+                    self.speedModifierFlags = CGEventFlags(
+                        configuration.schemes.compactMap { $0.pointer.activeSpeedModifier?.key.flag }
+                    )
                     if diff.affectsEventTransformers {
-                        self.invalidateConfigurationState()
+                        let preservePending = self.sharedAutoScrollTransformer?.needsPointerMotion == true
+                            && !diff.changesEventTransformers(includingSpeedModifier: false)
+                        self.invalidateConfigurationState(preservingPendingAutoScroll: preservePending)
                     }
                     self.publishPointerMotionRequirements()
                 }
@@ -283,7 +322,13 @@ class EventTransformerManager {
         let effectiveSelection = selection.mergingDevice(from: activeInteraction?.1.selection)
         let mouseButtonTransition = mouseButtonTransition(for: cgEvent)
 
-        if sourcePid != nil, bypassEventsFromOtherApplications, !cgEvent.isLinearMouseSyntheticEvent {
+        let bypassSource = sourcePid != nil && bypassEventsFromOtherApplications && !cgEvent.isLinearMouseSyntheticEvent
+        if bypassSource || sourcePid?.bundleIdentifier.map(Self.shouldBypassSourceApplication) == true {
+            // A skipped movement changes the cursor without advancing the live anchor.
+            // Keep replay state intact and let the next physical report re-anchor.
+            if cgEvent.type.isPointerMotion {
+                activeRoute?.pointerSpeed?.deactivate()
+            }
             if let (_, interaction) = activeInteraction,
                interactionOwnsContinuation(cgEvent, interaction: interaction) {
                 // The owner must still receive its release even when the event
@@ -291,7 +336,7 @@ class EventTransformerManager {
                 // route for this exceptional event so its preprocessing stays
                 // identical to the accepted press.
                 return drainingResolution(
-                    transformer: interaction.route.transformer,
+                    transformer: interaction.route.buttonStream(using: nil),
                     interaction: interaction,
                     selection: effectiveSelection,
                     mouseButtonTransition: mouseButtonTransition
@@ -305,26 +350,6 @@ class EventTransformerManager {
             )
             return .init(transformer: [], context: .init(device: nil))
         }
-        if let sourceBundleIdentifier = sourcePid?.bundleIdentifier,
-           Self.shouldBypassSourceApplication(sourceBundleIdentifier) {
-            if let (_, interaction) = activeInteraction,
-               interactionOwnsContinuation(cgEvent, interaction: interaction) {
-                return drainingResolution(
-                    transformer: interaction.route.transformer,
-                    interaction: interaction,
-                    selection: effectiveSelection,
-                    mouseButtonTransition: mouseButtonTransition
-                )
-            }
-            os_log(
-                "Return noop transformer because the source application %{public}s is in the bypass set",
-                log: Self.log,
-                type: .info,
-                sourceBundleIdentifier
-            )
-            return .init(transformer: [], context: .init(device: nil))
-        }
-
         let route = getRoute(
             withDevice: effectiveSelection.device,
             withProcess: effectiveSelection.process,
@@ -340,7 +365,7 @@ class EventTransformerManager {
                 // button identities. Newly pressed, unclaimed buttons are pinned
                 // here as well so their pass-through down/up pair stays balanced.
                 return drainingResolution(
-                    transformer: interaction.route.transformer,
+                    transformer: interaction.route.buttonStream(using: route),
                     interaction: interaction,
                     selection: effectiveSelection,
                     mouseButtonTransition: mouseButtonTransition
@@ -1075,6 +1100,15 @@ class EventTransformerManager {
             eventTransformer.append(PointerRedirectsToScrollTransformer(redirect: redirectPointerToScroll))
         }
 
+        // Keep speed last so pinned button streams can use the current scheme’s speed stage.
+        if let modifier = scheme.pointer.activeSpeedModifier {
+            eventTransformer.append(PointerSpeedModifierTransformer(
+                modifier: modifier,
+                warpPointer: warpPointer,
+                autoScroll: autoScrollTransformer
+            ))
+        }
+
         let route = TransformerRoute(
             transformer: eventTransformer,
             autoScroll: autoScrollTransformer,
@@ -1233,12 +1267,12 @@ class EventTransformerManager {
         deactivate(route.transformer, excluding: preservedAutoScrollTransformer)
     }
 
-    private func invalidateConfigurationState() {
+    private func invalidateConfigurationState(preservingPendingAutoScroll: Bool) {
         resetScrollState()
         let oldAutoScroll = sharedAutoScrollTransformer
-        let preservedAutoScrollTransformer = oldAutoScroll?.isAutoscrollActive == true
-            ? oldAutoScroll
-            : nil
+        // Speed-only edits rebuild the pointer stage but must not flush a held
+        // trigger or cancel its long-press timer before the next route is built.
+        let keepAutoScroll = oldAutoScroll?.isAutoscrollActive == true || preservingPendingAutoScroll
 
         if let activeRoute {
             if isRouteOwned(activeRoute) || hasActiveInteraction(in: activeRoute.transformer) {
@@ -1264,7 +1298,7 @@ class EventTransformerManager {
         activeRoute = nil
         eventTransformerCache.removeAllValues()
 
-        if preservedAutoScrollTransformer == nil {
+        if !keepAutoScroll {
             sharedAutoScrollTransformer = nil
             oldAutoScroll?.deactivate()
         }

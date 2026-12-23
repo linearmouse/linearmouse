@@ -158,6 +158,11 @@ struct PointerSettings: View {
                 .modifier(SectionViewModifier())
 
                 Section {
+                    pointerSpeedModifierControl
+                }
+                .modifier(SectionViewModifier())
+
+                Section {
                     pointerRedirectsToScrollControl
                 }
                 .modifier(SectionViewModifier())
@@ -183,6 +188,29 @@ struct PointerSettings: View {
 
     private func revertPointerSpeed() {
         state.revertPointerSpeed()
+    }
+
+    private var pointerSpeedModifierControl: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Picker("Hold to change pointer speed", selection: $state.speedModifierKey) {
+                Text("Off").tag(Scheme.Trigger.Modifier?.none)
+                Text("⌘ (Command)").tag(Scheme.Trigger.Modifier?.some(.command))
+                Text("⇧ (Shift)").tag(Scheme.Trigger.Modifier?.some(.shift))
+                Text("⌥ (Option)").tag(Scheme.Trigger.Modifier?.some(.option))
+                Text("⌃ (Control)").tag(Scheme.Trigger.Modifier?.some(.control))
+            }
+            .modifier(PickerViewModifier())
+
+            if state.speedModifierKey != nil {
+                HStack {
+                    Slider(value: $state.speedModifierScale, in: Scheme.Pointer.SpeedModifier.scaleRange, step: 0.05) {
+                        Text("Pointer speed")
+                    }
+                    Text(verbatim: String(format: "%.2f ×", state.speedModifierScale))
+                        .frame(width: 60, alignment: .trailing)
+                }
+            }
+        }
     }
 
     private var pointerRedirectsToScrollControl: some View {
