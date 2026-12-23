@@ -8,17 +8,22 @@ import XCTest
 final class EventTransformerManagerTests: XCTestCase {
     private var warpedPositions = [CGPoint]()
     private var postedEvents = [CGEvent]()
+    /// Buttons physically held, as the system reports them. Nil treats every
+    /// button as held, so synthetic events alone decide button state.
+    private var physicallyHeldButtons: Set<CGMouseButton>?
     private lazy var sharedManager = makeManager()
 
     private func makeManager() -> EventTransformerManager {
         EventTransformerManager(
             warpPointer: { [weak self] in self?.warpedPositions.append($0) },
-            postEvent: { [weak self] event, _ in self?.postedEvents.append(event) }
+            postEvent: { [weak self] event, _ in self?.postedEvents.append(event) },
+            isMouseButtonDown: { [weak self] in self?.physicallyHeldButtons?.contains($0) ?? true }
         )
     }
 
     override func tearDown() {
         super.tearDown()
+        physicallyHeldButtons = nil
         ConfigurationState.shared.configuration = .init()
         SettingsState.shared.endButtonMappingRecording()
         SettingsState.shared.recordedButtonMappingEvent = nil
@@ -506,6 +511,71 @@ final class EventTransformerManagerTests: XCTestCase {
 
         XCTAssertLessThan(triggerIndex, buttonMappingIndex)
         XCTAssertFalse(transformers.contains { $0 is PointerRedirectsToScrollTransformer })
+    }
+
+    func testRoutesShareTheRedirectsToScrollTriggerTransformer() throws {
+        // A trigger held on one device must redirect movement that another
+        // device's route handles, so every route uses the same instance.
+        var scheme = Scheme()
+        scheme.pointer.redirectsToScroll = true
+        scheme.pointer.redirectsToScrollTrigger = .init(input: .button(.mouse(2)))
+        ConfigurationState.shared.configuration = .init(schemes: [scheme])
+        let manager = makeManager()
+
+        func triggerTransformer(onDisplay display: String) throws -> PointerRedirectsToScrollTriggerTransformer {
+            let transformers = try XCTUnwrap(manager.get(
+                withDevice: nil,
+                withPid: nil,
+                withDisplay: display
+            ) as? [EventTransformer])
+            let triggerTransformers = transformers.compactMap { $0 as? PointerRedirectsToScrollTriggerTransformer }
+            return try XCTUnwrap(triggerTransformers.first)
+        }
+
+        let first = try triggerTransformer(onDisplay: "A")
+        let second = try triggerTransformer(onDisplay: "B")
+        XCTAssertIdentical(first, second)
+
+        scheme.pointer.redirectsToScrollTrigger = .init(input: .button(.mouse(3)))
+        ConfigurationState.shared.configuration = .init(schemes: [scheme])
+        XCTAssertNotIdentical(try triggerTransformer(onDisplay: "A"), first)
+    }
+
+    func testReleaseCreditedToAnotherDeviceDoesNotKeepMotionTracking() throws {
+        // A release without a sender is credited to the last active device, so
+        // the lease that pinned the press can miss it. Here the release reaches
+        // the trigger directly, bypassing the lease, as it does in that case.
+        var scheme = Scheme()
+        scheme.pointer.redirectsToScroll = true
+        scheme.pointer.redirectsToScrollTrigger = .init(input: .button(.mouse(4)))
+        ConfigurationState.shared.configuration = .init(schemes: [scheme])
+        let manager = makeManager()
+        let trigger = try XCTUnwrap(CGMouseButton(rawValue: 4))
+
+        func resolveAndTransform(_ event: CGEvent) {
+            _ = manager.resolve(
+                withCGEvent: event,
+                withSourcePid: nil,
+                withTargetPid: nil,
+                withMouseLocationPid: nil,
+                withDisplay: nil
+            )
+            .transform(event) { _ in }
+        }
+
+        try resolveAndTransform(mouseEvent(type: .otherMouseDown, button: trigger))
+        XCTAssertEqual(manager.pointerMotionRequirements, .all)
+
+        let route = manager.get(withDevice: nil, withPid: nil, withDisplay: nil)
+        _ = try route.transform(mouseEvent(type: .otherMouseUp, button: trigger), in: .init(device: nil))
+        // The lease still pins the trigger, so motion tracking stays on.
+        XCTAssertEqual(manager.pointerMotionRequirements, .all)
+
+        physicallyHeldButtons = [.left]
+        try resolveAndTransform(mouseEvent(type: .leftMouseDown, button: .left))
+        physicallyHeldButtons = []
+        try resolveAndTransform(mouseEvent(type: .leftMouseUp, button: .left))
+        XCTAssertTrue(manager.pointerMotionRequirements.isEmpty)
     }
 
     func testRedirectsToScrollTriggerRequiresRedirectsToScroll() {
