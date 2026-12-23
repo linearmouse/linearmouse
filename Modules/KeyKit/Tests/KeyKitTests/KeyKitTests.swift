@@ -256,6 +256,21 @@ final class KeyKitTests: XCTestCase {
         XCTAssertEqual(resolver.key(from: 0x2F), .v)
     }
 
+    func testKeyCodeResolverPrefersNamedAndLayoutKeysForSharedKeyCodes() throws {
+        let germanMapping = try characterMapping(inputSourceID: "com.apple.keylayout.German")
+
+        // German has no unmodified "[", ";", "'" or main-row "/", so the ANSI fallback and the
+        // keypad share key codes with "ü", "ö", "ä" and "/". Dictionary order differs between
+        // instances, so check several to catch an order-dependent result.
+        for _ in 0 ..< 20 {
+            let resolver = KeyCodeResolver { _ in [germanMapping] }
+            XCTAssertEqual(resolver.key(from: CGKeyCode(kVK_ANSI_LeftBracket)), .ü)
+            XCTAssertEqual(resolver.key(from: CGKeyCode(kVK_ANSI_Semicolon)), .ö)
+            XCTAssertEqual(resolver.key(from: CGKeyCode(kVK_ANSI_Quote)), .ä)
+            XCTAssertEqual(resolver.key(from: CGKeyCode(kVK_ANSI_KeypadDivide)), .numpadDivide)
+        }
+    }
+
     func testPressKey() throws {
         try skipUnlessIntegrationEnabled()
         let keySimulator = KeySimulator()
