@@ -92,6 +92,53 @@ final class AutoScrollAccessibilityActivationClassifierTests: XCTestCase {
         XCTAssertEqual(elementQuery.hitTestCount, 1)
     }
 
+    func testChromeVerticalTabDragHandlerPreservesMiddleClick() {
+        let hit = classifyTabStripPath(chromeVerticalTabDragHandlerPath)
+
+        XCTAssertFalse(AutoScrollTransformer.shouldStartAutoScroll(for: hit))
+        XCTAssertFalse(hit.requiresRetry)
+    }
+
+    func testWebContentWithMatchingDragHandlerClassesStillAllowsAutoScroll() {
+        var path = chromeVerticalTabDragHandlerPath
+        path.insert(.init(role: "AXWebArea"), at: 2)
+
+        XCTAssertTrue(AutoScrollTransformer.shouldStartAutoScroll(for: classifyTabStripPath(path)))
+    }
+
+    func testDragHandlerOutsideVerticalTabStripStillAllowsAutoScroll() {
+        var path = chromeVerticalTabDragHandlerPath
+        path[1] = .init(role: "AXGroup", domClass: "OtherTabStrip")
+
+        XCTAssertTrue(AutoScrollTransformer.shouldStartAutoScroll(for: classifyTabStripPath(path)))
+    }
+
+    func testDragHandlerWithNonGroupParentStillAllowsAutoScroll() {
+        var path = chromeVerticalTabDragHandlerPath
+        path[1] = .init(role: "AXStaticText", domClass: "VerticalTabStripRegionView")
+
+        XCTAssertTrue(AutoScrollTransformer.shouldStartAutoScroll(for: classifyTabStripPath(path)))
+    }
+
+    func testVerticalTabDragHandlerWithoutWindowStillAllowsAutoScroll() {
+        let path = Array(chromeVerticalTabDragHandlerPath.prefix(2))
+
+        XCTAssertTrue(AutoScrollTransformer.shouldStartAutoScroll(for: classifyTabStripPath(path)))
+    }
+
+    private var chromeVerticalTabDragHandlerPath: [AccessibilityElementQuerySpy.Node] {
+        [
+            .init(role: "AXGroup", domClass: "TabDragHandler"),
+            .init(role: "AXGroup", domClass: "VerticalTabStripRegionView"),
+            .init(role: "AXGroup", domClass: "BrowserView"),
+            .init(role: "AXGroup", domClass: "BrowserFrameView"),
+            .init(role: "AXGroup", domClass: "NonClientView", actions: ["AXShowMenu"]),
+            .init(role: "AXGroup", domClass: "BrowserRootView"),
+            .init(role: "AXWindow", subrole: "AXStandardWindow", actions: ["AXRaise"]),
+            .init(role: "AXApplication")
+        ]
+    }
+
     func testChromiumVerticalTabStripBypassesAutoScrollThroughNativeScrollArea() {
         let hit = classifyTabStripPath([
             .init(role: "AXGroup", domClass: "UnpinnedTabContainerView"),
@@ -247,6 +294,8 @@ private final class AccessibilityElementQuerySpy: AccessibilityElementQuerying {
     struct Node {
         let role: String
         var domClass: String?
+        var subrole: String?
+        var actions: [String] = []
     }
 
     private let element = AXUIElementCreateSystemWide()
@@ -298,8 +347,11 @@ private final class AccessibilityElementQuerySpy: AccessibilityElementQuerying {
         return .success(rolesByHit[roleIndex])
     }
 
-    func optionalStringValue(of _: CFString, on _: AXUIElement) -> AccessibilityQueryResult<String?> {
-        .success(nil)
+    func optionalStringValue(of attribute: CFString, on element: AXUIElement) -> AccessibilityQueryResult<String?> {
+        guard attribute == kAXSubroleAttribute as CFString, let index = pathIndex(of: element) else {
+            return .success(nil)
+        }
+        return .success(nodes[index].subrole)
     }
 
     func optionalElementValue(of attribute: CFString, on element: AXUIElement) -> AccessibilityQueryResult<AXUIElement?> {
@@ -346,8 +398,8 @@ private final class AccessibilityElementQuerySpy: AccessibilityElementQuerying {
         .success(nil)
     }
 
-    func optionalActionNames(of _: AXUIElement) -> AccessibilityQueryResult<[String]> {
+    func optionalActionNames(of element: AXUIElement) -> AccessibilityQueryResult<[String]> {
         actionNamesCount += 1
-        return .success([])
+        return .success(pathIndex(of: element).map { nodes[$0].actions } ?? [])
     }
 }

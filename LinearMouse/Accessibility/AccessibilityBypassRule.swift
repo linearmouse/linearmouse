@@ -6,6 +6,13 @@ import CoreGraphics
 struct AccessibilityBypassRule {
     let name: String
     let conditions: [AccessibilityBypassCondition]
+    let requiresNativeWindow: Bool
+
+    init(name: String, conditions: [AccessibilityBypassCondition], requiresNativeWindow: Bool = false) {
+        self.name = name
+        self.conditions = conditions
+        self.requiresNativeWindow = requiresNativeWindow
+    }
 }
 
 extension AccessibilityBypassRule {
@@ -38,8 +45,28 @@ extension AccessibilityBypassRule {
                 .domClassListContains("TabStrip::TabDragContextImpl")
             ]
         ),
-        // Chromium wraps vertical tabs in native scroll views before the tab group.
-        chromiumVerticalTabStrip,
+        // Chrome can expose the drag handler over the whole vertical strip.
+        AccessibilityBypassRule(
+            name: "chromiumVerticalTabStripDragHandler",
+            conditions: [
+                .depth(0),
+                .role("AXGroup"),
+                .actionsEmpty,
+                .domClassListContains("TabDragHandler"),
+                .parentRole("AXGroup"),
+                .parentDOMClassListContains("VerticalTabStripRegionView")
+            ],
+            requiresNativeWindow: true
+        ),
+        // Retain the bypass when Chromium exposes a tab group above native scroll views.
+        AccessibilityBypassRule(
+            name: "chromiumVerticalTabStrip",
+            conditions: [
+                .role("AXTabGroup"),
+                .domClassListContains("VerticalTabStripRegionView")
+            ],
+            requiresNativeWindow: true
+        ),
         // Safari's Favorites bar exposes a bookmark's favicon as a sibling of the bookmark
         // button, so walking up from the icon never reaches the button.
         AccessibilityBypassRule(
@@ -52,14 +79,6 @@ extension AccessibilityBypassRule {
             ]
         )
     ]
-
-    static let chromiumVerticalTabStrip = AccessibilityBypassRule(
-        name: "chromiumVerticalTabStrip",
-        conditions: [
-            .role("AXTabGroup"),
-            .domClassListContains("VerticalTabStripRegionView")
-        ]
-    )
 }
 
 enum AccessibilityBypassCondition {
@@ -72,6 +91,7 @@ enum AccessibilityBypassCondition {
     case noScrollabilitySignal
     case noChildContainingPoint
     case parentRole(String)
+    case parentDOMClassListContains(String)
     case frameMatchesParent
     case domClassListContains(String)
     case domClassListContainsSuffix(String)
@@ -90,6 +110,7 @@ struct AccessibilityBypassElementSnapshot {
     let actions: [String]
     let frame: CGRect?
     let parentRole: String?
+    let parentDOMClassList: [String]
     let parentIdentifier: String?
     let parentFrame: CGRect?
     let children: [AccessibilityBypassChildSnapshot]
@@ -106,6 +127,7 @@ struct AccessibilityBypassElementSnapshot {
         actions: [String] = [],
         frame: CGRect? = nil,
         parentRole: String? = nil,
+        parentDOMClassList: [String] = [],
         parentIdentifier: String? = nil,
         parentFrame: CGRect? = nil,
         children: [AccessibilityBypassChildSnapshot] = [],
@@ -121,6 +143,7 @@ struct AccessibilityBypassElementSnapshot {
         self.actions = actions
         self.frame = frame
         self.parentRole = parentRole
+        self.parentDOMClassList = parentDOMClassList
         self.parentIdentifier = parentIdentifier
         self.parentFrame = parentFrame
         self.children = children
@@ -190,6 +213,8 @@ struct AccessibilityBypassRuleMatcher {
             }
         case let .parentRole(expectedRole):
             return element.parentRole == expectedRole
+        case let .parentDOMClassListContains(expectedClass):
+            return element.parentDOMClassList.contains(expectedClass)
         case .frameMatchesParent:
             guard let frame = element.frame,
                   let parentFrame = element.parentFrame else {
