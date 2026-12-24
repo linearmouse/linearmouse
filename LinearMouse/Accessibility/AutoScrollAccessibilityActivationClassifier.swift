@@ -133,6 +133,8 @@ struct AutoScrollAccessibilityActivationClassifier {
         var path: [String] = []
         var isInsideWebContent = false
         var hasBrowserAccessibilitySignal = false
+        var crossedWebArea = false
+        var pendingNativeWindowBypass = false
         for depth in 0 ..< Self.maxParentDepth {
             guard let element = currentElement else {
                 return .init(
@@ -175,7 +177,14 @@ struct AutoScrollAccessibilityActivationClassifier {
                 isInsideWebContent = true
                 if role == "AXWebArea" {
                     hasBrowserAccessibilitySignal = true
+                    crossedWebArea = true
                 }
+            }
+
+            // Web pages can also supply AXDOMClassList values. Confirm that
+            // the path reaches a native window without crossing an AXWebArea.
+            if role == "AXWindow", pendingNativeWindowBypass, !crossedWebArea {
+                return .certain(.pressable(path: path))
             }
 
             // Native controls can return before querying browser-only AX attributes.
@@ -190,7 +199,7 @@ struct AutoScrollAccessibilityActivationClassifier {
 
             let domClassList = domClassList(of: element)
             hasBrowserAccessibilitySignal = hasBrowserAccessibilitySignal || !domClassList.isEmpty
-            if matchingBypassRule(
+            if let rule = matchingBypassRule(
                 element,
                 depth: depth,
                 role: role,
@@ -198,8 +207,12 @@ struct AutoScrollAccessibilityActivationClassifier {
                 actions: actions,
                 domClassList: domClassList,
                 at: point
-            ) != nil {
-                return .certain(.pressable(path: path))
+            ) {
+                if rule.requiresNativeWindow {
+                    pendingNativeWindowBypass = true
+                } else {
+                    return .certain(.pressable(path: path))
+                }
             }
 
             switch elementQuery.optionalElementValue(of: kAXParentAttribute as CFString, on: element) {
@@ -287,12 +300,18 @@ struct AutoScrollAccessibilityActivationClassifier {
             && role == "AXGroup"
             && subrole == nil
             && actions.isEmpty
+            && domClassList.contains { $0.hasSuffix("BrowserRootView") }
+        let needsDragHandlerParent = depth == 0
+            && role == "AXGroup"
+            && actions.isEmpty
+            && domClassList.contains("TabDragHandler")
         let needsWindowSnapshot = role == "AXWindow"
         // Geometry, child enumeration, and scrollbar queries cross the process boundary.
         // Fetch them only when the cheap rule conditions leave a possible match.
         let identifier = role.map(Self.identifierRoles.contains) == true ? identifier(of: element) : nil
         let needsParentIdentifier = depth == 0 && role == "AXImage" && identifier != nil
-        let parent = needsFullWindowGroupSnapshot || needsParentIdentifier ? optionalParent(of: element) : nil
+        let needsParentRole = needsFullWindowGroupSnapshot || needsDragHandlerParent
+        let parent = needsParentRole || needsParentIdentifier ? optionalParent(of: element) : nil
 
         return AccessibilityBypassElementSnapshot(
             depth: depth,
@@ -301,7 +320,8 @@ struct AutoScrollAccessibilityActivationClassifier {
             identifier: identifier,
             actions: actions,
             frame: needsFullWindowGroupSnapshot || needsWindowSnapshot ? frame(of: element) : nil,
-            parentRole: needsFullWindowGroupSnapshot ? parent.flatMap { self.role(of: $0) } : nil,
+            parentRole: needsParentRole ? parent.flatMap { self.role(of: $0) } : nil,
+            parentDOMClassList: needsDragHandlerParent ? parent.map { self.domClassList(of: $0) } ?? [] : [],
             parentIdentifier: needsParentIdentifier ? parent.flatMap { self.identifier(of: $0) } : nil,
             parentFrame: needsFullWindowGroupSnapshot ? parent.flatMap { frame(of: $0) } : nil,
             children: needsFullWindowGroupSnapshot ? immediateChildren(of: element).map(childSnapshot) : [],
