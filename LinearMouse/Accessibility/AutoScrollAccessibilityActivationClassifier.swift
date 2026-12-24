@@ -133,6 +133,8 @@ struct AutoScrollAccessibilityActivationClassifier {
         var path: [String] = []
         var isInsideWebContent = false
         var hasBrowserAccessibilitySignal = false
+        var crossedWebArea = false
+        var matchedVerticalTabStrip = false
         for depth in 0 ..< Self.maxParentDepth {
             guard let element = currentElement else {
                 return .init(
@@ -175,7 +177,14 @@ struct AutoScrollAccessibilityActivationClassifier {
                 isInsideWebContent = true
                 if role == "AXWebArea" {
                     hasBrowserAccessibilitySignal = true
+                    crossedWebArea = true
                 }
+            }
+
+            // A web page can also supply AXDOMClassList values. Confirm the
+            // tab group's ancestry stays outside web content up to the window.
+            if role == "AXWindow", matchedVerticalTabStrip, !crossedWebArea {
+                return .certain(.pressable(path: path))
             }
 
             // Native controls can return before querying browser-only AX attributes.
@@ -190,7 +199,7 @@ struct AutoScrollAccessibilityActivationClassifier {
 
             let domClassList = domClassList(of: element)
             hasBrowserAccessibilitySignal = hasBrowserAccessibilitySignal || !domClassList.isEmpty
-            if matchingBypassRule(
+            if let rule = matchingBypassRule(
                 element,
                 depth: depth,
                 role: role,
@@ -198,8 +207,12 @@ struct AutoScrollAccessibilityActivationClassifier {
                 actions: actions,
                 domClassList: domClassList,
                 at: point
-            ) != nil {
-                return .certain(.pressable(path: path))
+            ) {
+                if rule.name == AccessibilityBypassRule.chromiumVerticalTabStrip.name {
+                    matchedVerticalTabStrip = true
+                } else {
+                    return .certain(.pressable(path: path))
+                }
             }
 
             switch elementQuery.optionalElementValue(of: kAXParentAttribute as CFString, on: element) {

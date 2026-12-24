@@ -38,6 +38,8 @@ extension AccessibilityBypassRule {
                 .domClassListContains("TabStrip::TabDragContextImpl")
             ]
         ),
+        // Chromium wraps vertical tabs in native scroll views before the tab group.
+        chromiumVerticalTabStrip,
         // Safari's Favorites bar exposes a bookmark's favicon as a sibling of the bookmark
         // button, so walking up from the icon never reaches the button.
         AccessibilityBypassRule(
@@ -50,6 +52,14 @@ extension AccessibilityBypassRule {
             ]
         )
     ]
+
+    static let chromiumVerticalTabStrip = AccessibilityBypassRule(
+        name: "chromiumVerticalTabStrip",
+        conditions: [
+            .role("AXTabGroup"),
+            .domClassListContains("VerticalTabStripRegionView")
+        ]
+    )
 }
 
 enum AccessibilityBypassCondition {
