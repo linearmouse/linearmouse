@@ -1308,9 +1308,30 @@ final class LogitechDeviceSessionTests: XCTestCase {
             }
             XCTAssertEqual(error as? GamingMouse.Failure, .recoveryNeeded)
             delivered.fulfill()
+        } afterFailure: { _ in
+            XCTFail("A cancelled transaction must not schedule another write")
         }
         wait(for: [delivered], timeout: 2)
         XCTAssertFalse(session.isDPIApplyRunning)
+    }
+
+    func testCompositeFailureCanReconcileOnlyAfterDeliveryAndRelease() {
+        let session = LogitechDeviceSession(deviceID: 1)
+        let delivered = expectation(description: "Failed write delivered")
+        let released = expectation(description: "Ready to reconcile")
+        session.runCompositeDPIOperation { _ -> Int in
+            throw GamingMouse.Failure.recoveryNeeded
+        } completion: { result in
+            XCTAssertNotNil(result)
+            XCTAssertTrue(session.isDPIApplyRunning)
+            delivered.fulfill()
+        } afterFailure: { error in
+            XCTAssertTrue(Thread.isMainThread)
+            XCTAssertFalse(session.isDPIApplyRunning)
+            XCTAssertEqual(error as? GamingMouse.Failure, .recoveryNeeded)
+            released.fulfill()
+        }
+        wait(for: [delivered, released], timeout: 2, enforceOrder: true)
     }
 
     func testSupersededCompositeSuccessCannotCommitAndDoesNotReleaseNewOwner() {

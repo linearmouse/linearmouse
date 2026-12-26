@@ -135,6 +135,23 @@ struct GamingMousePresets {
         return persist(items.filter { $0.id != id })
     }
 
+    /// Never silently attach a stale draft to a preset changed by another writer.
+    /// Keep unrelated edits associated with the original ID.
+    mutating func reload(keeping draft: GamingMousePreset) -> GamingMousePreset {
+        let current = Self(defaults: defaults)
+        guard current.isReadable else {
+            isReadable = false
+            return draft
+        }
+        let previous = items.first { $0.id == draft.id }
+        let latest = current.items.first { $0.id == draft.id }
+        self = current
+        guard previous != latest else {
+            return draft
+        }
+        return GamingMousePreset(name: draft.name, dpi: draft.dpi, rate: draft.rate, favorites: draft.favorites)
+    }
+
     private mutating func persist(_ values: [GamingMousePreset]) -> Bool {
         // Another window or process may have changed the store since this sheet opened.
         let current = Self(defaults: defaults)

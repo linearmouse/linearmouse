@@ -566,7 +566,8 @@ final class LogitechDeviceSession {
     /// An explicit new target, suspension or teardown still supersedes the token.
     func runCompositeDPIOperation<Value>(
         _ operation: @escaping (CancellationToken) throws -> Value,
-        completion: @escaping (Result<Value, Error>?) -> Void
+        completion: @escaping (Result<Value, Error>?) -> Void,
+        afterFailure: @escaping (Error) -> Void = { _ in }
     ) {
         let source = CancellationSource()
         let previous = withState { state -> CancellationSource? in
@@ -589,16 +590,19 @@ final class LogitechDeviceSession {
         perform { [self] in
             let result = allowsConfiguredDPIOperation(for: token) ? Result { try operation(token) } : nil
             DispatchQueue.main.async { [self] in
-                defer {
-                    withState { state in
-                        if state.compositeDPI == token { state.compositeDPI = nil }
-                    }
-                }
                 // Never hide a failure (notably a failed rollback) behind late cancellation.
                 if case .success? = result, !allowsConfiguredDPIOperation(for: token) {
                     completion(nil)
                 } else {
                     completion(result)
+                }
+                withState { state in
+                    if state.compositeDPI == token { state.compositeDPI = nil }
+                }
+                // The normal reconciler skips a reserved slot. Let it retry only after
+                // release, and never on behalf of a superseded or suspended owner.
+                if case let .failure(error)? = result, allowsConfiguredDPIOperation(for: token) {
+                    afterFailure(error)
                 }
             }
         }

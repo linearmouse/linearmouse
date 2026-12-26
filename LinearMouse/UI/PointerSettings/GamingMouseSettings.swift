@@ -222,17 +222,20 @@ struct GamingMouseSettings: View {
             }
             .labelsHidden()
             .accessibility(label: Text(gamingText("Mac preset")))
-            Button(gamingText("Save…")) { isEditingName = true }
-                .disabled(!state.presets.isReadable)
-            Button(gamingText("Delete…")) { prompt = .delete }
-                .disabled(state.selectedPreset == nil)
+            if state.presets.isReadable {
+                Button(gamingText("Save…")) { isEditingName = true }
+                Button(gamingText("Delete…")) { prompt = .delete }
+                    .disabled(state.selectedPreset == nil)
+            } else {
+                Button(gamingText("Reload presets"), action: state.reloadPresets)
+            }
         }
     }
 
     private func guidance(_ snapshot: GamingMouse.State) -> some View {
         let text: String
         if !state.presets.isReadable {
-            text = gamingText("Cannot read local presets. Saving is disabled to protect the original data.")
+            text = gamingText("Presets changed or could not be read. Reload before saving.")
         } else if snapshot.mode == .onboard, snapshot.profile == nil {
             text = gamingText("The active profile could not be read. Changes are disabled.")
         } else if state.hasChanges, snapshot.needsHostMode(dpi: state.draft.dpi, rate: state.draft.rate) {
@@ -406,6 +409,7 @@ private struct GamingMousePresetEditor: View {
     @ObservedObject var state: GamingMouseSettingsState
     let done: () -> Void
     @State private var name = ""
+    @State private var detachedDraft = false
 
     private var edited: GamingMousePreset {
         var copy = state.draft
@@ -420,13 +424,23 @@ private struct GamingMousePresetEditor: View {
                 .textFieldStyle(RoundedBorderTextFieldStyle())
             Text(verbatim: "\(edited.dpi) DPI  ·  \(edited.rate) " + gamingText("Hz"))
                 .foregroundColor(.secondary)
+            if !state.presets.isReadable {
+                Text(gamingText("Presets changed or could not be read. Reload before saving."))
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(gamingText("Reload presets")) {
+                    let previous = state.draft.id
+                    state.reloadPresets()
+                    detachedDraft = detachedDraft || previous != state.draft.id
+                }
+            } else if detachedDraft {
+                Text(gamingText("This preset changed. Save your draft under a new name."))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             HStack {
                 Spacer()
                 Button(gamingText("Cancel"), action: done)
                 Button(gamingText("Save")) {
-                    state.draft = edited
-                    state.save()
-                    done()
+                    if state.save(edited) { done() }
                 }
                 .disabled(!state.presets.canSave(edited))
             }

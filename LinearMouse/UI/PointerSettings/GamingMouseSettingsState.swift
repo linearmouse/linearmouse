@@ -8,6 +8,10 @@ import HIDPP
 /// Only an existing device-wide Hardware DPI setting follows a verified change.
 /// Re-resolve its condition at completion so a concurrent edit wins.
 struct GamingMouseDPITarget: Equatable {
+    struct Superseded: Error {
+        let readback: Int
+    }
+
     let matcher: DeviceMatcher
     let dpi: Int
 
@@ -28,7 +32,7 @@ struct GamingMouseDPITarget: Equatable {
         _ dpi: Int, in schemes: inout [Scheme], for candidates: [DeviceMatcher], expecting target: Self?
     ) throws {
         guard target == resolve(in: schemes, for: candidates) else {
-            throw GamingMouse.Failure.stale
+            throw Superseded(readback: dpi)
         }
         guard let target, target.dpi != dpi, let index = index(in: schemes, for: candidates) else {
             return
@@ -163,12 +167,19 @@ final class GamingMouseSettingsState: ObservableObject, Identifiable {
         submit(.onboard(snapshot))
     }
 
-    func save() {
-        guard presets.save(draft) else {
-            return
+    func save(_ edited: GamingMousePreset) -> Bool {
+        guard presets.save(edited) else {
+            return false
         }
-        draft = selectedPreset ?? draft
+        draft = presets.items.first { $0.id == edited.id } ?? edited
         notice = gamingText("Saved on this Mac. The mouse has not been changed.")
+        return true
+    }
+
+    func reloadPresets() {
+        let previousID = draft.id
+        draft = presets.reload(keeping: draft)
+        notice = draft.id != previousID ? gamingText("This preset changed. Save your draft under a new name.") : nil
     }
 
     func delete() {
@@ -218,7 +229,13 @@ final class GamingMouseSettingsState: ObservableObject, Identifiable {
         error = nil
         notice = nil
         selectionWarning = false
-        connection.perform(action, on: device, managedDPI: target != nil) { [self] result in
+        connection.perform(action, on: device, managedDPI: target != nil, reconcileDPI: { [self] in
+            guard let target, configuredDPI == target, connectedDevice === device,
+                  !device.logitechSession.isDPIApplyRunning else {
+                return
+            }
+            DeviceManager.shared.updateLogitechDeviceSettings(for: device)
+        }) { [self] result in
             busy = false
             do {
                 let value = try result.get()
@@ -251,6 +268,14 @@ final class GamingMouseSettingsState: ObservableObject, Identifiable {
     }
 
     static func message(for error: Error) -> String {
+        if let change = error as? GamingMouseDPITarget.Superseded {
+            return String(
+                format: gamingText(
+                    "The mouse reported %ld DPI before a newer setting took priority. Refresh to check."
+                ),
+                change.readback
+            )
+        }
         switch error as? GamingMouse.Failure {
         case .unsupported:
             return gamingText("This panel requires an original G304 or G305 LIGHTSPEED (4074).")

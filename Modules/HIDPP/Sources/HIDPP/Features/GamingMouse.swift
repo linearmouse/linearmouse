@@ -63,6 +63,14 @@ public struct GamingMouse {
         /// Never expose, persist or log the four-byte unit ID.
         fileprivate let unit: [UInt8]
 
+        /// Verify the live unit without disclosing its identifier or relying on a cached receiver route.
+        public func isCurrentDevice(on transport: HIDPPTransport) -> Bool {
+            guard unit.contains(where: { $0 != 0 }), unit.contains(where: { $0 != 0xFF }) else {
+                return false
+            }
+            return (try? GamingMouse.readUnit(transport)) == unit
+        }
+
         fileprivate func matches(_ other: Self) -> Bool {
             unit == other.unit && name == other.name && mode == other.mode &&
                 dpi == other.dpi && rate == other.rate && profile == other.profile &&

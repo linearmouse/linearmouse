@@ -34,6 +34,7 @@ struct GamingMouseConnection {
         _ action: Action,
         on device: Device,
         managedDPI: Bool,
+        reconcileDPI: @escaping () -> Void,
         completion: @escaping (Result<GamingMouse.State, Error>) -> Void
     ) {
         let session = device.logitechSession
@@ -68,18 +69,32 @@ struct GamingMouseConnection {
             guard let lease, admitted(), session.updateSensorDPI(nil, for: lease, managed: managedDPI) else {
                 throw GamingMouse.Failure.stale
             }
-            let value = try run(action, shouldContinue: admitted)
+            let value = try run(action, verifyRecoveryTarget: managedDPI, shouldContinue: admitted)
             guard session.updateSensorDPI(value.dpi, for: lease, managed: managedDPI) else {
                 throw GamingMouse.Failure.stale
             }
             return value
         } completion: { result in
-            completion(result ?? .failure(GamingMouse.Failure.stale))
+            if case let .failure(error)? = result, error is VerifiedRecoveryFailure {
+                completion(.failure(GamingMouse.Failure.recoveryNeeded))
+            } else {
+                completion(result ?? .failure(GamingMouse.Failure.stale))
+            }
+        } afterFailure: { error in
+            guard managedDPI, !device.isRemoved, session.sensorDPI == nil,
+                  error is VerifiedRecoveryFailure else {
+                return
+            }
+            reconcileDPI()
         }
     }
 
+    /// The rollback was not confirmed, but the same unit still answers. A different
+    /// or unreachable unit must not receive an automatic follow-up write.
+    private struct VerifiedRecoveryFailure: Error {}
+
     private func run(
-        _ action: Action, shouldContinue: @escaping () -> Bool
+        _ action: Action, verifyRecoveryTarget: Bool = false, shouldContinue: @escaping () -> Bool
     ) throws -> GamingMouse.State {
         let location = try resolveReceiver()
         guard shouldContinue(), let channel = LogitechReceiverChannel.open(locationID: location),
@@ -102,13 +117,27 @@ struct GamingMouseConnection {
             throw GamingMouse.Failure.unavailable
         }
         let mouse = try GamingMouse(transport: initial) { transport(budget: 4) }
-        switch action {
-        case .refresh:
-            return try mouse.read()
-        case let .apply(expected, dpi, rate, allow):
-            return try mouse.apply(dpi: dpi, hertz: rate, to: expected, allowHostMode: allow)
-        case let .onboard(expected):
-            return try mouse.returnToOnboard(from: expected)
+        do {
+            switch action {
+            case .refresh:
+                return try mouse.read()
+            case let .apply(expected, dpi, rate, allow):
+                return try mouse.apply(dpi: dpi, hertz: rate, to: expected, allowHostMode: allow)
+            case let .onboard(expected):
+                return try mouse.returnToOnboard(from: expected)
+            }
+        } catch GamingMouse.Failure.recoveryNeeded where verifyRecoveryTarget {
+            let previous: GamingMouse.State
+            switch action {
+            case .refresh:
+                throw GamingMouse.Failure.recoveryNeeded
+            case let .apply(expected, _, _, _), let .onboard(expected):
+                previous = expected
+            }
+            guard shouldContinue(), let probe = transport(budget: 1.5), previous.isCurrentDevice(on: probe) else {
+                throw GamingMouse.Failure.recoveryNeeded
+            }
+            throw VerifiedRecoveryFailure()
         }
     }
 

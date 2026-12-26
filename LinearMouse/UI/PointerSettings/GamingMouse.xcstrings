@@ -78,13 +78,13 @@
         }
       }
     },
-    "Cannot read local presets. Saving is disabled to protect the original data." : {
+    "Presets changed or could not be read. Reload before saving." : {
       "extractionState" : "manual",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось прочитать профили. Сохранение отключено для защиты данных."
+            "value" : "Профили изменились или недоступны. Перед сохранением перезагрузи их."
           }
         }
       }
@@ -811,6 +811,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Подтверждение DPI…"
+          }
+        }
+      }
+    },
+    "Reload presets" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перезагрузить профили"
+          }
+        }
+      }
+    },
+    "This preset changed. Save your draft under a new name." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Профиль изменился. Сохрани черновик под новым именем."
+          }
+        }
+      }
+    },
+    "The mouse reported %ld DPI before a newer setting took priority. Refresh to check." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мышь сообщила %ld DPI, но затем настройка изменилась. Нажми «Обновить», чтобы проверить текущее значение."
           }
         }
       }

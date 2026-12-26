@@ -86,6 +86,41 @@ final class GamingMousePresetTests: XCTestCase {
         XCTAssertEqual(defaults.string(forKey: key), "unknown format")
     }
 
+    func testReloadPreservesDraftAndProtectsAConflictingEdit() {
+        var writer = GamingMousePresets(defaults: defaults)
+        var preset = GamingMousePreset(name: "Work", dpi: 800, rate: 500, favorites: [800])
+        XCTAssertTrue(writer.save(preset))
+        var editor = GamingMousePresets(defaults: defaults)
+        var draft = preset
+        draft.dpi = 1600
+        preset.rate = 250
+        XCTAssertTrue(writer.save(preset))
+        XCTAssertFalse(editor.save(draft))
+        var copy = editor.reload(keeping: draft)
+        XCTAssertTrue(editor.isReadable)
+        XCTAssertNotEqual(copy.id, draft.id)
+        XCTAssertEqual(copy.dpi, draft.dpi)
+        XCTAssertEqual(copy.favorites, draft.favorites)
+        XCTAssertFalse(editor.canSave(copy))
+        copy.name = "Work copy"
+        XCTAssertTrue(editor.save(copy))
+        XCTAssertEqual(GamingMousePresets(defaults: defaults).items, [preset, copy])
+    }
+
+    func testReloadAfterUnrelatedChangeOrCorruptionKeepsDraftID() {
+        var editor = GamingMousePresets(defaults: defaults)
+        let draft = GamingMousePreset(name: "Work", dpi: 800, rate: 500, favorites: [])
+        var writer = GamingMousePresets(defaults: defaults)
+        XCTAssertTrue(writer.save(.init(name: "Other", dpi: 1200, rate: 125, favorites: [])))
+        XCTAssertFalse(editor.save(draft))
+        XCTAssertEqual(editor.reload(keeping: draft), draft)
+        XCTAssertTrue(editor.save(draft))
+        defaults.set("corrupt", forKey: "gamingMousePresets.v1")
+        XCTAssertEqual(editor.reload(keeping: draft), draft)
+        XCTAssertFalse(editor.isReadable)
+        XCTAssertFalse(editor.remove(id: draft.id))
+    }
+
     func testPresetChangedAfterOpeningIsNotOverwritten() {
         var first = GamingMousePresets(defaults: defaults)
         var second = GamingMousePresets(defaults: defaults)

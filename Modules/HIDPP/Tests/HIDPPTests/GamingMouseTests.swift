@@ -145,6 +145,22 @@ final class GamingMouseTests: XCTestCase {
         XCTAssertTrue(receiver.writes.isEmpty)
     }
 
+    func testRecoveryProbeRejectsReplacementUnavailableAndUnknownUnits() throws {
+        let receiver = Receiver()
+        let state = try receiver.mouse().read()
+        let transport = try XCTUnwrap(HIDPPTransport(device: receiver.device, deviceIndex: 1))
+        XCTAssertTrue(state.isCurrentDevice(on: transport))
+        receiver.unit = 2
+        XCTAssertFalse(state.isCurrentDevice(on: transport))
+        receiver.unit = 0
+        let unknown = try receiver.mouse().read()
+        XCTAssertFalse(unknown.isCurrentDevice(on: transport))
+        receiver.unit = 1
+        let cancelled = try XCTUnwrap(HIDPPTransport(device: receiver.device, deviceIndex: 1) { false })
+        XCTAssertFalse(state.isCurrentDevice(on: cancelled))
+        XCTAssertTrue(receiver.writes.isEmpty)
+    }
+
     func testReadsOnlyActiveROMSectorAndDoesNotMutateAnything() throws {
         let receiver = Receiver()
         let mouse = try receiver.mouse()

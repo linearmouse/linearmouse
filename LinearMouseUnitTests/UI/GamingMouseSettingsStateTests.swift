@@ -87,7 +87,10 @@ final class GamingMouseSettingsStateTests: XCTestCase {
         XCTAssertThrowsError(try GamingMouseDPITarget.confirm(1600, in: &schemes, for: devices, expecting: original))
         let next = GamingMouseDPITarget.resolve(in: schemes, for: devices)
         schemes[1].pointer.hardwareDPI = 1200
-        XCTAssertThrowsError(try GamingMouseDPITarget.confirm(1600, in: &schemes, for: devices, expecting: next))
+        XCTAssertThrowsError(try GamingMouseDPITarget.confirm(1600, in: &schemes, for: devices, expecting: next)) {
+            XCTAssertEqual(($0 as? GamingMouseDPITarget.Superseded)?.readback, 1600)
+            XCTAssertTrue(GamingMouseSettingsState.message(for: $0).contains("1600"))
+        }
         XCTAssertEqual(schemes.map(\.pointer.hardwareDPI), [800, 1200])
     }
 
