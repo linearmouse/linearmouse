@@ -208,16 +208,14 @@ extension [Scheme] {
     /// settings participate in hardware reconciliation, never app/display rules.
     func logitechHardwareSchemeIndices(for candidates: [DeviceMatcher]) -> [Int] {
         candidates.compactMap { matcher in
-            guard case let .at(index) = schemeIndex(
-                ofDeviceMatcher: matcher,
-                ofApp: nil,
-                ofProcessPath: nil,
-                ofProcessName: nil,
-                ofDisplay: nil
-            ) else {
-                return nil
-            }
-            return index
+            allDeviceMatcherSpecificSchemes(of: matcher)
+                .first { _, scheme in
+                    guard let rule = scheme.if?.first else {
+                        return false
+                    }
+                    return rule.app == nil && rule.parentApp == nil && rule.groupApp == nil
+                        && rule.processName == nil && rule.processPath == nil && rule.display == nil
+                }?.offset
         }
     }
 

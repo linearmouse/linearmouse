@@ -39,11 +39,12 @@ struct GamingMouseDPITarget: Equatable {
 
 final class GamingMouseSettingsState: ObservableObject, Identifiable {
     private let connection: GamingMouseConnection
-    private let context: Scheme.MatchContext
+    private var context: Scheme.MatchContext
     private weak var device: Device?
     @Published var selectionWarning = false
     @Published private(set) var snapshot: GamingMouse.State?
     @Published private(set) var busy = false
+    @Published private(set) var confirmingDPI = false
     @Published private(set) var error: String?
     @Published private(set) var notice: String?
     @Published var draft = GamingMousePreset(dpi: 800, rate: 1000, favorites: [])
@@ -56,13 +57,43 @@ final class GamingMouseSettingsState: ObservableObject, Identifiable {
         presets = GamingMousePresets(defaults: defaults)
     }
 
-    private var connectedDevice: Device? {
+    private var receiver: Device? {
         guard let device, !device.isRemoved,
-              device.pointerDevice.locationID == connection.locationID,
-              DeviceMatcher.candidates(of: device) == context.devices else {
+              device.pointerDevice.locationID == connection.locationID else {
             return nil
         }
         return device
+    }
+
+    private var connectedDevice: Device? {
+        guard let receiver, DeviceMatcher.candidates(of: receiver) == context.devices else {
+            return nil
+        }
+        return receiver
+    }
+
+    /// Discovery can add the logical device after the sheet opens. Only a new
+    /// hardware read may adopt it; a draft is always bound to its original snapshot.
+    static func canRefresh(_ original: [DeviceMatcher], with current: [DeviceMatcher]) -> Bool {
+        guard let physical = original.last, physical == current.last,
+              physical.vendorID == 0x046D, physical.productID == GamingMouseConnection.receiverID else {
+            return false
+        }
+        return current.count == 1 || (current.count == 2 && current.first?.productID == 0x4074)
+    }
+
+    /// Read only the session flag, never the hardware, while this sheet is visible.
+    func syncDPIActivity() {
+        let running = receiver?.logitechSession.isDPIApplyRunning == true
+        if confirmingDPI != running { confirmingDPI = running }
+    }
+
+    private var canWrite: Bool {
+        !busy && !confirmingDPI && receiver?.logitechSession.isDPIApplyRunning == false
+    }
+
+    var canReturnToOnboard: Bool {
+        snapshot?.mode == .host && canWrite
     }
 
     var shortcuts: Scheme.Buttons? {
@@ -104,7 +135,7 @@ final class GamingMouseSettingsState: ObservableObject, Identifiable {
     }
 
     var canApply: Bool {
-        guard !busy, let snapshot, hasChanges, draft.isCompatible(with: snapshot) else {
+        guard canWrite, let snapshot, hasChanges, draft.isCompatible(with: snapshot) else {
             return false
         }
         return snapshot.mode == .host || snapshot.profile != nil
@@ -126,7 +157,7 @@ final class GamingMouseSettingsState: ObservableObject, Identifiable {
     }
 
     func onboard() {
-        guard let snapshot, snapshot.mode == .host, !busy else {
+        guard let snapshot, canReturnToOnboard else {
             return
         }
         submit(.onboard(snapshot))
@@ -169,7 +200,14 @@ final class GamingMouseSettingsState: ObservableObject, Identifiable {
         guard !busy else {
             return
         }
-        guard let device = connectedDevice else {
+        guard let device = receiver else {
+            snapshot = nil
+            error = Self.message(for: GamingMouse.Failure.stale)
+            return
+        }
+        let candidates = DeviceMatcher.candidates(of: device)
+        guard action.writesHardware ? candidates == context.devices
+            : Self.canRefresh(context.devices, with: candidates) else {
             snapshot = nil
             error = Self.message(for: GamingMouse.Failure.stale)
             return
@@ -184,7 +222,7 @@ final class GamingMouseSettingsState: ObservableObject, Identifiable {
             busy = false
             do {
                 let value = try result.get()
-                guard connectedDevice === device else {
+                guard receiver === device, DeviceMatcher.candidates(of: device) == candidates else {
                     throw GamingMouse.Failure.stale
                 }
                 if action.writesHardware {
@@ -197,6 +235,7 @@ final class GamingMouseSettingsState: ObservableObject, Identifiable {
                 snapshot = value
                 switch action {
                 case .refresh:
+                    context.devices = candidates
                     draft = GamingMousePreset(snapshot: value)
                 case .onboard:
                     draft = GamingMousePreset(snapshot: value)

@@ -60,30 +60,21 @@ struct GamingMouseConnection {
             cancelled()
             return
         }
-        session.runDPIOperation { token in
+        session.runCompositeDPIOperation { token in
             let admitted = { !device.isRemoved && session.allowsConfiguredDPIOperation(for: token) }
-            let result = Result {
-                let lease = session.dpiTargetLease(receiverSlot: 1) { route, slot in
-                    device.logitechHardwareTargetKey(for: route, receiverSlot: slot)
-                }
-                guard let lease, admitted(), session.updateSensorDPI(nil, for: lease, managed: managedDPI) else {
-                    throw GamingMouse.Failure.stale
-                }
-                let value = try run(action, shouldContinue: admitted)
-                guard session.updateSensorDPI(value.dpi, for: lease, managed: managedDPI) else {
-                    throw GamingMouse.Failure.stale
-                }
-                return value
+            let lease = session.dpiTargetLease(receiverSlot: 1) { route, slot in
+                device.logitechHardwareTargetKey(for: route, receiverSlot: slot)
             }
-            DispatchQueue.main.async {
-                guard admitted() else {
-                    completion(.failure(GamingMouse.Failure.stale))
-                    return
-                }
-                completion(result)
+            guard let lease, admitted(), session.updateSensorDPI(nil, for: lease, managed: managedDPI) else {
+                throw GamingMouse.Failure.stale
             }
-        } onCancelled: {
-            cancelled()
+            let value = try run(action, shouldContinue: admitted)
+            guard session.updateSensorDPI(value.dpi, for: lease, managed: managedDPI) else {
+                throw GamingMouse.Failure.stale
+            }
+            return value
+        } completion: { result in
+            completion(result ?? .failure(GamingMouse.Failure.stale))
         }
     }
 

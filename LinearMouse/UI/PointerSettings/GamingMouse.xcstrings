@@ -804,6 +804,17 @@
         }
       }
     },
+    "Confirming DPI…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подтверждение DPI…"
+          }
+        }
+      }
+    },
     "Use computer control?" : {
       "extractionState" : "manual",
       "localizations" : {

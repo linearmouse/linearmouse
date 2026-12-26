@@ -15,6 +15,7 @@ private final class Receiver {
     var dpi = 1600
     var interval: UInt8 = 1
     var stage: UInt8 = 2
+    var changeStageOnRead = false
     var rateMask: UInt8 = 0x8B
     var ignoreRate = false
     var dropStageReply = false
@@ -75,6 +76,11 @@ private final class Receiver {
                 return nil
             }
         case (7, 11):
+            if changeStageOnRead {
+                changeStageOnRead = false
+                stage = 3
+                dpi = 3200
+            }
             return [stage]
         case (7, 12):
             writes.append([id, function, args[0]])
@@ -128,6 +134,17 @@ private final class Receiver {
 }
 
 final class GamingMouseTests: XCTestCase {
+    func testRejectsAStageChangeDuringOnboardRead() throws {
+        let receiver = Receiver()
+        let mouse = try receiver.mouse()
+        receiver.changeStageOnRead = true
+        XCTAssertThrowsError(try mouse.read()) {
+            XCTAssertEqual($0 as? GamingMouse.Failure, .stale)
+        }
+        XCTAssertEqual(try mouse.read().dpi, 3200)
+        XCTAssertTrue(receiver.writes.isEmpty)
+    }
+
     func testReadsOnlyActiveROMSectorAndDoesNotMutateAnything() throws {
         let receiver = Receiver()
         let mouse = try receiver.mouse()

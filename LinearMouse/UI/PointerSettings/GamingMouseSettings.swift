@@ -13,12 +13,11 @@ struct GamingMouseSettings: View {
     @ObservedObject var state: GamingMouseSettingsState
     let close: () -> Void
     let openButtons: (() -> Void)?
-    var shortcuts: () -> Scheme.Buttons? = { nil }
 
     @State private var prompt: Prompt?
     @State private var isEditingName = false
     @State private var page = 0
-    @State private var configuredButtons: Scheme.Buttons?
+    private let dpiActivity = Timer.publish(every: 0.3, on: .main, in: .common).autoconnect()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -36,7 +35,7 @@ struct GamingMouseSettings: View {
                 if page == 1 {
                     buttons(snapshot)
                 } else if page == 2 {
-                    shortcutsView.onAppear { configuredButtons = shortcuts() }
+                    shortcutsView
                 } else {
                     controls(snapshot)
                 }
@@ -59,6 +58,7 @@ struct GamingMouseSettings: View {
         .padding(22)
         .frame(width: 642, height: 570)
         .onAppear { state.refresh() }
+        .onReceive(dpiActivity) { _ in state.syncDPIActivity() }
         .alert(item: $prompt, content: alert)
         .sheet(isPresented: $isEditingName) {
             GamingMousePresetEditor(state: state) { isEditingName = false }
@@ -79,9 +79,10 @@ struct GamingMouseSettings: View {
             Spacer()
             if state.busy {
                 Text(gamingText("Reading mouse…")).foregroundColor(.secondary)
+            } else if state.confirmingDPI {
+                Text(gamingText("Confirming DPI…")).foregroundColor(.secondary)
             }
             Button(gamingText("Refresh")) {
-                if page == 2 { configuredButtons = shortcuts() }
                 state.refresh()
             }
             .disabled(state.busy)
@@ -276,7 +277,7 @@ struct GamingMouseSettings: View {
     private var shortcutsView: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(gamingText("LinearMouse · button clicks")).font(.headline)
-            if let configuredButtons {
+            if let configuredButtons = state.shortcuts {
                 let rows = Self.shortcutRows(configuredButtons)
                 if rows.isEmpty {
                     Text(gamingText("No click shortcuts for this device.")).foregroundColor(.secondary)
@@ -349,6 +350,7 @@ struct GamingMouseSettings: View {
             HStack(spacing: 10) {
                 if state.snapshot?.mode == .host {
                     Button(gamingText("Return to onboard profile…")) { prompt = .onboard }
+                        .disabled(!state.canReturnToOnboard)
                 }
                 Spacer()
                 Button(gamingText("Close"), action: close)

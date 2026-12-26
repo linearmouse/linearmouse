@@ -260,6 +260,15 @@ public struct GamingMouse {
         }
 
         let profile = mode == .onboard ? activeProfile() : nil
+        // A physical press of the DPI button can race the multi-report profile read.
+        if mode == .onboard {
+            guard let confirmed = sensor.currentDPI() else {
+                throw Failure.unavailable
+            }
+            guard confirmed == dpi else {
+                throw Failure.stale
+            }
+        }
         var battery: Int?
         if let feature = transport.featureIndex(for: .batteryStatus),
            let level = transport.request(featureIndex: feature, function: 0, parameters: [])?.payload.first,

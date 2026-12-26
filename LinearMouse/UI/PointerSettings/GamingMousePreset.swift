@@ -136,6 +136,12 @@ struct GamingMousePresets {
     }
 
     private mutating func persist(_ values: [GamingMousePreset]) -> Bool {
+        // Another window or process may have changed the store since this sheet opened.
+        let current = Self(defaults: defaults)
+        guard current.isReadable, current.items == items else {
+            isReadable = false
+            return false
+        }
         guard let data = try? JSONEncoder().encode(values) else {
             return false
         }

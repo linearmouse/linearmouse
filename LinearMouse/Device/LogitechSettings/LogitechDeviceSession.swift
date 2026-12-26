@@ -233,6 +233,7 @@ final class LogitechDeviceSession {
         var adjustableDPI: FeatureAccess<AdjustableDPI>?
         var hiResWheel: FeatureAccess<HiResWheel>?
         var dpiCancellationSource = CancellationSource()
+        var compositeDPI: CancellationToken?
         var hiResWheelCancellationSource = CancellationSource()
         var sensorDPI: Int?
         var initialDPIState: InitialDPIState?
@@ -475,7 +476,13 @@ final class LogitechDeviceSession {
     }
 
     var isDPIApplyRunning: Bool {
-        dpiApplyCoordinator.isRunning
+        withState { state in
+            dpiApplyCoordinator.isRunning || Self.hasCompositeDPI(state)
+        }
+    }
+
+    private static func hasCompositeDPI(_ state: State) -> Bool {
+        state.compositeDPI == state.dpiCancellationSource.token && ordinaryHardwareIOIsAdmitted(state)
     }
 
     var isHiResWheelApplyRunning: Bool {
@@ -551,6 +558,50 @@ final class LogitechDeviceSession {
             operation: operation,
             onCancelled: onCancelled
         )
+    }
+
+    /// Reserve the slot atomically with the running-state check. Keep the reservation
+    /// through main-thread delivery, so an unrelated configuration reload cannot
+    /// reapply the old DPI between invalidation, readback and configuration commit.
+    /// An explicit new target, suspension or teardown still supersedes the token.
+    func runCompositeDPIOperation<Value>(
+        _ operation: @escaping (CancellationToken) throws -> Value,
+        completion: @escaping (Result<Value, Error>?) -> Void
+    ) {
+        let source = CancellationSource()
+        let previous = withState { state -> CancellationSource? in
+            guard Self.ordinaryHardwareIOIsAdmitted(state), !dpiApplyCoordinator.isRunning,
+                  !Self.hasCompositeDPI(state), !state.dpiRestoreRetryNeeded else {
+                return nil
+            }
+            let previous = state.dpiCancellationSource
+            state.dpiCancellationSource = source
+            state.compositeDPI = source.token
+            state.adjustableDPI = nil
+            return previous
+        }
+        guard let previous else {
+            DispatchQueue.main.async { completion(nil) }
+            return
+        }
+        previous.cancel()
+        let token = source.token
+        perform { [self] in
+            let result = allowsConfiguredDPIOperation(for: token) ? Result { try operation(token) } : nil
+            DispatchQueue.main.async { [self] in
+                defer {
+                    withState { state in
+                        if state.compositeDPI == token { state.compositeDPI = nil }
+                    }
+                }
+                // Never hide a failure (notably a failed rollback) behind late cancellation.
+                if case .success? = result, !allowsConfiguredDPIOperation(for: token) {
+                    completion(nil)
+                } else {
+                    completion(result)
+                }
+            }
+        }
     }
 
     func startHiResWheelApply(

@@ -49,6 +49,25 @@ final class GamingMouseSettingsStateTests: XCTestCase {
         XCTAssertEqual(schemes.map(\.pointer.hardwareDPI), [800, nil])
     }
 
+    func testHardwareSelectionSkipsAllScopedRulesBeforeDeviceWideRule() throws {
+        let devices = [mouse, receiver]
+        var schemes = [
+            Scheme.If(device: mouse, app: "app"), Scheme.If(device: mouse, parentApp: "parent"),
+            Scheme.If(device: mouse, groupApp: "group"), Scheme.If(device: mouse, processName: "process"),
+            Scheme.If(device: mouse, processPath: "path"), Scheme.If(device: mouse, display: "screen")
+        ].map { condition in
+            var value = Scheme(if: [condition])
+            value.pointer.hardwareDPI = 400
+            return value
+        }
+        XCTAssertTrue(schemes.logitechHardwareSchemeIndices(for: devices).isEmpty)
+        schemes += [scheme(receiver, dpi: 800), scheme(mouse, dpi: 1200)]
+        XCTAssertEqual(schemes.logitechHardwareSchemeIndices(for: devices), [7, 6])
+        let target = GamingMouseDPITarget.resolve(in: schemes, for: devices)
+        try GamingMouseDPITarget.confirm(1600, in: &schemes, for: devices, expecting: target)
+        XCTAssertEqual(schemes.map(\.pointer.hardwareDPI), [400, 400, 400, 400, 400, 400, 800, 1600])
+    }
+
     func testUnmanagedMouseDoesNotAcquireAPersistentDPIFromPreset() throws {
         let devices = [mouse, receiver]
         var global = Scheme()
@@ -91,5 +110,20 @@ final class GamingMouseSettingsStateTests: XCTestCase {
         selection.app = "example.other"
         XCTAssertFalse(GamingMouseSettingsState.canEdit(context, with: mouse, selection: selection))
         XCTAssertTrue(GamingMouseSettingsState.canEdit(context, with: mouse, selection: context))
+    }
+
+    func testRefreshCanAdoptNewDiscoveryOnlyOnTheOriginalReceiver() {
+        let canRefresh = GamingMouseSettingsState.canRefresh
+        XCTAssertTrue(canRefresh([receiver], [mouse, receiver]))
+        XCTAssertTrue(canRefresh([mouse, receiver], [mouse, receiver]))
+        XCTAssertTrue(canRefresh([receiver], [receiver]))
+        var other = receiver
+        other.serialNumber = "B"
+        XCTAssertFalse(canRefresh([receiver], [mouse, other]))
+        var unsupported = mouse
+        unsupported.productID = 0xB034
+        XCTAssertFalse(canRefresh([receiver], [unsupported, receiver]))
+        XCTAssertFalse(canRefresh([receiver], []))
+        XCTAssertFalse(canRefresh([receiver], [DeviceMatcher(category: .trackpad)]))
     }
 }

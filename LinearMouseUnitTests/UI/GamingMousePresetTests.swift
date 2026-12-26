@@ -85,4 +85,20 @@ final class GamingMousePresetTests: XCTestCase {
         XCTAssertFalse(store.save(.init(name: "Work", dpi: 1600, rate: 500, favorites: [])))
         XCTAssertEqual(defaults.string(forKey: key), "unknown format")
     }
+
+    func testPresetChangedAfterOpeningIsNotOverwritten() {
+        var first = GamingMousePresets(defaults: defaults)
+        var second = GamingMousePresets(defaults: defaults)
+        let preset = GamingMousePreset(name: "Work", dpi: 800, rate: 500, favorites: [])
+        XCTAssertTrue(first.save(preset))
+        XCTAssertFalse(second.save(.init(name: "Other", dpi: 1600, rate: 125, favorites: [])))
+        XCTAssertFalse(second.isReadable)
+        XCTAssertEqual(GamingMousePresets(defaults: defaults).items, [preset])
+
+        let key = "gamingMousePresets.v1"
+        defaults.set("changed", forKey: key)
+        XCTAssertFalse(first.remove(id: preset.id))
+        XCTAssertFalse(first.isReadable)
+        XCTAssertEqual(defaults.string(forKey: key), "changed")
+    }
 }

@@ -201,8 +201,7 @@ struct PointerSettings: View {
                     }
                     gamingMouse = nil
                     SettingsState.shared.navigation = .buttons
-                },
-                shortcuts: { model.shortcuts }
+                }
             )
         }
     }

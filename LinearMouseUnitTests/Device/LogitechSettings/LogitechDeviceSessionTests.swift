@@ -1279,6 +1279,71 @@ final class LogitechDeviceSessionTests: XCTestCase {
         })
     }
 
+    func testCompositeOperationRemainsVisibleUntilMainThreadDelivery() {
+        let session = LogitechDeviceSession(deviceID: 1)
+        let delivered = expectation(description: "Delivered with ownership")
+        session.runCompositeDPIOperation { token in
+            XCTAssertTrue(session.isDPIApplyRunning)
+            XCTAssertTrue(session.allowsConfiguredDPIOperation(for: token))
+            return 1600
+        } completion: { result in
+            XCTAssertTrue(Thread.isMainThread)
+            XCTAssertTrue(session.isDPIApplyRunning)
+            XCTAssertEqual(try? result?.get(), 1600)
+            delivered.fulfill()
+        }
+        wait(for: [delivered], timeout: 2)
+        XCTAssertFalse(session.isDPIApplyRunning)
+    }
+
+    func testCompositeOperationDoesNotHideRecoveryFailureOnCancellation() {
+        let session = LogitechDeviceSession(deviceID: 1)
+        let delivered = expectation(description: "Preserve recovery failure")
+        session.runCompositeDPIOperation { _ -> Int in
+            session.cancelDPIApply()
+            throw GamingMouse.Failure.recoveryNeeded
+        } completion: { result in
+            guard case let .failure(error)? = result else {
+                return XCTFail("Expected recovery failure")
+            }
+            XCTAssertEqual(error as? GamingMouse.Failure, .recoveryNeeded)
+            delivered.fulfill()
+        }
+        wait(for: [delivered], timeout: 2)
+        XCTAssertFalse(session.isDPIApplyRunning)
+    }
+
+    func testSupersededCompositeSuccessCannotCommitAndDoesNotReleaseNewOwner() {
+        let session = LogitechDeviceSession(deviceID: 1)
+        let delivered = expectation(description: "Reject late success")
+        session.runCompositeDPIOperation { token in
+            session.startDPIApply { _, _ in true }
+            XCTAssertFalse(session.allowsConfiguredDPIOperation(for: token))
+            return 800
+        } completion: { result in
+            XCTAssertNil(result)
+            XCTAssertTrue(session.isDPIApplyRunning)
+            session.cancelDPIApply()
+            delivered.fulfill()
+        }
+        wait(for: [delivered], timeout: 2)
+    }
+
+    func testCompositeOperationCannotPreemptConfiguredApply() {
+        let session = LogitechDeviceSession(deviceID: 1)
+        let rejected = expectation(description: "Refused during apply")
+        session.startDPIApply { _, _ in true }
+        session.runCompositeDPIOperation { _ in
+            XCTFail("Unexpected overlap")
+        } completion: { result in
+            XCTAssertNil(result)
+            XCTAssertTrue(session.isDPIApplyRunning)
+            session.cancelDPIApply()
+            rejected.fulfill()
+        }
+        wait(for: [rejected], timeout: 2)
+    }
+
     func testCompositeDPIConfirmationKeepsOriginalRestoreValueAndRejectsOtherSlots() throws {
         let session = LogitechDeviceSession(deviceID: 1)
         let access = try adjustableDPIAccess(for: session, receiverSlot: 1)
