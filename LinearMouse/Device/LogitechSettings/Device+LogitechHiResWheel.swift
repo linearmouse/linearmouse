@@ -107,6 +107,7 @@ extension Device {
         let supportsHighResolutionWheel: Bool
         let enabled: Bool?
         let multiplier: Int?
+        let supportsHighResolutionHorizontalWheel: Bool
     }
 
     var isLogitechHighResolutionWheelApplyRunning: Bool {
@@ -190,7 +191,8 @@ extension Device {
         HighResolutionWheelInfo(
             supportsHighResolutionWheel: false,
             enabled: nil,
-            multiplier: nil
+            multiplier: nil,
+            supportsHighResolutionHorizontalWheel: false
         )
     }
 
@@ -217,7 +219,16 @@ extension Device {
         return HighResolutionWheelInfo(
             supportsHighResolutionWheel: true,
             enabled: enabled,
-            multiplier: multiplier
+            multiplier: multiplier,
+            supportsHighResolutionHorizontalWheel: hasLogitechControlsMonitor
+                && LogitechHIDPPFeatureTargetResolver.resolve(
+                    .thumbWheel,
+                    for: pointerDevice,
+                    receiverSlot: controller.receiverSlot,
+                    requestDeadline: deadline,
+                    requestShouldContinue: shouldContinue,
+                    shouldContinue: shouldContinue
+                ) != nil
         )
     }
 

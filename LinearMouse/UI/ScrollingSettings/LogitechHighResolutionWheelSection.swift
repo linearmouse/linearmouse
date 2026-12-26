@@ -9,10 +9,20 @@ extension ScrollingSettings {
 
         var body: some View {
             Section {
-                Toggle(isOn: $state.highResolutionWheel) {
-                    withDescription {
-                        Text("High resolution wheel")
-                        Text("Use finer vertical wheel steps on supported Logitech mice.")
+                switch state.direction {
+                case .vertical:
+                    Toggle(isOn: $state.highResolutionWheel) {
+                        withDescription {
+                            Text("High resolution wheel")
+                            Text("Use finer vertical wheel steps on supported Logitech mice.")
+                        }
+                    }
+                case .horizontal:
+                    Toggle(isOn: $state.highResolutionHorizontalWheel) {
+                        withDescription {
+                            Text("High resolution wheel")
+                            Text("Use finer horizontal wheel steps on supported Logitech mice.")
+                        }
                     }
                 }
             }

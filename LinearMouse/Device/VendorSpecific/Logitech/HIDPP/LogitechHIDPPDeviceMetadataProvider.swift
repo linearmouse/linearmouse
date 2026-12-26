@@ -3491,6 +3491,9 @@ final class LogitechReprogrammableControlsMonitor {
     private let state = LogitechReprogrammableControlsMonitorState()
     private var subscriptions = Set<AnyCancellable>()
     private let unkeyedRestoreStore = UnkeyedControlsRestoreStore()
+    /// Accessed only by the current worker. A terminal stop hands it to the
+    /// replacement restore-only worker, which returns the wheel to native mode.
+    private var thumbWheelNeedsRestore = false
 
     init(device: Device) {
         self.device = device
@@ -3524,12 +3527,14 @@ final class LogitechReprogrammableControlsMonitor {
     }
 
     static func isNeeded(configuration: Configuration = ConfigurationState.shared.configuration) -> Bool {
-        SettingsState.shared.recording || configuration.schemes.contains(where: containsLogitechControl)
+        SettingsState.shared.recording || configuration.schemes.contains {
+            containsLogitechControl(in: $0) || usesHighResolutionThumbWheel(in: $0)
+        }
     }
 
     static func isNeeded(for device: Device, configuration: Configuration = ConfigurationState.shared.configuration)
         -> Bool {
-        if SettingsState.shared.recording {
+        if SettingsState.shared.recording || configuration.schemes.contains(where: usesHighResolutionThumbWheel) {
             return true
         }
 
@@ -3554,6 +3559,10 @@ final class LogitechReprogrammableControlsMonitor {
                 matches(logiButton: $0, identity: identity, allowsIdentityFallback: allowsIdentityFallback)
             }
         }
+    }
+
+    private static func usesHighResolutionThumbWheel(in scheme: Scheme) -> Bool {
+        scheme.$logitech?.highResolutionHorizontalWheel == true
     }
 
     private static func containsLogitechControl(in scheme: Scheme) -> Bool {
@@ -3795,6 +3804,11 @@ final class LogitechReprogrammableControlsMonitor {
                     ? allControls
                     : allControls.filter { desiredControlIDs.contains($0.controlID) }
                 let monitoredControlIDs = Set(monitoredControls.map(\.controlID))
+                let monitorsThumbWheel = controlSnapshot.usesHighResolutionThumbWheel
+                    && !state.isRestoringPendingForTeardown
+                if !monitorsThumbWheel {
+                    restoreThumbWheelIfNeeded(using: transport)
+                }
                 let reservedVirtualButtonNumber =
                     LogitechHIDPPDeviceMetadataProvider.ReprogControlsV4.reservedVirtualButtonNumber
 
@@ -3832,7 +3846,7 @@ final class LogitechReprogrammableControlsMonitor {
                     slot: slot
                 )
 
-                if monitoredControls.isEmpty {
+                if monitoredControls.isEmpty, !monitorsThumbWheel {
                     if !hasPendingBaseline(store: baselineStore, target: baselineTarget),
                        pendingUnkeyedReportingRestoreByControlID.isEmpty {
                         return
@@ -3933,7 +3947,13 @@ final class LogitechReprogrammableControlsMonitor {
                     return control.controlID
                 }
 
-                guard !activeControlIDs.isEmpty else {
+                let thumbWheel = monitorsThumbWheel ? divertThumbWheel(using: transport) : nil
+                var thumbWheelScroll = thumbWheel.map { LogitechThumbWheelScrollConverter(info: $0.info) }
+                defer {
+                    restoreThumbWheelIfNeeded(using: transport)
+                }
+
+                guard !activeControlIDs.isEmpty || thumbWheel != nil else {
                     let failedRestore = shouldAllowTeardownIO()
                         ? restoreReportingState(
                             originalReportingByControlID,
@@ -4143,6 +4163,8 @@ final class LogitechReprogrammableControlsMonitor {
                         )
 
                         if newControlSnapshot.desiredControlIDs != desiredControlIDs
+                            || newControlSnapshot.usesHighResolutionThumbWheel != controlSnapshot
+                            .usesHighResolutionThumbWheel
                             || newControlSnapshot.isRecording != isRecording
                             || newControlSnapshot.recordingSessionID != recordingSessionID {
                             os_log(
@@ -4164,10 +4186,28 @@ final class LogitechReprogrammableControlsMonitor {
                                 response,
                                 featureIndex: featureIndex,
                                 deviceIndices: monitorTarget.notificationDeviceIndices
-                            )
+                            ) || thumbWheel?.feature.rotation(
+                                from: response,
+                                deviceIndices: monitorTarget.notificationDeviceIndices
+                            ) != nil
                         },
                         until: { [weak self] in self?.shouldContinueRunning() == true }
                     ) else {
+                        continue
+                    }
+
+                    if let rotation = thumbWheel?.feature.rotation(
+                        from: report,
+                        deviceIndices: monitorTarget.notificationDeviceIndices
+                    ) {
+                        notifyDeviceActive(reason: "Received Logitech thumb wheel event")
+                        if let event = thumbWheelScroll?.makeEvent(
+                            rotation: rotation,
+                            naturalScrolling: LogitechThumbWheelScrollConverter.isNaturalScrollingEnabled
+                        ) {
+                            event.flags = ModifierState.normalize(ModifierState.shared.currentFlags)
+                            event.post(tap: .cghidEventTap)
+                        }
                         continue
                     }
 
@@ -4279,7 +4319,12 @@ final class LogitechReprogrammableControlsMonitor {
         availableControls: [ControlInfo],
         identity: ReceiverLogicalDeviceIdentity?,
         allowsIdentityFallback: Bool
-    ) -> (desiredControlIDs: Set<UInt16>, isRecording: Bool, recordingSessionID: UUID?) {
+    ) -> (
+        desiredControlIDs: Set<UInt16>,
+        usesHighResolutionThumbWheel: Bool,
+        isRecording: Bool,
+        recordingSessionID: UUID?
+    ) {
         readMainThreadSnapshotFromWorker {
             let isRecording = SettingsState.shared.recording
             let recordingSessionID = SettingsState.shared.buttonMappingRecordingSessionID
@@ -4299,9 +4344,58 @@ final class LogitechReprogrammableControlsMonitor {
                     isRecording: isRecording,
                     scheme: scheme
                 ),
+                usesHighResolutionThumbWheel: Self.usesHighResolutionThumbWheel(in: scheme),
                 isRecording: isRecording,
                 recordingSessionID: recordingSessionID
             )
+        }
+    }
+
+    private func divertThumbWheel(using transport: HIDPPTransport) -> (feature: ThumbWheel, info: ThumbWheel.Info)? {
+        guard let featureIndex = transport.featureIndex(for: .thumbWheel) else {
+            return nil
+        }
+        let feature = ThumbWheel(transport: transport, featureIndex: featureIndex)
+        guard let info = feature.info() else {
+            return nil
+        }
+
+        // The device can apply the change yet lose the reply.
+        thumbWheelNeedsRestore = true
+        guard LogitechHardwareRestoreRetry.perform(
+            operation: { self.shouldContinueRunning() && feature.setDiverted(true) },
+            wait: Thread.sleep(forTimeInterval:)
+        ) else {
+            os_log("Failed to divert Logitech thumb wheel", log: Self.log, type: .error)
+            return nil
+        }
+
+        os_log(
+            "Logitech thumb wheel diverted: nativeResolution=%{public}d divertedResolution=%{public}d right=%{public}@",
+            log: Self.log,
+            type: .info,
+            info.nativeResolution,
+            info.divertedResolution,
+            info.positiveRotationScrollsRight ? "positive" : "negative"
+        )
+        return (feature, info)
+    }
+
+    private func restoreThumbWheelIfNeeded(using transport: HIDPPTransport) {
+        guard thumbWheelNeedsRestore,
+              shouldAllowTeardownIO(),
+              let featureIndex = transport.featureIndex(for: .thumbWheel) else {
+            return
+        }
+
+        let feature = ThumbWheel(transport: transport, featureIndex: featureIndex)
+        if LogitechHardwareRestoreRetry.perform(
+            operation: { feature.setDiverted(false) },
+            wait: Thread.sleep(forTimeInterval:)
+        ) {
+            thumbWheelNeedsRestore = false
+        } else {
+            os_log("Failed to restore Logitech thumb wheel", log: Self.log, type: .error)
         }
     }
 

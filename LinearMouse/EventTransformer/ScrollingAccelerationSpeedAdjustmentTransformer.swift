@@ -16,6 +16,7 @@ class ScrollingAccelerationSpeedAdjustmentTransformer: EventTransformer {
 
     private let acceleration: Scheme.Scrolling.Bidirectional<Decimal>
     private let speed: Scheme.Scrolling.Bidirectional<Decimal>
+    private var pointDeltas = SmoothedScrollPointDeltaAccumulator()
 
     init(
         acceleration: Scheme.Scrolling.Bidirectional<Decimal>,
@@ -37,6 +38,11 @@ class ScrollingAccelerationSpeedAdjustmentTransformer: EventTransformer {
         let scrollWheelEventView = ScrollWheelEventView(event)
         let deltaYSignum = scrollWheelEventView.deltaYSignum
         let deltaXSignum = scrollWheelEventView.deltaXSignum
+
+        if event.isLinearMouseHighResolutionScrollEvent, deltaXSignum != 0 {
+            adjustHighResolutionHorizontal(scrollWheelEventView)
+            return event
+        }
 
         if deltaYSignum != 0,
            let acceleration = acceleration.vertical?.asTruncatedDouble, acceleration != 1 {
@@ -72,5 +78,16 @@ class ScrollingAccelerationSpeedAdjustmentTransformer: EventTransformer {
         os_log("newValue=%{public}@", log: Self.log, type: .info, String(describing: scrollWheelEventView.matrixValue))
 
         return event
+    }
+
+    /// Speed adds a fixed distance per wheel step. Scale it down for a fraction of a
+    /// step, and carry the fraction of a point that a scroll event cannot store.
+    private func adjustHighResolutionHorizontal(_ view: ScrollWheelEventView) {
+        let steps = max(-1, min(1, view.deltaXFixedPt))
+        let targetPt = view.deltaXPt * (acceleration.horizontal?.asTruncatedDouble ?? 1)
+            + steps * (speed.horizontal?.asTruncatedDouble ?? 0)
+        view.deltaX = Int64(targetPt / 10)
+        view.deltaXPt = pointDeltas.horizontalPointDelta(for: targetPt)
+        view.deltaXFixedPt = targetPt / 10
     }
 }

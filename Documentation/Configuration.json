@@ -1443,6 +1443,11 @@
     "Scheme.Logitech": {
       "additionalProperties": false,
       "properties": {
+        "highResolutionHorizontalWheel": {
+          "description": "Enable finer horizontal wheel steps on Logitech HID++ mice with a supported side wheel.",
+          "title": "High resolution horizontal wheel",
+          "type": "boolean"
+        },
         "highResolutionWheel": {
           "description": "Enable finer vertical wheel steps on supported Logitech HID++ mice.",
           "title": "High resolution wheel",

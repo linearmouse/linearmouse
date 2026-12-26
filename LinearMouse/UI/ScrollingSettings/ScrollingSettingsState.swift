@@ -94,7 +94,12 @@ extension ScrollingSettingsState {
     }
 
     var showsHighResolutionWheelControl: Bool {
-        highResolutionWheelInfo?.supportsHighResolutionWheel == true
+        switch direction {
+        case .vertical:
+            highResolutionWheelInfo?.supportsHighResolutionWheel == true
+        case .horizontal:
+            highResolutionWheelInfo?.supportsHighResolutionHorizontalWheel == true
+        }
     }
 
     var highResolutionWheel: Bool {
@@ -111,6 +116,15 @@ extension ScrollingSettingsState {
             if let currentDevice {
                 DeviceManager.shared.updateLogitechDeviceSettings(for: currentDevice)
             }
+        }
+    }
+
+    var highResolutionHorizontalWheel: Bool {
+        get { schemeState.deviceScheme.logitech.highResolutionHorizontalWheel ?? false }
+        set {
+            var deviceScheme = schemeState.deviceScheme
+            deviceScheme.logitech.highResolutionHorizontalWheel = newValue
+            schemeState.deviceScheme = deviceScheme
         }
     }
 

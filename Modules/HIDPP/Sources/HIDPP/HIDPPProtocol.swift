@@ -25,6 +25,7 @@ public enum HIDPPFeatureID: UInt16, Sendable {
     case reprogControlsV4 = 0x1B04
     case adcMeasurement = 0x1F20
     case hiresWheel = 0x2121
+    case thumbWheel = 0x2150
     case adjustableDPI = 0x2201
 
     public var bytes: [UInt8] {
