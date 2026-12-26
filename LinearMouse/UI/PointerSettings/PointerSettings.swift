@@ -158,10 +158,10 @@ struct PointerSettings: View {
                 }
                 .modifier(SectionViewModifier())
 
-                if let location = state.gamingMouseLocation {
+                if let device = state.gamingMouseDevice {
                     Section {
                         Button(gamingText("G304 / G305 settings…")) {
-                            gamingMouse = GamingMouseSettingsState(locationID: location)
+                            gamingMouse = GamingMouseSettingsState(device: device)
                         }
                         .disabled(state.pointerHardwareDPIBusy)
                     }
@@ -195,10 +195,14 @@ struct PointerSettings: View {
                 state: model,
                 close: { gamingMouse = nil },
                 openButtons: {
+                    guard model.canEditShortcuts else {
+                        model.selectionWarning = true
+                        return
+                    }
                     gamingMouse = nil
                     SettingsState.shared.navigation = .buttons
                 },
-                shortcuts: { state.mergedScheme.buttons }
+                shortcuts: { model.shortcuts }
             )
         }
     }

@@ -24,13 +24,44 @@ struct GamingMousePreset: Codable, Equatable, Identifiable {
         self.init(
             dpi: snapshot.dpi,
             rate: snapshot.rate,
-            favorites: favorites ?? snapshot.profile?.levels ?? [snapshot.dpi]
+            favorites: favorites ?? Self.quickLevels(snapshot.profile?.levels ?? [snapshot.dpi])
         )
     }
 
+    static func quickLevels(_ stages: [Int]) -> [Int] {
+        var seen = Set<Int>()
+        return stages.filter { seen.insert($0).inserted }
+    }
+
+    enum Incompatibility {
+        case rate, dpi
+
+        var reason: String {
+            switch self {
+            case .rate:
+                return gamingText("Unsupported polling rate")
+            case .dpi:
+                return gamingText("Unsupported DPI")
+            }
+        }
+    }
+
+    func incompatibility(supportedDPI: [Int], supportedRates: [Int]) -> Incompatibility? {
+        guard supportedRates.contains(rate) else {
+            return .rate
+        }
+        guard supportedDPI.contains(dpi), favorites.allSatisfy(supportedDPI.contains) else {
+            return .dpi
+        }
+        return nil
+    }
+
+    func incompatibility(with snapshot: GamingMouse.State) -> Incompatibility? {
+        incompatibility(supportedDPI: snapshot.supportedDPI, supportedRates: snapshot.supportedRates)
+    }
+
     func isCompatible(with snapshot: GamingMouse.State) -> Bool {
-        snapshot.supportedDPI.contains(dpi) && snapshot.supportedRates.contains(rate) &&
-            favorites.allSatisfy(snapshot.supportedDPI.contains)
+        incompatibility(with: snapshot) == nil
     }
 
     mutating func toggleFavorite() {
@@ -53,10 +84,11 @@ struct GamingMousePresets {
         self.defaults = defaults
         items = []
         isReadable = true
-        guard let data = defaults.data(forKey: Self.key) else {
+        guard let raw = defaults.object(forKey: Self.key) else {
             return
         }
-        guard let values = try? JSONDecoder().decode([GamingMousePreset].self, from: data),
+        guard let data = raw as? Data,
+              let values = try? JSONDecoder().decode([GamingMousePreset].self, from: data),
               Set(values.map(\.id)).count == values.count,
               values.allSatisfy(Self.valid) else {
             isReadable = false

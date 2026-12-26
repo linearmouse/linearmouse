@@ -792,6 +792,29 @@ final class LogitechDeviceSession {
         }
     }
 
+    /// A composite operation (e.g. polling rate plus DPI) uses its own transport.
+    /// Invalidate the old confirmation before writing and accept a readback only
+    /// for this operation's target, without replacing the original restore value.
+    func updateSensorDPI(_ dpi: Int?, for lease: TargetLease, managed: Bool) -> Bool {
+        withState { state in
+            guard Self.ordinaryHardwareIOIsAdmitted(state),
+                  Self.leaseIsCurrent(
+                      lease, token: state.dpiCancellationSource.token, route: state.discovery?.route
+                  ),
+                  managed == (state.initialDPIState != nil), !state.dpiRestoreRetryNeeded else {
+                return false
+            }
+            if let initial = state.initialDPIState {
+                guard Self.initialState(initial, matches: lease),
+                      Self.initialStateRelation(initial, to: state.discovery?.route) == .compatible else {
+                    return false
+                }
+            }
+            state.sensorDPI = dpi
+            return true
+        }
+    }
+
     func clearSensorDPI() {
         withState { $0.sensorDPI = nil }
     }

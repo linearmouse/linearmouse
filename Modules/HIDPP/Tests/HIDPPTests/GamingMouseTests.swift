@@ -187,6 +187,10 @@ extension GamingMouseTests {
         }
         receiver.unit = 2
         XCTAssertThrowsError(try receiver.mouse().apply(dpi: 1600, hertz: 500, to: state, allowHostMode: true))
+        XCTAssertThrowsError(try mouse.apply(dpi: 1600, hertz: 500, to: state, allowHostMode: true)) {
+            XCTAssertEqual($0 as? GamingMouse.Failure, .stale)
+        }
+        XCTAssertTrue(receiver.writes.isEmpty)
         receiver.unit = 1
         receiver.stage = 3
         receiver.dpi = 3200
@@ -226,6 +230,41 @@ extension GamingMouseTests {
         XCTAssertThrowsError(try mouse.apply(dpi: 1400, hertz: 250, to: mouse.read(), allowHostMode: true)) {
             XCTAssertEqual($0 as? GamingMouse.Failure, .recoveryNeeded)
         }
+    }
+
+    func testRecoveryGetsFreshBudgetAfterTheFirstWriteExhaustsTheOperation() throws {
+        let receiver = Receiver()
+        let first = try XCTUnwrap(HIDPPTransport(device: receiver.device, deviceIndex: 1) {
+            receiver.writes.isEmpty
+        })
+        var recoveries = 0
+        let mouse = try GamingMouse(transport: first) {
+            recoveries += 1
+            return HIDPPTransport(device: receiver.device, deviceIndex: 1, deadline: Date().addingTimeInterval(3))
+        }
+        let before = try mouse.read()
+        XCTAssertEqual(recoveries, 0)
+        XCTAssertThrowsError(try mouse.apply(dpi: 1600, hertz: 500, to: before, allowHostMode: true)) {
+            XCTAssertEqual($0 as? GamingMouse.Failure, .unconfirmed)
+        }
+        XCTAssertEqual(recoveries, 1)
+        XCTAssertEqual(try receiver.mouse().read(), before)
+        XCTAssertEqual(receiver.writes, [[7, 1, 2], [7, 1, 1], [7, 12, 2]])
+    }
+
+    func testCancelledRecoveryDoesNotSendAnotherCommand() throws {
+        let receiver = Receiver()
+        let first = try XCTUnwrap(HIDPPTransport(device: receiver.device, deviceIndex: 1) {
+            receiver.writes.isEmpty
+        })
+        let mouse = try GamingMouse(transport: first) {
+            HIDPPTransport(device: receiver.device, deviceIndex: 1) { false }
+        }
+        let before = try mouse.read()
+        XCTAssertThrowsError(try mouse.apply(dpi: 1600, hertz: 500, to: before, allowHostMode: true)) {
+            XCTAssertEqual($0 as? GamingMouse.Failure, .recoveryNeeded)
+        }
+        XCTAssertEqual(receiver.writes, [[7, 1, 2]])
     }
 
     func testUnknownProfileAndBatteryDoNotInventValuesOrAllowWrites() throws {

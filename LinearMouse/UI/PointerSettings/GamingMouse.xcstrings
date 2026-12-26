@@ -760,6 +760,50 @@
         }
       }
     },
+    "Unsupported DPI" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неподдерживаемый DPI"
+          }
+        }
+      }
+    },
+    "Unsupported polling rate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неподдерживаемая частота опроса"
+          }
+        }
+      }
+    },
+    "Select the same mouse and app again before editing shortcuts." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перед редактированием комбинаций снова выбери ту же мышь и приложение."
+          }
+        }
+      }
+    },
+    "Applying or restoring a profile also updates Hardware DPI for this mouse." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При применении или восстановлении профиля обновится и аппаратный DPI этой мыши."
+          }
+        }
+      }
+    },
     "Use computer control?" : {
       "extractionState" : "manual",
       "localizations" : {

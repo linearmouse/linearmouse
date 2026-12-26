@@ -52,6 +52,22 @@ final class GamingMousePresetTests: XCTestCase {
         XCTAssertEqual(store.items, [value])
     }
 
+    func testQuickLevelsKeepFirstOccurrenceWithoutChangingHardwareStages() {
+        let stages = [800, 400, 800, 1600, 400]
+        let favorites = GamingMousePreset.quickLevels(stages)
+        XCTAssertEqual(favorites, [800, 400, 1600])
+        var store = GamingMousePresets(defaults: defaults)
+        XCTAssertTrue(store.save(.init(name: "Work", dpi: 800, rate: 500, favorites: favorites)))
+    }
+
+    func testRejectsUnsupportedRatesDPIAndFavoritesBeforeSelection() {
+        let preset = GamingMousePreset(name: "Work", dpi: 1600, rate: 500, favorites: [800])
+        XCTAssertEqual(preset.incompatibility(supportedDPI: [800, 1600], supportedRates: [125]), .rate)
+        XCTAssertEqual(preset.incompatibility(supportedDPI: [800], supportedRates: [500]), .dpi)
+        XCTAssertEqual(preset.incompatibility(supportedDPI: [1600], supportedRates: [500]), .dpi)
+        XCTAssertNil(preset.incompatibility(supportedDPI: [800, 1600], supportedRates: [500]))
+    }
+
     func testCorruptStorageIsNotOverwritten() {
         let data = Data([0, 1, 2])
         defaults.set(data, forKey: "gamingMousePresets.v1")
@@ -59,5 +75,14 @@ final class GamingMousePresetTests: XCTestCase {
         XCTAssertFalse(store.isReadable)
         XCTAssertFalse(store.save(.init(name: "Work", dpi: 1600, rate: 500, favorites: [])))
         XCTAssertEqual(defaults.data(forKey: "gamingMousePresets.v1"), data)
+    }
+
+    func testWrongTypeIsNotOverwritten() {
+        let key = "gamingMousePresets.v1"
+        defaults.set("unknown format", forKey: key)
+        var store = GamingMousePresets(defaults: defaults)
+        XCTAssertFalse(store.isReadable)
+        XCTAssertFalse(store.save(.init(name: "Work", dpi: 1600, rate: 500, favorites: [])))
+        XCTAssertEqual(defaults.string(forKey: key), "unknown format")
     }
 }

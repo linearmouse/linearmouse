@@ -44,6 +44,16 @@ struct GamingMouseSettings: View {
                 unavailable
             }
             Spacer(minLength: 0)
+            if state.selectionWarning, page != 0 {
+                Text(gamingText("Select the same mouse and app again before editing shortcuts."))
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if state.snapshot != nil, state.configuredDPI != nil {
+                Text(gamingText("Applying or restoring a profile also updates Hardware DPI for this mouse."))
+                    .font(.system(size: 12))
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             footer
         }
         .padding(22)
@@ -125,7 +135,7 @@ struct GamingMouseSettings: View {
 
     private func controls(_ snapshot: GamingMouse.State) -> some View {
         VStack(alignment: .leading, spacing: 13) {
-            presets
+            presets(snapshot)
             Divider()
             HStack(spacing: 12) {
                 Text(verbatim: "DPI").frame(width: 113, alignment: .leading)
@@ -192,7 +202,7 @@ struct GamingMouseSettings: View {
         }
     }
 
-    private var presets: some View {
+    private func presets(_ snapshot: GamingMouse.State) -> some View {
         HStack(spacing: 9) {
             Text(gamingText("Mac preset")).frame(width: 116, alignment: .leading)
             Picker("", selection: Binding(
@@ -203,7 +213,10 @@ struct GamingMouseSettings: View {
             )) {
                 Text(gamingText("New preset")).tag(UUID?.none)
                 ForEach(state.presets.items) { item in
-                    Text(verbatim: item.name).tag(Optional(item.id))
+                    let problem = item.incompatibility(with: snapshot)
+                    Text(verbatim: item.name + (problem.map { " — " + $0.reason } ?? ""))
+                        .tag(Optional(item.id))
+                        .disabled(problem != nil)
                 }
             }
             .labelsHidden()

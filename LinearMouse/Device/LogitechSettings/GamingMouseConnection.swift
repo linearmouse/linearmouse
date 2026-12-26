@@ -14,33 +14,103 @@ struct GamingMouseConnection {
         case refresh
         case apply(GamingMouse.State, dpi: Int, rate: Int, allowHostMode: Bool)
         case onboard(GamingMouse.State)
+
+        var writesHardware: Bool {
+            if case .refresh = self {
+                return false
+            }
+            return true
+        }
     }
 
-    private static let queue = DispatchQueue(label: "linearmouse.gaming-mouse", qos: .userInitiated)
     let locationID: Int?
 
-    func perform(_ action: Action, completion: @escaping (Result<GamingMouse.State, Error>) -> Void) {
-        Self.queue.async {
-            let result = Result { try run(action) }
-            DispatchQueue.main.async { completion(result) }
+    /// Device-less access is for the opt-in read-only integration test.
+    func read() throws -> GamingMouse.State {
+        try run(.refresh) { true }
+    }
+
+    func perform(
+        _ action: Action,
+        on device: Device,
+        managedDPI: Bool,
+        completion: @escaping (Result<GamingMouse.State, Error>) -> Void
+    ) {
+        let session = device.logitechSession
+        let cancelled = {
+            DispatchQueue.main.async { completion(.failure(GamingMouse.Failure.stale)) }
+        }
+        guard !device.isRemoved, let locationID, device.pointerDevice.locationID == locationID else {
+            cancelled()
+            return
+        }
+        guard action.writesHardware else {
+            session.runBoundedOrdinaryHardwareRead(deadline: Date().addingTimeInterval(10)) { admitted in
+                let result = Result { try run(action) { admitted() && !device.isRemoved } }
+                DispatchQueue.main.async { completion(result) }
+            } onCancelled: {
+                cancelled()
+            }
+            return
+        }
+
+        // Don't supersede an apply/restore or take over a pending restoration.
+        guard !session.isDPIApplyRunning, !session.needsDPIRestoreRetry,
+              managedDPI == session.hasInitialSensorDPIState else {
+            cancelled()
+            return
+        }
+        session.runDPIOperation { token in
+            let admitted = { !device.isRemoved && session.allowsConfiguredDPIOperation(for: token) }
+            let result = Result {
+                let lease = session.dpiTargetLease(receiverSlot: 1) { route, slot in
+                    device.logitechHardwareTargetKey(for: route, receiverSlot: slot)
+                }
+                guard let lease, admitted(), session.updateSensorDPI(nil, for: lease, managed: managedDPI) else {
+                    throw GamingMouse.Failure.stale
+                }
+                let value = try run(action, shouldContinue: admitted)
+                guard session.updateSensorDPI(value.dpi, for: lease, managed: managedDPI) else {
+                    throw GamingMouse.Failure.stale
+                }
+                return value
+            }
+            DispatchQueue.main.async {
+                guard admitted() else {
+                    completion(.failure(GamingMouse.Failure.stale))
+                    return
+                }
+                completion(result)
+            }
+        } onCancelled: {
+            cancelled()
         }
     }
 
-    func run(_ action: Action) throws -> GamingMouse.State {
+    private func run(
+        _ action: Action, shouldContinue: @escaping () -> Bool
+    ) throws -> GamingMouse.State {
         let location = try resolveReceiver()
-        guard let channel = LogitechReceiverChannel.open(locationID: location),
+        guard shouldContinue(), let channel = LogitechReceiverChannel.open(locationID: location),
               channel.vendorID == HIDPPConstants.vendorID,
               channel.productID == Self.receiverID,
-              channel.locationID == location,
-              let transport = HIDPPTransport(
-                  device: channel,
-                  deviceIndex: 1,
-                  requestTimeout: 0.85,
-                  deadline: Date().addingTimeInterval(10)
-              ) else {
+              channel.locationID == location else {
             throw GamingMouse.Failure.unavailable
         }
-        let mouse = try GamingMouse(transport: transport)
+
+        func transport(budget: TimeInterval) -> HIDPPTransport? {
+            HIDPPTransport(
+                device: channel,
+                deviceIndex: 1,
+                requestTimeout: 0.85,
+                deadline: Date().addingTimeInterval(budget),
+                shouldContinue: shouldContinue
+            )
+        }
+        guard let initial = transport(budget: 10) else {
+            throw GamingMouse.Failure.unavailable
+        }
+        let mouse = try GamingMouse(transport: initial) { transport(budget: 4) }
         switch action {
         case .refresh:
             return try mouse.read()

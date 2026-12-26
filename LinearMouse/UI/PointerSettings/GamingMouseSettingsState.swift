@@ -5,8 +5,43 @@ import Combine
 import Foundation
 import HIDPP
 
+/// Only an existing device-wide Hardware DPI setting follows a verified change.
+/// Re-resolve its condition at completion so a concurrent edit wins.
+struct GamingMouseDPITarget: Equatable {
+    let matcher: DeviceMatcher
+    let dpi: Int
+
+    static func resolve(in schemes: [Scheme], for candidates: [DeviceMatcher]) -> Self? {
+        guard let index = index(in: schemes, for: candidates),
+              let matcher = schemes[index].if?.first?.device, let dpi = schemes[index].pointer.hardwareDPI
+        else {
+            return nil
+        }
+        return Self(matcher: matcher, dpi: dpi)
+    }
+
+    private static func index(in schemes: [Scheme], for candidates: [DeviceMatcher]) -> Int? {
+        schemes.logitechHardwareSchemeIndices(for: candidates).first { schemes[$0].pointer.hardwareDPI != nil }
+    }
+
+    static func confirm(
+        _ dpi: Int, in schemes: inout [Scheme], for candidates: [DeviceMatcher], expecting target: Self?
+    ) throws {
+        guard target == resolve(in: schemes, for: candidates) else {
+            throw GamingMouse.Failure.stale
+        }
+        guard let target, target.dpi != dpi, let index = index(in: schemes, for: candidates) else {
+            return
+        }
+        schemes[index].pointer.hardwareDPI = dpi
+    }
+}
+
 final class GamingMouseSettingsState: ObservableObject, Identifiable {
     private let connection: GamingMouseConnection
+    private let context: Scheme.MatchContext
+    private weak var device: Device?
+    @Published var selectionWarning = false
     @Published private(set) var snapshot: GamingMouse.State?
     @Published private(set) var busy = false
     @Published private(set) var error: String?
@@ -14,9 +49,51 @@ final class GamingMouseSettingsState: ObservableObject, Identifiable {
     @Published var draft = GamingMousePreset(dpi: 800, rate: 1000, favorites: [])
     @Published private(set) var presets: GamingMousePresets
 
-    init(locationID: Int?, defaults: UserDefaults = .standard) {
-        connection = GamingMouseConnection(locationID: locationID)
+    init(device: Device, defaults: UserDefaults = .standard) {
+        self.device = device
+        context = SchemeState.shared.matchContext(for: device)
+        connection = GamingMouseConnection(locationID: device.pointerDevice.locationID)
         presets = GamingMousePresets(defaults: defaults)
+    }
+
+    private var connectedDevice: Device? {
+        guard let device, !device.isRemoved,
+              device.pointerDevice.locationID == connection.locationID,
+              DeviceMatcher.candidates(of: device) == context.devices else {
+            return nil
+        }
+        return device
+    }
+
+    var shortcuts: Scheme.Buttons? {
+        guard connectedDevice != nil else {
+            return nil
+        }
+        return ConfigurationState.shared.configuration.matchScheme(in: context).buttons
+    }
+
+    var configuredDPI: GamingMouseDPITarget? {
+        GamingMouseDPITarget.resolve(in: ConfigurationState.shared.configuration.schemes, for: context.devices)
+    }
+
+    var canEditShortcuts: Bool {
+        guard let device = connectedDevice, DeviceState.shared.currentDeviceRef?.value === device else {
+            return false
+        }
+        let selection = SchemeState.shared.matchContext(for: device)
+        return Self.canEdit(context, with: DeviceState.shared.currentDeviceMatcher, selection: selection)
+    }
+
+    static func canEdit(
+        _ target: Scheme.MatchContext, with matcher: DeviceMatcher?, selection: Scheme.MatchContext
+    ) -> Bool {
+        guard let matcher, matcher.vendorID != nil, matcher.productID != nil,
+              let first = target.device else {
+            return false
+        }
+        return matcher.condition.isSatisfied(by: first) && target.devices == selection.devices
+            && target.app == selection.app && target.display == selection.display
+            && target.processName == selection.processName && target.processPath == selection.processPath
     }
 
     var hasChanges: Bool {
@@ -77,8 +154,11 @@ final class GamingMouseSettingsState: ObservableObject, Identifiable {
     }
 
     func load(id: UUID) {
-        guard let value = presets.items.first(where: { $0.id == id }),
-              let snapshot, value.isCompatible(with: snapshot) else {
+        guard let snapshot, let value = presets.items.first(where: { $0.id == id }) else {
+            return
+        }
+        if let problem = value.incompatibility(with: snapshot) {
+            notice = problem.reason
             return
         }
         draft = value
@@ -89,16 +169,31 @@ final class GamingMouseSettingsState: ObservableObject, Identifiable {
         guard !busy else {
             return
         }
+        guard let device = connectedDevice else {
+            snapshot = nil
+            error = Self.message(for: GamingMouse.Failure.stale)
+            return
+        }
+        let configuration = ConfigurationState.shared
+        let target = configuredDPI
         busy = true
         error = nil
         notice = nil
-        connection.perform(action) { [weak self] result in
-            guard let self else {
-                return
-            }
+        selectionWarning = false
+        connection.perform(action, on: device, managedDPI: target != nil) { [self] result in
             busy = false
-            switch result {
-            case let .success(value):
+            do {
+                let value = try result.get()
+                guard connectedDevice === device else {
+                    throw GamingMouse.Failure.stale
+                }
+                if action.writesHardware {
+                    var schemes = configuration.configuration.schemes
+                    try GamingMouseDPITarget.confirm(value.dpi, in: &schemes, for: context.devices, expecting: target)
+                    if schemes != configuration.configuration.schemes {
+                        configuration.configuration.schemes = schemes
+                    }
+                }
                 snapshot = value
                 switch action {
                 case .refresh:
@@ -109,9 +204,9 @@ final class GamingMouseSettingsState: ObservableObject, Identifiable {
                 case .apply:
                     notice = gamingText("The mouse confirmed both settings.")
                 }
-            case let .failure(failure):
+            } catch {
                 snapshot = nil
-                error = Self.message(for: failure)
+                self.error = Self.message(for: error)
             }
         }
     }

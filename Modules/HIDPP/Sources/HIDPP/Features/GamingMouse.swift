@@ -80,8 +80,9 @@ public struct GamingMouse {
     private let sensor: AdjustableDPI
     private let name: String
     private let unit: [UInt8]
+    private let recoveryTransport: () -> HIDPPTransport?
 
-    public init(transport: HIDPPTransport) throws {
+    private static func readUnit(_ transport: HIDPPTransport) throws -> [UInt8] {
         guard transport.receiverSlot == 1,
               let device = transport.featureIndex(for: .deviceInformation),
               let info = transport.request(featureIndex: device, function: 0, parameters: [])?.payload,
@@ -91,7 +92,14 @@ public struct GamingMouse {
         guard info[7] == 0x40, info[8] == 0x74 else {
             throw Failure.unsupported
         }
-        unit = Array(info[1 ... 4])
+        return Array(info[1 ... 4])
+    }
+
+    /// Only the caller that set the transaction deadline may supply a separate,
+    /// bounded recovery window. Both transports must share the same cancellation gate.
+    public init(transport: HIDPPTransport, recoveryTransport: (() -> HIDPPTransport?)? = nil) throws {
+        self.recoveryTransport = recoveryTransport ?? { transport }
+        unit = try Self.readUnit(transport)
         guard let id = transport.featureIndex(for: .deviceName),
               let bytes = transport.request(featureIndex: id, function: 1, parameters: [0])?.payload,
               let profile = transport.featureIndex(for: .onboardProfiles),
@@ -143,7 +151,8 @@ public struct GamingMouse {
 
     private func recover(_ previous: State) -> Bool {
         // A dropped acknowledgement does not mean the device ignored the command.
-        guard let mouse = try? Self(transport: transport), mouse.unit == previous.unit,
+        guard let recovery = recoveryTransport(), let mouse = try? Self(transport: recovery),
+              mouse.unit == previous.unit,
               let raw = mouse.readProfile(2)?.first, let mode = Mode(rawValue: raw) else {
             return false
         }
@@ -256,6 +265,10 @@ public struct GamingMouse {
            let level = transport.request(featureIndex: feature, function: 0, parameters: [])?.payload.first,
            level <= 100 {
             battery = Int(level)
+        }
+        // Recheck after the profile reads, immediately before a caller can act on this snapshot.
+        guard try Self.readUnit(transport) == unit else {
+            throw Failure.stale
         }
         return State(
             name: name,

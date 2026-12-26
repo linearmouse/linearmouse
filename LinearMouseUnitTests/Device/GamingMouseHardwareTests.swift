@@ -9,9 +9,10 @@ final class GamingMouseHardwareTests: XCTestCase {
     func testReadLightspeedReceiver() throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["LM_TEST_LIGHTSPEED"] == "1")
         let completed = expectation(description: "Receive a snapshot from the physical mouse")
-        GamingMouseConnection(locationID: nil).perform(.refresh) { result in
+        // Match the receiver callback thread instead of inheriting the test runner's priority.
+        DispatchQueue.global().async(qos: .default, flags: .enforceQoS) {
             do {
-                let snapshot = try result.get()
+                let snapshot = try GamingMouseConnection(locationID: nil).read()
                 XCTAssertTrue(snapshot.supportedDPI.contains(snapshot.dpi))
                 XCTAssertTrue(snapshot.supportedRates.contains(snapshot.rate))
                 if snapshot.mode == .onboard {

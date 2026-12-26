@@ -1279,6 +1279,38 @@ final class LogitechDeviceSessionTests: XCTestCase {
         })
     }
 
+    func testCompositeDPIConfirmationKeepsOriginalRestoreValueAndRejectsOtherSlots() throws {
+        let session = LogitechDeviceSession(deviceID: 1)
+        let access = try adjustableDPIAccess(for: session, receiverSlot: 1)
+        XCTAssertTrue(session.recordInitialSensorDPI(400, for: access))
+        session.updateSensorDPI(800, for: access)
+        let other = try XCTUnwrap(session.dpiTargetLease(receiverSlot: 2) { _, _ in nil })
+        XCTAssertFalse(session.updateSensorDPI(nil, for: other, managed: true))
+        XCTAssertFalse(session.updateSensorDPI(nil, for: access.lease, managed: false))
+        XCTAssertEqual(session.sensorDPI, 800)
+        session.runDPIOperation { _ in } onCancelled: { XCTFail("Unexpected cancellation") }
+        let lease = try XCTUnwrap(session.dpiTargetLease(receiverSlot: 1) { _, _ in nil })
+        XCTAssertTrue(session.updateSensorDPI(nil, for: lease, managed: true))
+        XCTAssertNil(session.sensorDPI)
+        XCTAssertTrue(session.updateSensorDPI(1200, for: lease, managed: true))
+        XCTAssertTrue(session.hasConfirmedSensorDPI(1200))
+        let current = try adjustableDPIAccess(for: session, receiverSlot: 1)
+        XCTAssertEqual(session.initialSensorDPI(for: current), 400)
+    }
+
+    func testCancelledCompositeWriteCannotOverwriteANewerDPIOrCreateABaseline() throws {
+        let session = LogitechDeviceSession(deviceID: 1)
+        let lease = try XCTUnwrap(session.dpiTargetLease(receiverSlot: 1) { _, _ in nil })
+        XCTAssertFalse(session.updateSensorDPI(nil, for: lease, managed: true))
+        XCTAssertTrue(session.updateSensorDPI(800, for: lease, managed: false))
+        XCTAssertFalse(session.hasInitialSensorDPIState)
+        session.cancelDPIApply()
+        let current = try adjustableDPIAccess(for: session, receiverSlot: 1)
+        session.updateSensorDPI(1200, for: current)
+        XCTAssertFalse(session.updateSensorDPI(800, for: lease, managed: false))
+        XCTAssertEqual(session.sensorDPI, 1200)
+    }
+
     func testConfirmedDPIMatchesNearestSupportedValueWithoutDeviceIO() throws {
         let session = LogitechDeviceSession(deviceID: 1)
         let access = try adjustableDPIAccess(for: session)
