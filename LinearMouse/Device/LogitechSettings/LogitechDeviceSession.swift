@@ -599,8 +599,8 @@ final class LogitechDeviceSession {
                 withState { state in
                     if state.compositeDPI == token { state.compositeDPI = nil }
                 }
-                // The normal reconciler skips a reserved slot. Let it retry only after
-                // release, and never on behalf of a superseded or suspended owner.
+                // Only the current owner may attempt a device-bound DPI repair
+                // after release. A newer target or suspension cancels the token.
                 if case let .failure(error)? = result, allowsConfiguredDPIOperation(for: token) {
                     afterFailure(error)
                 }

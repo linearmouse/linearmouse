@@ -16,6 +16,8 @@ private final class Receiver {
     var interval: UInt8 = 1
     var stage: UInt8 = 2
     var changeStageOnRead = false
+    var replaceOnDPIRead = false
+    var replaceAfterDPIWrite = false
     var rateMask: UInt8 = 0x8B
     var ignoreRate = false
     var dropStageReply = false
@@ -118,6 +120,7 @@ private final class Receiver {
         case (26, 1):
             return [0, 0, 200, 224, 50, 46, 224, 0, 0]
         case (26, 2):
+            if replaceOnDPIRead { unit = 2 }
             return [0, UInt8(dpi >> 8), UInt8(dpi & 255), 3, 32]
         case (26, 3):
             writes.append([id, function] + Array(args.prefix(3)))
@@ -125,6 +128,7 @@ private final class Receiver {
                 return nil
             }
             dpi = Int(args[1]) << 8 | Int(args[2])
+            if replaceAfterDPIWrite { unit = 2 }
             return []
         default:
             XCTFail("Unexpected or flash-mutating command: \(id)/\(function)")
@@ -159,6 +163,55 @@ final class GamingMouseTests: XCTestCase {
         let cancelled = try XCTUnwrap(HIDPPTransport(device: receiver.device, deviceIndex: 1) { false })
         XCTAssertFalse(state.isCurrentDevice(on: cancelled))
         XCTAssertTrue(receiver.writes.isEmpty)
+    }
+
+    func testDPIRepairRechecksTheUnitAfterProbeAndBeforeWriting() throws {
+        let receiver = Receiver()
+        receiver.mode = 2
+        let state = try receiver.mouse().read()
+        let transport = try XCTUnwrap(HIDPPTransport(device: receiver.device, deviceIndex: 1))
+        XCTAssertTrue(state.isCurrentDevice(on: transport))
+        receiver.replaceOnDPIRead = true
+        XCTAssertFalse(state.reconcileDPI(800, on: transport))
+        XCTAssertTrue(receiver.writes.isEmpty)
+    }
+
+    func testDPIRepairWritesAtMostOnceWithoutChangingRateOrMode() throws {
+        let receiver = Receiver()
+        receiver.mode = 2
+        let state = try receiver.mouse().read()
+        let transport = try XCTUnwrap(HIDPPTransport(device: receiver.device, deviceIndex: 1))
+        XCTAssertFalse(state.reconcileDPI(801, on: transport))
+        XCTAssertTrue(state.reconcileDPI(1600, on: transport))
+        XCTAssertTrue(receiver.writes.isEmpty)
+        XCTAssertTrue(state.reconcileDPI(800, on: transport))
+        XCTAssertEqual(receiver.writes, [[26, 3, 0, 3, 32]])
+        receiver.replaceAfterDPIWrite = true
+        XCTAssertFalse(state.reconcileDPI(1600, on: transport))
+        XCTAssertEqual(receiver.writes.count, 2)
+    }
+
+    func testDPIRepairNeverRetriesABusyWriteOnAReplacementMouse() throws {
+        let receiver = Receiver()
+        receiver.mode = 2
+        let state = try receiver.mouse().read()
+        let transport = try XCTUnwrap(HIDPPTransport(device: receiver.device, deviceIndex: 1))
+        let reply = try XCTUnwrap(receiver.device.responseProvider)
+        var attempts = 0
+        receiver.device.responseProvider = { [weak receiver] request in
+            if request[2] == 26, request[3] >> 4 == 3 {
+                attempts += 1
+                if attempts == 1 {
+                    receiver?.unit = 2
+                    return Data([0x11, 1, 0xFF, request[2], request[3], 0x08, 0])
+                }
+            }
+            return reply(request)
+        }
+        XCTAssertFalse(state.reconcileDPI(800, on: transport))
+        XCTAssertEqual(attempts, 1)
+        XCTAssertTrue(receiver.writes.isEmpty)
+        XCTAssertEqual(receiver.dpi, 1600)
     }
 
     func testReadsOnlyActiveROMSectorAndDoesNotMutateAnything() throws {

@@ -71,6 +71,26 @@ public struct GamingMouse {
             return (try? GamingMouse.readUnit(transport)) == unit
         }
 
+        /// One bounded DPI-only repair. Use the very same transport to check the
+        /// live unit immediately before the single write and after readback.
+        /// Never change modes, select profiles or schedule a later retry here.
+        public func reconcileDPI(_ target: Int, on transport: HIDPPTransport) -> Bool {
+            let transport = transport.withoutBusyRetries()
+            guard supportedDPI.contains(target), isCurrentDevice(on: transport),
+                  let index = transport.featureIndex(for: .adjustableDPI) else {
+                return false
+            }
+            let sensor = AdjustableDPI(transport: transport, featureIndex: index, supportedDPI: supportedDPI)
+            guard let current = sensor.currentDPI(), isCurrentDevice(on: transport) else {
+                return false
+            }
+            if current == target {
+                return true
+            }
+            _ = sensor.setDPIExactly(target) { true }
+            return sensor.currentDPI() == target && isCurrentDevice(on: transport)
+        }
+
         fileprivate func matches(_ other: Self) -> Bool {
             unit == other.unit && name == other.name && mode == other.mode &&
                 dpi == other.dpi && rate == other.rate && profile == other.profile &&

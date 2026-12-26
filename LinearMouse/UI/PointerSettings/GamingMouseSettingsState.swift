@@ -229,12 +229,12 @@ final class GamingMouseSettingsState: ObservableObject, Identifiable {
         error = nil
         notice = nil
         selectionWarning = false
-        connection.perform(action, on: device, managedDPI: target != nil, reconcileDPI: { [self] in
+        connection.perform(action, on: device, managedDPI: target != nil, recoveryDPI: { [self] in
             guard let target, configuredDPI == target, connectedDevice === device,
                   !device.logitechSession.isDPIApplyRunning else {
-                return
+                return nil
             }
-            DeviceManager.shared.updateLogitechDeviceSettings(for: device)
+            return target.dpi
         }) { [self] result in
             busy = false
             do {

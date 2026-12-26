@@ -34,7 +34,7 @@ struct GamingMouseConnection {
         _ action: Action,
         on device: Device,
         managedDPI: Bool,
-        reconcileDPI: @escaping () -> Void,
+        recoveryDPI: @escaping () -> Int?,
         completion: @escaping (Result<GamingMouse.State, Error>) -> Void
     ) {
         let session = device.logitechSession
@@ -61,6 +61,9 @@ struct GamingMouseConnection {
             cancelled()
             return
         }
+        // Set and consume this only on the serial device queue. The UI receives
+        // the original failure and can recheck the configured target on main.
+        var pendingRepair: PendingDPIRepair?
         session.runCompositeDPIOperation { token in
             let admitted = { !device.isRemoved && session.allowsConfiguredDPIOperation(for: token) }
             let lease = session.dpiTargetLease(receiverSlot: 1) { route, slot in
@@ -69,32 +72,47 @@ struct GamingMouseConnection {
             guard let lease, admitted(), session.updateSensorDPI(nil, for: lease, managed: managedDPI) else {
                 throw GamingMouse.Failure.stale
             }
-            let value = try run(action, verifyRecoveryTarget: managedDPI, shouldContinue: admitted)
+            let value = try run(
+                action,
+                onRecoveryNeeded: { previous, transport in
+                    if managedDPI {
+                        pendingRepair = PendingDPIRepair(previous: previous, transport: transport, lease: lease)
+                    }
+                },
+                shouldContinue: admitted
+            )
             guard session.updateSensorDPI(value.dpi, for: lease, managed: managedDPI) else {
                 throw GamingMouse.Failure.stale
             }
             return value
         } completion: { result in
-            if case let .failure(error)? = result, error is VerifiedRecoveryFailure {
-                completion(.failure(GamingMouse.Failure.recoveryNeeded))
-            } else {
-                completion(result ?? .failure(GamingMouse.Failure.stale))
-            }
+            completion(result ?? .failure(GamingMouse.Failure.stale))
         } afterFailure: { error in
-            guard managedDPI, !device.isRemoved, session.sensorDPI == nil,
-                  error is VerifiedRecoveryFailure else {
+            guard case GamingMouse.Failure.recoveryNeeded = error, managedDPI, !device.isRemoved,
+                  session.sensorDPI == nil, let dpi = recoveryDPI() else {
                 return
             }
-            reconcileDPI()
+            session.perform {
+                // This transport retains the original channel, deadline and cancellation
+                // gate. A newer owner cancels it instead of inheriting an unbound retry.
+                guard let repair = pendingRepair, repair.previous.reconcileDPI(dpi, on: repair.transport) else {
+                    return
+                }
+                _ = session.updateSensorDPI(dpi, for: repair.lease, managed: true)
+            }
         }
     }
 
-    /// The rollback was not confirmed, but the same unit still answers. A different
-    /// or unreachable unit must not receive an automatic follow-up write.
-    private struct VerifiedRecoveryFailure: Error {}
+    private struct PendingDPIRepair {
+        let previous: GamingMouse.State
+        let transport: HIDPPTransport
+        let lease: LogitechDeviceSession.TargetLease
+    }
 
     private func run(
-        _ action: Action, verifyRecoveryTarget: Bool = false, shouldContinue: @escaping () -> Bool
+        _ action: Action,
+        onRecoveryNeeded: (GamingMouse.State, HIDPPTransport) -> Void = { _, _ in },
+        shouldContinue: @escaping () -> Bool
     ) throws -> GamingMouse.State {
         let location = try resolveReceiver()
         guard shouldContinue(), let channel = LogitechReceiverChannel.open(locationID: location),
@@ -126,7 +144,7 @@ struct GamingMouseConnection {
             case let .onboard(expected):
                 return try mouse.returnToOnboard(from: expected)
             }
-        } catch GamingMouse.Failure.recoveryNeeded where verifyRecoveryTarget {
+        } catch GamingMouse.Failure.recoveryNeeded {
             let previous: GamingMouse.State
             switch action {
             case .refresh:
@@ -134,10 +152,10 @@ struct GamingMouseConnection {
             case let .apply(expected, _, _, _), let .onboard(expected):
                 previous = expected
             }
-            guard shouldContinue(), let probe = transport(budget: 1.5), previous.isCurrentDevice(on: probe) else {
-                throw GamingMouse.Failure.recoveryNeeded
+            if shouldContinue(), let probe = transport(budget: 2) {
+                onRecoveryNeeded(previous, probe)
             }
-            throw VerifiedRecoveryFailure()
+            throw GamingMouse.Failure.recoveryNeeded
         }
     }
 
