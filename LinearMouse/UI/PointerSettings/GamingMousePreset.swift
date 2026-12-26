@@ -1,0 +1,114 @@
+// MIT License
+// Copyright (c) 2021-2026 LinearMouse
+
+import Foundation
+import HIDPP
+
+/// A preset is a local draft. Loading one must not apply settings to a mouse.
+struct GamingMousePreset: Codable, Equatable, Identifiable {
+    let id: UUID
+    var name: String
+    var dpi: Int
+    var rate: Int
+    var favorites: [Int]
+
+    init(name: String = "", dpi: Int, rate: Int, favorites: [Int], id: UUID = UUID()) {
+        self.id = id
+        self.name = name
+        self.dpi = dpi
+        self.rate = rate
+        self.favorites = favorites
+    }
+
+    init(snapshot: GamingMouse.State, favorites: [Int]? = nil) {
+        self.init(
+            dpi: snapshot.dpi,
+            rate: snapshot.rate,
+            favorites: favorites ?? snapshot.profile?.levels ?? [snapshot.dpi]
+        )
+    }
+
+    func isCompatible(with snapshot: GamingMouse.State) -> Bool {
+        snapshot.supportedDPI.contains(dpi) && snapshot.supportedRates.contains(rate) &&
+            favorites.allSatisfy(snapshot.supportedDPI.contains)
+    }
+
+    mutating func toggleFavorite() {
+        if let index = favorites.firstIndex(of: dpi) {
+            favorites.remove(at: index)
+        } else if favorites.count < 5 {
+            favorites.append(dpi)
+            favorites.sort()
+        }
+    }
+}
+
+struct GamingMousePresets {
+    private static let key = "gamingMousePresets.v1"
+    private let defaults: UserDefaults
+    private(set) var items: [GamingMousePreset]
+    private(set) var isReadable: Bool
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        items = []
+        isReadable = true
+        guard let data = defaults.data(forKey: Self.key) else {
+            return
+        }
+        guard let values = try? JSONDecoder().decode([GamingMousePreset].self, from: data),
+              Set(values.map(\.id)).count == values.count,
+              values.allSatisfy(Self.valid) else {
+            isReadable = false
+            return
+        }
+        items = values
+    }
+
+    private static func valid(_ draft: GamingMousePreset) -> Bool {
+        !draft.name.isEmpty && draft.name.count <= 40 &&
+            [125, 250, 500, 1000].contains(draft.rate) &&
+            draft.favorites.count <= 5 && Set(draft.favorites).count == draft.favorites.count &&
+            (draft.favorites + [draft.dpi]).allSatisfy { (200 ... 12_000).contains($0) && $0.isMultiple(of: 50) }
+    }
+
+    func canSave(_ draft: GamingMousePreset) -> Bool {
+        let name = draft.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return isReadable && !name.isEmpty && Self.valid(draft) && !items.contains {
+            $0.id != draft.id && $0.name.caseInsensitiveCompare(name) == .orderedSame
+        }
+    }
+
+    @discardableResult
+    mutating func save(_ draft: GamingMousePreset) -> Bool {
+        guard canSave(draft) else {
+            return false
+        }
+        var item = draft
+        item.name = draft.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        var copy = items
+        if let index = copy.firstIndex(where: { $0.id == draft.id }) {
+            copy[index] = item
+        } else {
+            copy.append(item)
+        }
+        return persist(copy)
+    }
+
+    @discardableResult
+    mutating func remove(id: UUID) -> Bool {
+        guard isReadable, items.contains(where: { $0.id == id }) else {
+            return false
+        }
+        return persist(items.filter { $0.id != id })
+    }
+
+    private mutating func persist(_ values: [GamingMousePreset]) -> Bool {
+        guard let data = try? JSONEncoder().encode(values) else {
+            return false
+        }
+        defaults.set(data, forKey: Self.key)
+        items = values
+        return true
+    }
+}
