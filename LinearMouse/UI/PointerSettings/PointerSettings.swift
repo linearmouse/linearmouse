@@ -6,6 +6,7 @@ import SwiftUI
 struct PointerSettings: View {
     @ObservedObject var state = PointerSettingsState.shared
     @State private var isPointerSpeedLimitationPopoverPresented = false
+    @State private var gamingMouse: GamingMouseSettingsState?
 
     var body: some View {
         DetailView {
@@ -157,6 +158,16 @@ struct PointerSettings: View {
                 }
                 .modifier(SectionViewModifier())
 
+                if let device = state.gamingMouseDevice {
+                    Section {
+                        Button(gamingText("G304 / G305 settings…")) {
+                            gamingMouse = GamingMouseSettingsState(device: device)
+                        }
+                        .disabled(state.pointerHardwareDPIBusy)
+                    }
+                    .modifier(SectionViewModifier())
+                }
+
                 Section {
                     pointerRedirectsToScrollControl
                 }
@@ -178,6 +189,20 @@ struct PointerSettings: View {
         }
         .onAppear {
             state.refreshPointerHardwareDPIInfo()
+        }
+        .sheet(item: $gamingMouse, onDismiss: { state.refreshPointerHardwareDPIInfo() }) { model in
+            GamingMouseSettings(
+                state: model,
+                close: { gamingMouse = nil },
+                openButtons: {
+                    guard model.canEditShortcuts else {
+                        model.selectionWarning = true
+                        return
+                    }
+                    gamingMouse = nil
+                    SettingsState.shared.navigation = .buttons
+                }
+            )
         }
     }
 

@@ -10,7 +10,7 @@ public struct HIDPPTransport {
         case failure
     }
 
-    private static let maximumBusyAttempts = 3
+    private var maximumBusyAttempts = 3
 
     private let device: HIDPPDeviceIO
     private let reportID: UInt8
@@ -22,6 +22,14 @@ public struct HIDPPTransport {
     private let requestDeadline: Date?
     public let receiverSlot: UInt8?
     public let isReceiverRoutedDevice: Bool
+
+    /// Keep the channel, deadline and cancellation gate. A busy reply must
+    /// not replay a command that relied on a preceding unit identity check.
+    func withoutBusyRetries() -> Self {
+        var copy = self
+        copy.maximumBusyAttempts = 1
+        return copy
+    }
 
     public init?(
         device: HIDPPDeviceIO,
@@ -144,7 +152,7 @@ public struct HIDPPTransport {
         deadline: Date?,
         operationShouldContinue: @escaping () -> Bool
     ) -> HIDPPResponse? {
-        for attempt in 1 ... Self.maximumBusyAttempts {
+        for attempt in 1 ... maximumBusyAttempts {
             switch response(
                 featureIndex: featureIndex,
                 function: function,
@@ -155,7 +163,7 @@ public struct HIDPPTransport {
             ) {
             case let .response(response):
                 return response
-            case .busy where attempt < Self.maximumBusyAttempts:
+            case .busy where attempt < maximumBusyAttempts:
                 continue
             case .busy, .failure:
                 return nil

@@ -160,6 +160,16 @@ class PointerSettingsState: ObservableObject {
         pointerHardwareDPIInfo?.supportsAdjustableDPI == true
     }
 
+    var gamingMouseDevice: Device? {
+        guard let device = currentDevice, !device.isRemoved, device.vendorID == 0x046D,
+              device.productID == GamingMouseConnection.receiverID, device.pointerDevice.locationID != nil else {
+            return nil
+        }
+        if let logical = device.activeLogicalDeviceIdentity,
+           let product = logical.productID, product != 0x4074 { return nil }
+        return device
+    }
+
     private var currentDevice: Device? {
         deviceState.currentDeviceRef?.value
     }

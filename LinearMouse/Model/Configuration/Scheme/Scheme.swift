@@ -204,6 +204,21 @@ extension Scheme: CustomStringConvertible {
 }
 
 extension [Scheme] {
+    /// Mirrors the receiver's identities, most specific first. Only device-wide
+    /// settings participate in hardware reconciliation, never app/display rules.
+    func logitechHardwareSchemeIndices(for candidates: [DeviceMatcher]) -> [Int] {
+        candidates.compactMap { matcher in
+            allDeviceMatcherSpecificSchemes(of: matcher)
+                .first { _, scheme in
+                    guard let rule = scheme.if?.first else {
+                        return false
+                    }
+                    return rule.app == nil && rule.parentApp == nil && rule.groupApp == nil
+                        && rule.processName == nil && rule.processPath == nil && rule.display == nil
+                }?.offset
+        }
+    }
+
     func allDeviceSpecficSchemes(of device: Device) -> [EnumeratedSequence<[Scheme]>.Element] {
         allDeviceMatcherSpecificSchemes(of: DeviceMatcher(of: device))
     }

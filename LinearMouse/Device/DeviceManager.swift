@@ -991,17 +991,7 @@ class DeviceManager: ObservableObject {
     private func configuredLogitechScheme(for device: Device) -> Scheme {
         let schemes = ConfigurationState.shared.configuration.schemes
         var mergedScheme = Scheme()
-        for matcher in DeviceMatcher.candidates(of: device).reversed() {
-            guard case let .at(index) = schemes.schemeIndex(
-                ofDeviceMatcher: matcher,
-                ofApp: nil,
-                ofProcessPath: nil,
-                ofProcessName: nil,
-                ofDisplay: nil
-            ) else {
-                continue
-            }
-
+        for index in schemes.logitechHardwareSchemeIndices(for: DeviceMatcher.candidates(of: device)).reversed() {
             schemes[index].merge(into: &mergedScheme)
         }
 
