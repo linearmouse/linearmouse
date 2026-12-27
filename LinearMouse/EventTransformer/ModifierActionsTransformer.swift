@@ -21,6 +21,12 @@ class ModifierActionsTransformer {
 
     typealias Modifiers = Scheme.Scrolling.Bidirectional<Scheme.Scrolling.Modifiers>
     typealias Action = Scheme.Scrolling.Modifiers.Action
+    typealias PinchZoomEndScheduler = (TimeInterval, @escaping () -> Void) -> EventThreadTimer?
+
+    /// Without a modifier key there is no release to end the pinch, and a wheel
+    /// does not report the end of a movement. The pinch ends once the wheel has
+    /// been still this long.
+    static let pinchZoomIdleInterval: TimeInterval = 0.15
 
     private let modifiers: Modifiers
     private let keySimulator: KeySimulating
@@ -30,7 +36,9 @@ class ModifierActionsTransformer {
     private let zoomShortcut: (Bool) -> KeyEquivalentResolver.Shortcut?
 
     private let postPinchZoom: (CGSGesturePhase, Double) -> Void
+    private let schedulePinchZoomEnd: PinchZoomEndScheduler
     private var activePinchAxis: ScrollInput.Axis?
+    private var pinchZoomEndTimer: EventThreadTimer?
 
     init(
         modifiers: Modifiers,
@@ -39,6 +47,9 @@ class ModifierActionsTransformer {
         highResolutionWheelMultiplier: @escaping (EventTransformerContext) -> Int? = { _ in nil },
         postPinchZoom: @escaping (CGSGesturePhase, Double) -> Void = { phase, magnification in
             GestureEvent(zoomSource: nil, phase: phase, magnification: magnification)?.post(tap: .cgSessionEventTap)
+        },
+        schedulePinchZoomEnd: @escaping PinchZoomEndScheduler = { interval, handler in
+            EventThread.shared.scheduleTimer(interval: interval, repeats: false, handler: handler)
         },
         monotonicClock: @escaping () -> UInt64 = { DispatchTime.now().uptimeNanoseconds },
         zoomShortcut: @escaping (Bool) -> KeyEquivalentResolver.Shortcut? = defaultZoomShortcut
@@ -49,6 +60,7 @@ class ModifierActionsTransformer {
         // movement instead of sharing the discrete-command cooldown.
         zoomSteps = ScrollActionRecognizer(gesture: scrollGesture)
         self.postPinchZoom = postPinchZoom
+        self.schedulePinchZoomEnd = schedulePinchZoomEnd
         self.highResolutionWheelMultiplier = highResolutionWheelMultiplier
         self.monotonicClock = monotonicClock
         self.zoomShortcut = zoomShortcut
@@ -82,8 +94,14 @@ extension ModifierActionsTransformer: EventTransformer {
 
         let scrollWheelEventView = ScrollWheelEventView(event)
         let axis = scrollWheelEventView.modifierAxis
-        if let activePinchAxis {
-            guard scrollWheelEventView.deltaXSignum != 0 || scrollWheelEventView.deltaYSignum != 0 else {
+        let isUnmodified = ModifierState.generic(from: event.flags).isEmpty
+        let hasMovement = scrollWheelEventView.deltaXSignum != 0 || scrollWheelEventView.deltaYSignum != 0
+        // Without a modifier key only a wheel counts: scrolling that LinearMouse
+        // makes itself must not start, continue or end a pinch.
+        let isIgnoredOwnScroll = isUnmodified &&
+            (event.isLinearMouseSyntheticEvent || event.isPointerRedirectedScroll)
+        if let activePinchAxis, !isIgnoredOwnScroll {
+            guard hasMovement else {
                 return nil
             }
             // Compare the physical wheels before actions such as Shift swap the axes.
@@ -106,6 +124,16 @@ extension ModifierActionsTransformer: EventTransformer {
         }
         guard let modifiers = axis == .vertical ? modifiers.vertical : modifiers.horizontal else {
             return event
+        }
+
+        if isUnmodified {
+            // Trackpad gestures carry a phase and keep scrolling: taking them
+            // over would also break swiping between pages.
+            guard let action = modifiers.unmodified, action != .auto, hasMovement, !isIgnoredOwnScroll,
+                  phase == nil, scrollWheelEventView.momentumPhase == .none else {
+                return event
+            }
+            return handleModifierKeyAction(for: event, action: action, routingAxis: axis, in: context)
         }
 
         let actions: [(CGEventFlags.Element, Action?)] = [
@@ -174,7 +202,12 @@ extension ModifierActionsTransformer: EventTransformer {
             }
             return nil
         case .pinchZoom, .pinchZoomReversed:
-            updatePinchZoom(scrollWheelEventView, routingAxis: routingAxis, reverse: action == .pinchZoomReversed)
+            updatePinchZoom(
+                scrollWheelEventView,
+                routingAxis: routingAxis,
+                reverse: action == .pinchZoomReversed,
+                endsWhenIdle: ModifierState.generic(from: event.flags).isEmpty
+            )
             return nil
         }
 
@@ -209,7 +242,12 @@ extension ModifierActionsTransformer: EventTransformer {
         return zoomSteps.consume(input, mapping: 0, policy: .steps, at: monotonicClock())
     }
 
-    private func updatePinchZoom(_ view: ScrollWheelEventView, routingAxis: ScrollInput.Axis, reverse: Bool) {
+    private func updatePinchZoom(
+        _ view: ScrollWheelEventView,
+        routingAxis: ScrollInput.Axis,
+        reverse: Bool,
+        endsWhenIdle: Bool
+    ) {
         let axis = view.modifierAxis
         let delta = axis == .vertical ? view.deltaYPt : view.deltaXPt
         guard delta != 0 else {
@@ -223,10 +261,16 @@ extension ModifierActionsTransformer: EventTransformer {
 
         let magnification = delta * 0.005 * (reverse ? -1 : 1)
         postPinchZoom(.changed, magnification)
+        pinchZoomEndTimer?.invalidate()
+        pinchZoomEndTimer = !endsWhenIdle ? nil : schedulePinchZoomEnd(Self.pinchZoomIdleInterval) { [weak self] in
+            self?.endPinchZoom()
+        }
         os_log("pinch zoom changed: magnification=%f", log: Self.log, type: .info, magnification)
     }
 
     private func endPinchZoom() {
+        pinchZoomEndTimer?.invalidate()
+        pinchZoomEndTimer = nil
         guard activePinchAxis != nil else {
             return
         }

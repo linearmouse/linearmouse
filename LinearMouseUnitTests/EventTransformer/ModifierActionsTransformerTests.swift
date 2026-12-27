@@ -511,6 +511,204 @@ final class ModifierActionsTransformerTests: XCTestCase {
         XCTAssertEqual(magnifications, [0, -0.05, 0, 0, 0.1])
     }
 
+    private func wheelEvent(x: Double = 0, y: Double = 0, flags: CGEventFlags = []) throws -> CGEvent {
+        let event = try XCTUnwrap(CGEvent(
+            scrollWheelEvent2Source: nil, units: .line, wheelCount: 2, wheel1: 0, wheel2: 0, wheel3: 0
+        ))
+        event.flags = flags
+        let view = ScrollWheelEventView(event)
+        // Like a real wheel: a movement smaller than a line still reports one line.
+        view.deltaX = Int64(x.rounded(.awayFromZero))
+        view.deltaY = Int64(y.rounded(.awayFromZero))
+        view.deltaXFixedPt = x
+        view.deltaYFixedPt = y
+        view.deltaXPt = x * 10
+        view.deltaYPt = y * 10
+        return event
+    }
+
+    private func redirectedPointerScroll(deltaX: Double) throws -> CGEvent {
+        let movement = try XCTUnwrap(CGEvent(
+            mouseEventSource: nil, mouseType: .mouseMoved, mouseCursorPosition: .zero, mouseButton: .left
+        ))
+        movement.setDoubleValueField(.mouseEventDeltaX, value: deltaX)
+        var scroll: CGEvent?
+        PointerRedirectsToScrollTransformer.redirectToScroll(
+            movement,
+            warpPointer: { _ in },
+            eventSink: { scroll = $0 }
+        )
+        let event = try XCTUnwrap(scroll)
+        event.flags = []
+        return event
+    }
+
+    func testUnmodifiedPinchZoomEndsOnlyWhenTheWheelStops() throws {
+        var phases: [CGSGesturePhase] = []
+        var magnifications: [Double] = []
+        var endings: [(interval: TimeInterval, handler: () -> Void)] = []
+        let transformer = ModifierActionsTransformer(
+            modifiers: .init(horizontal: .init(unmodified: .pinchZoom)),
+            postPinchZoom: { phase, magnification in
+                phases.append(phase)
+                magnifications.append(magnification)
+            },
+            schedulePinchZoomEnd: { interval, handler in
+                endings.append((interval, handler))
+                return nil
+            },
+            zoomShortcut: Self.zoomShortcut
+        )
+        XCTAssertNil(try transformer.transform(wheelEvent(x: 1), in: .init(device: nil)))
+        XCTAssertNil(try transformer.transform(wheelEvent(x: 2), in: .init(device: nil)))
+        XCTAssertEqual(phases, [.began, .changed, .changed])
+        XCTAssertEqual(magnifications, [0, 0.05, 0.1])
+        // Every movement restarts the wait.
+        XCTAssertEqual(endings.map(\.interval), [0.15, 0.15])
+
+        try XCTUnwrap(endings.last).handler()
+        XCTAssertEqual(phases, [.began, .changed, .changed, .ended])
+
+        XCTAssertNil(try transformer.transform(wheelEvent(x: -1), in: .init(device: nil)))
+        XCTAssertEqual(phases.suffix(2), [.began, .changed])
+        XCTAssertEqual(try XCTUnwrap(magnifications.last), -0.05, accuracy: 1e-9)
+        transformer.deactivate()
+        XCTAssertEqual(phases.last, .ended)
+    }
+
+    func testUnmodifiedPinchZoomLeavesOtherInputAlone() throws {
+        var pinches = 0
+        let transformer = ModifierActionsTransformer(
+            modifiers: .init(horizontal: .init(unmodified: .pinchZoom)),
+            postPinchZoom: { _, _ in pinches += 1 },
+            schedulePinchZoomEnd: { _, _ in nil },
+            zoomShortcut: Self.zoomShortcut
+        )
+        func passes(_ event: CGEvent) -> Bool {
+            transformer.transform(event, in: .init(device: nil)) != nil
+        }
+        XCTAssertTrue(try passes(wheelEvent(y: 1)), "main wheel")
+        XCTAssertTrue(try passes(wheelEvent()), "no movement")
+        for flag in [CGEventFlags.maskCommand, .maskShift, .maskAlternate, .maskControl] {
+            XCTAssertTrue(try passes(wheelEvent(x: 1, flags: flag)), "modifier without its own action")
+        }
+
+        let synthetic = try wheelEvent(x: 1)
+        synthetic.isLinearMouseSyntheticEvent = true
+        XCTAssertTrue(passes(synthetic), "posted by LinearMouse")
+        XCTAssertTrue(try passes(redirectedPointerScroll(deltaX: 20)), "pointer movement redirected to scroll")
+
+        let trackpad = try wheelEvent(x: 1)
+        ScrollWheelEventView(trackpad).scrollPhase = .changed
+        XCTAssertTrue(passes(trackpad), "trackpad gesture")
+        let momentum = try wheelEvent(x: 1)
+        ScrollWheelEventView(momentum).momentumPhase = .continuous
+        XCTAssertTrue(passes(momentum), "trackpad momentum")
+        XCTAssertEqual(pinches, 0)
+    }
+
+    func testUnmodifiedWheelRunsTheOtherActions() throws {
+        let simulator = RecordingModifierKeySimulator()
+        func transform(_ action: Scheme.Scrolling.Modifiers.Action) throws -> CGEvent? {
+            let transformer = ModifierActionsTransformer(
+                modifiers: .init(horizontal: .init(unmodified: action)),
+                keySimulator: simulator,
+                zoomShortcut: Self.zoomShortcut
+            )
+            return try transformer.transform(wheelEvent(x: 2), in: .init(device: nil))
+        }
+        for action in [Scheme.Scrolling.Modifiers.Action.auto, .ignore] {
+            let view = try ScrollWheelEventView(XCTUnwrap(transform(action)))
+            XCTAssertEqual([view.deltaXPt, view.deltaYPt], [20, 0])
+        }
+        XCTAssertNil(try transform(.preventDefault))
+
+        let swapped = try ScrollWheelEventView(XCTUnwrap(transform(.alterOrientation)))
+        XCTAssertEqual([swapped.deltaXPt, swapped.deltaYPt], [0, 20])
+        let faster = try ScrollWheelEventView(XCTUnwrap(transform(.changeSpeed(scale: 3))))
+        XCTAssertEqual([faster.deltaXPt, faster.deltaYPt], [60, 0])
+
+        XCTAssertTrue(simulator.modifiedPresses.isEmpty)
+        XCTAssertNil(try transform(.zoom))
+        XCTAssertFalse(simulator.modifiedPresses.isEmpty)
+        XCTAssertTrue(simulator.modifiedPresses.allSatisfy(\.restoringModifierFlags.isEmpty))
+    }
+
+    func testModifierZoomStillCountsDetentsOnAWheelThatPinchesOnItsOwn() throws {
+        let simulator = RecordingModifierKeySimulator()
+        var pinches = 0
+        let normalizer = LogitechHighResolutionWheelNormalizer(
+            verticalMode: .lowResolution,
+            horizontalMode: .lowResolutionWithModifierKey,
+            highResolutionWheelMultiplier: { _ in 8 },
+            now: { 0 }
+        )
+        let transformer = ModifierActionsTransformer(
+            modifiers: .init(horizontal: .init(unmodified: .pinchZoom, command: .zoom)),
+            keySimulator: simulator,
+            postPinchZoom: { phase, _ in pinches += phase == .changed ? 1 : 0 },
+            schedulePinchZoomEnd: { _, _ in nil },
+            monotonicClock: { 0 },
+            zoomShortcut: Self.zoomShortcut
+        )
+        func turnOneDetent(flags: CGEventFlags) throws {
+            for _ in 0 ..< 8 {
+                let event = try wheelEvent(x: 0.125, flags: flags)
+                if let event = normalizer.transform(event, in: .init(device: nil)) {
+                    XCTAssertNil(transformer.transform(event, in: .init(device: nil)))
+                }
+            }
+        }
+        try turnOneDetent(flags: .maskCommand)
+        XCTAssertEqual(simulator.modifiedPresses.count, 1)
+        XCTAssertEqual(pinches, 0)
+        try turnOneDetent(flags: [])
+        XCTAssertEqual(simulator.modifiedPresses.count, 1)
+        XCTAssertEqual(pinches, 8)
+    }
+
+    func testScrollingMadeByLinearMouseDoesNotEndAnActivePinch() throws {
+        var phases: [CGSGesturePhase] = []
+        let transformer = ModifierActionsTransformer(
+            modifiers: .init(horizontal: .init(unmodified: .pinchZoom)),
+            postPinchZoom: { phase, _ in phases.append(phase) },
+            schedulePinchZoomEnd: { _, _ in nil },
+            zoomShortcut: Self.zoomShortcut
+        )
+        XCTAssertNil(try transformer.transform(wheelEvent(x: 1), in: .init(device: nil)))
+        // The tail of a smoothed main-wheel scroll.
+        let smoothed = try wheelEvent(y: 1)
+        smoothed.isLinearMouseSyntheticEvent = true
+        XCTAssertNotNil(transformer.transform(smoothed, in: .init(device: nil)))
+        XCTAssertNotNil(try transformer.transform(redirectedPointerScroll(deltaX: 20), in: .init(device: nil)))
+        XCTAssertNil(try transformer.transform(wheelEvent(x: 1), in: .init(device: nil)))
+        XCTAssertEqual(phases, [.began, .changed, .changed])
+        XCTAssertNotNil(try transformer.transform(wheelEvent(y: 1), in: .init(device: nil)))
+        XCTAssertEqual(phases.last, .ended)
+    }
+
+    func testPinchZoomWithAModifierKeyEndsOnReleaseAndNotWhenIdle() throws {
+        var phases: [CGSGesturePhase] = []
+        var scheduledEndings = 0
+        let transformer = ModifierActionsTransformer(
+            modifiers: .init(horizontal: .init(unmodified: .pinchZoom, command: .pinchZoom)),
+            postPinchZoom: { phase, _ in phases.append(phase) },
+            schedulePinchZoomEnd: { _, _ in
+                scheduledEndings += 1
+                return nil
+            },
+            zoomShortcut: Self.zoomShortcut
+        )
+        XCTAssertNil(try transformer.transform(wheelEvent(x: 1, flags: .maskCommand), in: .init(device: nil)))
+        XCTAssertEqual(phases, [.began, .changed])
+        XCTAssertEqual(scheduledEndings, 0)
+
+        let release = try XCTUnwrap(CGEvent(source: nil))
+        release.type = .flagsChanged
+        XCTAssertNotNil(transformer.transform(release, in: .init(device: nil)))
+        XCTAssertEqual(phases, [.began, .changed, .ended])
+    }
+
     func testHorizontalReversedZoomUsesTheOppositeResolvedShortcut() throws {
         let simulator = RecordingModifierKeySimulator()
         let transformer = ModifierActionsTransformer(

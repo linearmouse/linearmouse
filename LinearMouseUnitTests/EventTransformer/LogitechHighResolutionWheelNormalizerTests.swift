@@ -34,6 +34,34 @@ final class LogitechHighResolutionWheelNormalizerTests: XCTestCase {
         }
     }
 
+    func testLowResolutionWithModifierKeyKeepsUnitsWhileNoModifierKeyIsHeld() throws {
+        let transformer = LogitechHighResolutionWheelNormalizer(
+            verticalMode: .lowResolutionWithModifierKey,
+            horizontalMode: .passthrough,
+            highResolutionWheelMultiplier: { _ in 8 },
+            now: { 0 }
+        )
+        XCTAssertTrue(transformer.normalizesAnyAxis)
+        let context = EventTransformerContext(device: nil)
+
+        let unmodified = try makeVerticalHighResolutionScrollEvent()
+        unmodified.flags = .maskNonCoalesced
+        let view = try ScrollWheelEventView(XCTUnwrap(transformer.transform(unmodified, in: context)))
+        // Point deltas are whole numbers.
+        XCTAssertEqual(view.deltaYPt, 1)
+        XCTAssertEqual(view.deltaYFixedPt, 0.125, accuracy: 0.001)
+
+        var steps: [Double] = []
+        for _ in 0 ..< 8 {
+            let modified = try makeVerticalHighResolutionScrollEvent()
+            modified.flags = .maskCommand
+            if let event = transformer.transform(modified, in: context) {
+                steps.append(ScrollWheelEventView(event).deltaYPt)
+            }
+        }
+        XCTAssertEqual(steps, [10])
+    }
+
     func testLowResolutionModeUsesFixedPointUnitsWhenIntegerDeltaIsCoalesced() throws {
         let transformer = LogitechHighResolutionWheelNormalizer(
             verticalMode: .lowResolution,

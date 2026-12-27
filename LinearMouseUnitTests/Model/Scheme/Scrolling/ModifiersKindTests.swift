@@ -68,4 +68,18 @@ final class ModifiersKindTests: XCTestCase {
             #"{"type":"pinchZoomReversed"}"#
         )
     }
+
+    func testUnmodifiedActionDecodesEncodesAndMerges() throws {
+        let json = #"{"unmodified":{"type":"pinchZoom"},"command":{"type":"zoom"}}"#
+        let modifiers = try JSONDecoder().decode(Scheme.Scrolling.Modifiers.self, from: Data(json.utf8))
+        XCTAssertEqual(modifiers, .init(unmodified: .pinchZoom, command: .zoom))
+        XCTAssertEqual(
+            try JSONDecoder().decode(Scheme.Scrolling.Modifiers.self, from: JSONEncoder().encode(modifiers)),
+            modifiers
+        )
+
+        var merged = Scheme.Scrolling.Modifiers(command: .auto, shift: .ignore)
+        modifiers.merge(into: &merged)
+        XCTAssertEqual(merged, .init(unmodified: .pinchZoom, command: .zoom, shift: .ignore))
+    }
 }

@@ -11,6 +11,19 @@ final class LogitechHighResolutionWheelNormalizer: EventTransformer {
     enum AxisMode {
         case passthrough
         case lowResolution
+        /// Low resolution only while a modifier key is held.
+        case lowResolutionWithModifierKey
+
+        func normalizes(_ event: CGEvent) -> Bool {
+            switch self {
+            case .passthrough:
+                return false
+            case .lowResolution:
+                return true
+            case .lowResolutionWithModifierKey:
+                return !ModifierState.generic(from: event.flags).isEmpty
+            }
+        }
     }
 
     private let verticalMode: AxisMode
@@ -48,8 +61,12 @@ final class LogitechHighResolutionWheelNormalizer: EventTransformer {
         }
 
         let view = ScrollWheelEventView(event)
-        normalizeVertical(on: view, multiplier: multiplier)
-        normalizeHorizontal(on: view, multiplier: multiplier)
+        if verticalMode.normalizes(event) {
+            normalizeVertical(on: view, multiplier: multiplier)
+        }
+        if horizontalMode.normalizes(event) {
+            normalizeHorizontal(on: view, multiplier: multiplier)
+        }
 
         return hasScrollDelta(view) ? event : nil
     }
@@ -64,17 +81,11 @@ final class LogitechHighResolutionWheelNormalizer: EventTransformer {
             return
         }
 
-        switch verticalMode {
-        case .passthrough:
+        guard let steps = verticalCounter.consume(units: units, multiplier: multiplier, now: now()) else {
+            zeroVertical(on: view)
             return
-
-        case .lowResolution:
-            guard let steps = verticalCounter.consume(units: units, multiplier: multiplier, now: now()) else {
-                zeroVertical(on: view)
-                return
-            }
-            setLowResolutionVertical(steps, on: view)
         }
+        setLowResolutionVertical(steps, on: view)
     }
 
     private func normalizeHorizontal(on view: ScrollWheelEventView, multiplier: Int) {
@@ -87,17 +98,11 @@ final class LogitechHighResolutionWheelNormalizer: EventTransformer {
             return
         }
 
-        switch horizontalMode {
-        case .passthrough:
+        guard let steps = horizontalCounter.consume(units: units, multiplier: multiplier, now: now()) else {
+            zeroHorizontal(on: view)
             return
-
-        case .lowResolution:
-            guard let steps = horizontalCounter.consume(units: units, multiplier: multiplier, now: now()) else {
-                zeroHorizontal(on: view)
-                return
-            }
-            setLowResolutionHorizontal(steps, on: view)
         }
+        setLowResolutionHorizontal(steps, on: view)
     }
 
     private func setLowResolutionVertical(_ steps: Int, on view: ScrollWheelEventView) {

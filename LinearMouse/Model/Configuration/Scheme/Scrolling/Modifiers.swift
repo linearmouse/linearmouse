@@ -5,6 +5,8 @@ import Foundation
 
 extension Scheme.Scrolling {
     struct Modifiers: Equatable, Codable, ImplicitInitable {
+        /// The action of a wheel while no modifier key is pressed.
+        var unmodified: Action?
         var command: Action?
         var shift: Action?
         var option: Action?
@@ -28,6 +30,10 @@ extension Scheme.Scrolling.Modifiers {
 
 extension Scheme.Scrolling.Modifiers {
     func merge(into modifiers: inout Self) {
+        if let unmodified {
+            modifiers.unmodified = unmodified
+        }
+
         if let command {
             modifiers.command = command
         }
@@ -51,6 +57,12 @@ extension Scheme.Scrolling.Modifiers {
         }
 
         merge(into: &modifiers!)
+    }
+}
+
+extension Scheme.Scrolling.Modifiers.Action {
+    var isPinchZoom: Bool {
+        self == .pinchZoom || self == .pinchZoomReversed
     }
 }
 

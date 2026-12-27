@@ -7,11 +7,12 @@ import SwiftUI
 extension ScrollingSettings.ModifierKeysSection {
     struct ModifierKeyActionPicker: View {
         var label: LocalizedStringKey
+        var actionTypes = ActionType.allCases
         @Binding var action: Scheme.Scrolling.Modifiers.Action?
 
         var body: some View {
             Picker(label, selection: $action.kind) {
-                ForEach(ActionType.allCases) { type in
+                ForEach(actionTypes) { type in
                     type.label.tag(type)
                     if type == .defaultAction || type == .noAction {
                         Divider()
