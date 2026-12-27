@@ -18,6 +18,9 @@ import Foundation
 /// Supported devices:
 /// - ELECOM HUGE TrackBall (0x056E:0x010C)
 /// - ELECOM HUGE Trackball (Wireless) (0x056E:0x011C)
+/// - ELECOM HUGE PLUS (Wired) (0x056E:0x01AA)
+/// - ELECOM HUGE PLUS (Wireless) (0x056E:0x01AB)
+/// - ELECOM HUGE PLUS (Bluetooth) (0x056E:0x01AC)
 struct ElecomTrackballHandler: InputReportHandler {
     private struct Product: Hashable {
         let vendorID: Int
@@ -26,7 +29,10 @@ struct ElecomTrackballHandler: InputReportHandler {
 
     private static let supportedProducts: Set<Product> = [
         .init(vendorID: 0x056E, productID: 0x010C), // ELECOM HUGE TrackBall
-        .init(vendorID: 0x056E, productID: 0x011C) // ELECOM HUGE Trackball (Wireless)
+        .init(vendorID: 0x056E, productID: 0x011C), // ELECOM HUGE Trackball (Wireless)
+        .init(vendorID: 0x056E, productID: 0x01AA), // ELECOM HUGE PLUS (Wired)
+        .init(vendorID: 0x056E, productID: 0x01AB), // ELECOM HUGE PLUS (Wireless)
+        .init(vendorID: 0x056E, productID: 0x01AC) // ELECOM HUGE PLUS (Bluetooth)
     ]
 
     /// Report format: | Bits 0-4 (HID Button usages 1-5) | Undeclared masks (3 bits) |
@@ -50,7 +56,7 @@ struct ElecomTrackballHandler: InputReportHandler {
     }
 
     func alwaysNeedsReportObservation() -> Bool {
-        // Both supported IDs declare five native buttons and require raw-report observation
+        // All supported IDs declare five native buttons and require raw-report observation
         // to synthesize their undeclared button masks.
         true
     }
@@ -59,7 +65,8 @@ struct ElecomTrackballHandler: InputReportHandler {
         defer { next(context) }
 
         // Byte 0 is the report ID, byte 1 holds the button states.
-        guard context.report.count >= 2, context.report[0] == 0x01 else {
+        // Mouse input uses report ID 0x01, or 0x03 on HUGE PLUS over Bluetooth.
+        guard context.report.count >= 2, [0x01, 0x03].contains(context.report[0]) else {
             return
         }
 
