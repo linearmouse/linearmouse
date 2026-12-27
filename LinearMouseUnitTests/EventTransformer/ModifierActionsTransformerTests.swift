@@ -667,6 +667,30 @@ final class ModifierActionsTransformerTests: XCTestCase {
         XCTAssertEqual(pinches, 8)
     }
 
+    func testPinchZoomScaleAppliesToEveryPinchOfItsWheel() throws {
+        var magnifications: [Double] = []
+        let transformer = ModifierActionsTransformer(
+            modifiers: .init(
+                vertical: .init(command: .pinchZoom),
+                horizontal: .init(unmodified: .pinchZoom, command: .pinchZoomReversed, pinchZoomScale: 0.5)
+            ),
+            postPinchZoom: { phase, magnification in
+                if phase == .changed {
+                    magnifications.append(magnification)
+                }
+            },
+            schedulePinchZoomEnd: { _, _ in nil },
+            zoomShortcut: Self.zoomShortcut
+        )
+        XCTAssertNil(try transformer.transform(wheelEvent(x: 1), in: .init(device: nil)))
+        XCTAssertNil(try transformer.transform(wheelEvent(x: 1, flags: .maskCommand), in: .init(device: nil)))
+        XCTAssertNil(try transformer.transform(wheelEvent(y: 1, flags: .maskCommand), in: .init(device: nil)))
+        XCTAssertEqual(magnifications.count, 3)
+        for (magnification, expected) in zip(magnifications, [0.025, -0.025, 0.05]) {
+            XCTAssertEqual(magnification, expected, accuracy: 1e-6)
+        }
+    }
+
     func testScrollingMadeByLinearMouseDoesNotEndAnActivePinch() throws {
         var phases: [CGSGesturePhase] = []
         let transformer = ModifierActionsTransformer(

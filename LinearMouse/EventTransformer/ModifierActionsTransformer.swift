@@ -259,7 +259,9 @@ extension ModifierActionsTransformer: EventTransformer {
             os_log("pinch zoom began", log: Self.log, type: .info)
         }
 
-        let magnification = delta * 0.005 * (reverse ? -1 : 1)
+        let modifiers = routingAxis == .vertical ? modifiers.vertical : modifiers.horizontal
+        let scale = modifiers?.pinchZoomScale?.asTruncatedDouble ?? 1
+        let magnification = delta * 0.005 * scale * (reverse ? -1 : 1)
         postPinchZoom(.changed, magnification)
         pinchZoomEndTimer?.invalidate()
         pinchZoomEndTimer = !endsWhenIdle ? nil : schedulePinchZoomEnd(Self.pinchZoomIdleInterval) { [weak self] in

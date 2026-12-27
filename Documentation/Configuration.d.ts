@@ -327,6 +327,12 @@ declare namespace Scheme {
        * @description The action when control key is pressed.
        */
       control?: Modifiers.Action;
+
+      /**
+       * @description Multiplies the amount of the pinch zoom actions.
+       * @default 1
+       */
+      pinchZoomScale?: number;
     };
 
     namespace Modifiers {

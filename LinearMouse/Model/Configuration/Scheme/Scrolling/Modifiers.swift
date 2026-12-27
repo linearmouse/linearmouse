@@ -11,6 +11,8 @@ extension Scheme.Scrolling {
         var shift: Action?
         var option: Action?
         var control: Action?
+        /// Multiplies the amount of every pinch zoom action. The default is 1.
+        var pinchZoomScale: Decimal?
     }
 }
 
@@ -48,6 +50,10 @@ extension Scheme.Scrolling.Modifiers {
 
         if let control {
             modifiers.control = control
+        }
+
+        if let pinchZoomScale {
+            modifiers.pinchZoomScale = pinchZoomScale
         }
     }
 
