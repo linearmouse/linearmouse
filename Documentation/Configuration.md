@@ -558,9 +558,9 @@ the button. When the button is clicked, the shell command will be executed.
 
 ### Long-press settings
 
-In **Buttons → Button Mappings**, the long-press duration applies to all long presses for the
-selected device and app. In the configuration file, put `longPress` alongside `mappings` inside
-`buttons`:
+In **Buttons → Button Mappings**, the long-press duration applies to all long-press mappings for the
+selected device and app. Recording a mapping always uses the default duration. In the configuration
+file, put `longPress` alongside `mappings` inside `buttons`:
 
 ```json
 {
@@ -576,8 +576,8 @@ selected device and app. In the configuration file, put `longPress` alongside `m
 ```
 
 `duration` is in milliseconds. It defaults to 500 and is clamped to 100–1000. It also sets how long
-the Auto Scroll trigger must be held when `toggleActivation` is `longPress`. A press released before
-the duration runs `shortPress`, so very short durations can turn slow clicks into long presses.
+the Auto Scroll trigger must be held when `toggleActivation` is `longPress`. Very short durations can
+turn slow clicks into long presses.
 
 ### Swipe settings
 
