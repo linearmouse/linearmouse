@@ -365,7 +365,8 @@ extension AutoScrollTransformer: EventTransformer {
             state = .active(anchor: anchor, current: point, session: resolvedSession)
 
             if isTriggerDrag, suppressTriggerUp {
-                return nil
+                // Keep pointer motion visible without forwarding a drag whose down we consumed.
+                event.type = .mouseMoved
             }
 
             return event

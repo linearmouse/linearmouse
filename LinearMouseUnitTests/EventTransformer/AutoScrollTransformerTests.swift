@@ -350,10 +350,17 @@ final class AutoScrollTransformerTests: XCTestCase {
         ))
         XCTAssertFalse(transformer.isAutoscrollActive)
 
-        XCTAssertNil(try transformer.transform(
+        XCTAssertEqual(try transformer.transform(
             mouseEvent(type: .otherMouseDragged, location: CGPoint(x: 111, y: 100)),
             in: .init(device: nil)
-        ))
+        )?.type, .mouseMoved)
+        let point = CGPoint(x: 130, y: 120)
+        let motion = try transformer.transform(
+            mouseEvent(type: .otherMouseDragged, location: point),
+            in: .init(device: nil)
+        )
+        XCTAssertEqual(motion?.type, .mouseMoved)
+        XCTAssertEqual(motion?.location, point)
         XCTAssertTrue(transformer.isAutoscrollActive)
 
         XCTAssertNil(try transformer.transform(
@@ -445,10 +452,10 @@ final class AutoScrollTransformerTests: XCTestCase {
         ))
         XCTAssertNil(timer.interval)
 
-        XCTAssertNil(try transformer.transform(
+        XCTAssertEqual(try transformer.transform(
             mouseEvent(type: .otherMouseDragged, location: CGPoint(x: 111, y: 100)),
             in: .init(device: nil)
-        ))
+        )?.type, .mouseMoved)
         XCTAssertTrue(transformer.isAutoscrollActive)
 
         XCTAssertNil(try transformer.transform(
@@ -475,10 +482,10 @@ final class AutoScrollTransformerTests: XCTestCase {
         ))
         XCTAssertNotNil(timer.interval)
 
-        XCTAssertNil(try transformer.transform(
+        XCTAssertEqual(try transformer.transform(
             mouseEvent(type: .otherMouseDragged, location: CGPoint(x: 111, y: 100)),
             in: .init(device: nil)
-        ))
+        )?.type, .mouseMoved)
         XCTAssertEqual(timer.cancellationCount, 1)
         XCTAssertTrue(transformer.isAutoscrollActive)
 
@@ -525,10 +532,10 @@ final class AutoScrollTransformerTests: XCTestCase {
         ))
         XCTAssertFalse(transformer.isAutoscrollActive)
 
-        XCTAssertNil(try transformer.transform(
+        XCTAssertEqual(try transformer.transform(
             mouseEvent(type: .otherMouseDragged, location: CGPoint(x: 120, y: 100)),
             in: .init(device: nil)
-        ))
+        )?.type, .mouseMoved)
         XCTAssertTrue(transformer.isAutoscrollActive)
 
         XCTAssertNil(try transformer.transform(
@@ -629,10 +636,10 @@ final class AutoScrollTransformerTests: XCTestCase {
             mouseEvent(type: .otherMouseDown, location: CGPoint(x: 100, y: 100)),
             in: .init(device: nil)
         ))
-        XCTAssertNil(try transformer.transform(
+        XCTAssertEqual(try transformer.transform(
             mouseEvent(type: .otherMouseDragged, location: CGPoint(x: 120, y: 100)),
             in: .init(device: nil)
-        ))
+        )?.type, .mouseMoved)
         XCTAssertTrue(transformer.isAutoscrollActive)
         XCTAssertNil(try transformer.transform(
             mouseEvent(type: .otherMouseUp, location: CGPoint(x: 120, y: 100)),
