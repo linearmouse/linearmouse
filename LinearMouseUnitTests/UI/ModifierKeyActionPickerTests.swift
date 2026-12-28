@@ -39,6 +39,25 @@ final class ModifierKeyActionPickerTests: XCTestCase {
         XCTAssertEqual(action, .changeSpeed(scale: 2.5))
     }
 
+    func testIgnoreWithoutModifierKeyIsListedOnlyWhileConfigured() {
+        func actionTypes(
+            offersIgnore: Bool,
+            action: Scheme.Scrolling.Modifiers.Action?
+        ) -> [Scheme.Scrolling.Modifiers.Action.Kind] {
+            ScrollingSettings.ModifierKeysSection.ModifierKeyActionPicker(
+                label: "No modifier",
+                offersIgnore: offersIgnore,
+                action: makeActionBinding(action: action)
+            )
+            .actionTypes
+        }
+
+        XCTAssertFalse(actionTypes(offersIgnore: false, action: nil).contains(.ignore))
+        XCTAssertFalse(actionTypes(offersIgnore: false, action: .pinchZoom).contains(.ignore))
+        XCTAssertTrue(actionTypes(offersIgnore: false, action: .ignore).contains(.ignore))
+        XCTAssertTrue(actionTypes(offersIgnore: true, action: nil).contains(.ignore))
+    }
+
     private func makeActionBinding(
         action: Scheme.Scrolling.Modifiers.Action?,
         setter: @escaping (Scheme.Scrolling.Modifiers.Action?) -> Void = { _ in }

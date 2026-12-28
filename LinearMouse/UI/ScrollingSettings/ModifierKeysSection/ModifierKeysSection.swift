@@ -11,7 +11,7 @@ extension ScrollingSettings {
             Section(header: Text("Modifier Keys")) {
                 ModifierKeyActionPicker(
                     label: "No modifier",
-                    actionTypes: ModifierKeyActionPicker.ActionType.allCases.filter { $0 != .ignore },
+                    offersIgnore: false,
                     action: $state.modifiers.unmodified
                 )
                 ModifierKeyActionPicker(label: "⌘ (Command)", action: $state.modifiers.command)

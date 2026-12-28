@@ -62,6 +62,47 @@ final class LogitechHighResolutionWheelNormalizerTests: XCTestCase {
         XCTAssertEqual(steps, [10])
     }
 
+    func testMovementWithoutModifierKeyDropsPartialDetentOfThatAxisOnly() throws {
+        let transformer = LogitechHighResolutionWheelNormalizer(
+            verticalMode: .lowResolutionWithModifierKey,
+            horizontalMode: .lowResolutionWithModifierKey,
+            highResolutionWheelMultiplier: { _ in 8 },
+            now: { 0 }
+        )
+        let context = EventTransformerContext(device: nil)
+
+        func scrollWithModifierKey(times: Int) throws -> Int {
+            try (0 ..< times)
+                .filter { _ in
+                    let event = try makeVerticalHighResolutionScrollEvent()
+                    event.flags = .maskCommand
+                    return transformer.transform(event, in: context) != nil
+                }
+                .count
+        }
+
+        // Half a detent makes a step, so three of eight units stay as a remainder.
+        XCTAssertEqual(try scrollWithModifierKey(times: 3), 0)
+
+        let reversed = try makeVerticalHighResolutionScrollEvent(units: -1)
+        reversed.flags = []
+        XCTAssertNotNil(transformer.transform(reversed, in: context))
+        XCTAssertEqual(try scrollWithModifierKey(times: 3), 0)
+
+        // The other wheel does not touch the remainder of this one.
+        let horizontal = try XCTUnwrap(CGEvent(
+            scrollWheelEvent2Source: nil,
+            units: .line,
+            wheelCount: 2,
+            wheel1: 0,
+            wheel2: 1,
+            wheel3: 0
+        ))
+        horizontal.flags = []
+        XCTAssertNotNil(transformer.transform(horizontal, in: context))
+        XCTAssertEqual(try scrollWithModifierKey(times: 1), 1)
+    }
+
     func testLowResolutionModeUsesFixedPointUnitsWhenIntegerDeltaIsCoalesced() throws {
         let transformer = LogitechHighResolutionWheelNormalizer(
             verticalMode: .lowResolution,

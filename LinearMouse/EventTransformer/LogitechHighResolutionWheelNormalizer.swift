@@ -61,11 +61,17 @@ final class LogitechHighResolutionWheelNormalizer: EventTransformer {
         }
 
         let view = ScrollWheelEventView(event)
+        // A wheel that moves without being counted leaves no partial detent behind:
+        // it would add a step to the next movement with a modifier key.
         if verticalMode.normalizes(event) {
             normalizeVertical(on: view, multiplier: multiplier)
+        } else if LogitechHighResolutionWheelUnitReader.verticalUnits(from: view, multiplier: multiplier) != 0 {
+            verticalCounter = .init()
         }
         if horizontalMode.normalizes(event) {
             normalizeHorizontal(on: view, multiplier: multiplier)
+        } else if LogitechHighResolutionWheelUnitReader.horizontalUnits(from: view, multiplier: multiplier) != 0 {
+            horizontalCounter = .init()
         }
 
         return hasScrollDelta(view) ? event : nil
