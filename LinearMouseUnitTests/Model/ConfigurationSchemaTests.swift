@@ -15,6 +15,15 @@ final class ConfigurationSchemaTests: XCTestCase {
         XCTAssertEqual(properties["lockPointer"]?["default"] as? Bool, false)
     }
 
+    func testLongPressSettingsDeclareDefaultAndDurationBounds() throws {
+        let longPress = try definition(named: "Scheme.Buttons.LongPress")
+        let properties = try XCTUnwrap(longPress["properties"] as? [String: [String: Any]])
+        let duration = try XCTUnwrap(properties["duration"])
+        XCTAssertEqual(duration["default"] as? Double, 500)
+        XCTAssertEqual(duration["minimum"] as? Double, 100)
+        XCTAssertEqual(duration["maximum"] as? Double, 1000)
+    }
+
     func testLegacyGestureConfigurationIsDeprecated() throws {
         let buttons = try definition(named: "Scheme.Buttons")
         let properties = try XCTUnwrap(buttons["properties"] as? [String: [String: Any]])

@@ -556,6 +556,29 @@ The following table lists all the buttons:
 `{ "action": { "run": "open -a Launchpad" } }` assigns a shell command `open -a LaunchPad` to
 the button. When the button is clicked, the shell command will be executed.
 
+### Long-press settings
+
+In **Buttons → Button Mappings**, the long-press duration applies to all long-press mappings for the
+selected device and app. Recording a mapping always uses the default duration. In the configuration
+file, put `longPress` alongside `mappings` inside `buttons`:
+
+```json
+{
+  "schemes": [
+    {
+      "if": { "device": { "category": "mouse" } },
+      "buttons": {
+        "longPress": { "duration": 200 }
+      }
+    }
+  ]
+}
+```
+
+`duration` is in milliseconds. It defaults to 500 and is clamped to 100–1000. It also sets how long
+the Auto Scroll trigger must be held when `toggleActivation` is `longPress`. Very short durations can
+turn slow clicks into long presses.
+
 ### Swipe settings
 
 In **Buttons → Button Mappings**, swipe settings apply to all swipe mappings for the selected
@@ -596,8 +619,9 @@ The structured `trigger` format supports chords, long presses, swipes, pressed/r
 lifecycles, and a wheel gesture while buttons are held. Existing flat `button` and `scroll` mappings
 remain accepted and are migrated to the structured representation when the configuration is loaded.
 
-The current policy uses an 80 ms chord window, a 500 ms long-press duration, and a 40-pixel
-perpendicular dead zone. Swipe distance and pointer locking can be configured per scheme in
+The current policy uses an 80 ms chord window and a 40-pixel perpendicular dead zone. The long-press
+duration can be configured per scheme in `buttons.longPress` (see
+[Long-press settings](#long-press-settings)), and swipe distance and pointer locking in
 `buttons.swipe` (see [Swipe settings](#swipe-settings)). When several structured outcomes share a
 trigger, they belong in the same `outcomes` object:
 

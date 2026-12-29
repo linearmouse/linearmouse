@@ -152,6 +152,21 @@ final class ButtonMappingEngineTests: XCTestCase {
         XCTAssertEqual(engine.buttonUp(.mouse(4), modifierFlags: [], at: ms(600)).actions, [])
     }
 
+    func testConfiguredLongPressDurationReplacesDefaultDeadline() {
+        var engine = ButtonMappingEngine(
+            mappings: [buttonMapping(4, short: shortAction, long: longAction)],
+            policy: .configured(by: .init(), longPress: .init(duration: 200))
+        )
+
+        _ = engine.buttonDown(.mouse(4), modifierFlags: [], at: ms(0))
+        XCTAssertEqual(engine.buttonUp(.mouse(4), modifierFlags: [], at: ms(199)).actions, [shortAction])
+
+        _ = engine.buttonDown(.mouse(4), modifierFlags: [], at: ms(1000))
+        XCTAssertEqual(engine.advance(to: ms(1199)).actions, [])
+        XCTAssertEqual(engine.advance(to: ms(1200)).actions, [longAction])
+        XCTAssertEqual(engine.buttonUp(.mouse(4), modifierFlags: [], at: ms(1300)).actions, [])
+    }
+
     func testSeparateEntriesForSameTriggerMergeAtRuntime() {
         var engine = engine([
             buttonMapping(4, short: shortAction),
