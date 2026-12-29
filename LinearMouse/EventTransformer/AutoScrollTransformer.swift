@@ -366,7 +366,9 @@ extension AutoScrollTransformer: EventTransformer {
 
             if isTriggerDrag, suppressTriggerUp {
                 // Keep pointer motion visible without forwarding a drag whose down we consumed.
+                // This motion belongs to Auto Scroll, not downstream gesture or scroll recognizers.
                 event.type = .mouseMoved
+                context.finishTransformation?()
             }
 
             return event

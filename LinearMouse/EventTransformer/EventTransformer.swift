@@ -10,6 +10,9 @@ struct EventTransformerContext {
     var deferredEventSink: ((CGEvent) -> Void)?
     /// Reconcile route ownership after a timer resumes a suspended pipeline.
     var didTransformDeferredEvent: (() -> Void)?
+    /// Return the current event directly to the event tap, skipping later stages.
+    /// Only call this synchronously while transforming that event.
+    var finishTransformation: (() -> Void)?
 
     init(device: Device?, deferredEventSink: ((CGEvent) -> Void)? = nil) {
         self.device = device
@@ -98,6 +101,13 @@ protocol LogitechControlInteractionCanceling {
 extension [EventTransformer]: EventTransformer {
     func transform(_ event: CGEvent, in context: EventTransformerContext) -> CGEvent? {
         var event = event
+        var shouldFinish = false
+        var context = context
+        let finishParent = context.finishTransformation
+        context.finishTransformation = {
+            shouldFinish = true
+            finishParent?()
+        }
 
         for (index, transformer) in enumerated() {
             // Earlier stages can rewrite the event type, so decide at each stage.
@@ -121,6 +131,9 @@ extension [EventTransformer]: EventTransformer {
                 return nil
             }
             event = transformedEvent
+            if shouldFinish {
+                return event
+            }
         }
 
         return event

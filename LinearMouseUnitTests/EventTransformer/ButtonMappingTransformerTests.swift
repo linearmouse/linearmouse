@@ -372,6 +372,57 @@ final class ButtonMappingTransformerTests: XCTestCase {
         }
     }
 
+    func testAutoScrollTriggerMotionDoesNotActivateAnotherButtonsSwipe() throws {
+        let scheduler = ButtonMappingTestTimerScheduler()
+        let simulator = ButtonMappingTestKeySimulator()
+        var warped = [CGPoint]()
+        let mapping = makeTransformer(
+            mappings: [
+                .init(
+                    trigger: .init(input: .button(.mouse(4))),
+                    outcomes: .init(swipe: .init(right: .arg1(.keyPress([.a]))))
+                )
+            ],
+            policy: .configured(by: .init(threshold: 20, lockPointer: true)),
+            scheduler: scheduler,
+            keySimulator: simulator,
+            warpPointer: { warped.append($0) }
+        )
+        var trigger = Mapping()
+        trigger.button = .mouse(2)
+        let autoScroll = AutoScrollTransformer(trigger: trigger, modes: [.hold]) { _ in }
+        defer {
+            autoScroll.deactivate()
+            mapping.deactivate()
+        }
+        let pipeline: [EventTransformer] = [autoScroll, mapping]
+        let context = EventTransformerContext(device: nil)
+
+        XCTAssertNil(try pipeline.transform(buttonEvent(button: 4, pressed: true), in: context))
+        XCTAssertTrue(mapping.hasActiveInteraction)
+        XCTAssertNil(try pipeline.transform(buttonEvent(button: 2, pressed: true), in: context))
+        for x in [30, 60] {
+            let drag = try draggedEvent(button: 2, deltaX: 30)
+            let location = CGPoint(x: x, y: 0)
+            drag.location = location
+            let motion = try XCTUnwrap(pipeline.transform(drag, in: context))
+            XCTAssertEqual(motion.type, .mouseMoved)
+            XCTAssertEqual(motion.location, location)
+            XCTAssertEqual(motion.getDoubleValueField(.mouseEventDeltaX), 30)
+        }
+        XCTAssertTrue(autoScroll.isAutoscrollActive)
+        XCTAssertTrue(warped.isEmpty)
+        assertScrollKeyEvents(simulator, equal: [])
+
+        XCTAssertNil(try pipeline.transform(buttonEvent(button: 2, pressed: false), in: context))
+        XCTAssertFalse(autoScroll.isAutoscrollActive)
+
+        // The active swipe still receives genuine motion after Auto Scroll ends.
+        _ = try pipeline.transform(mouseMovedEvent(deltaX: 30), in: context)
+        assertScrollKeyEvents(simulator, equal: [.press([.a])])
+        XCTAssertNil(try pipeline.transform(buttonEvent(button: 4, pressed: false), in: context))
+    }
+
     func testUnlockedSwipePreservesPointerLocationAndSuppressesClickFallback() throws {
         let scheduler = ButtonMappingTestTimerScheduler()
         let simulator = ButtonMappingTestKeySimulator()

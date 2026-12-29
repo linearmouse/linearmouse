@@ -372,6 +372,29 @@ final class AutoScrollTransformerTests: XCTestCase {
         XCTAssertFalse(transformer.isAutoscrollActive)
     }
 
+    func testConsumedTriggerDragBypassesPointerRedirection() throws {
+        var trigger = Mapping()
+        trigger.button = .mouse(2)
+        let autoScroll = AutoScrollTransformer(trigger: trigger, modes: [.hold]) { _ in }
+        defer { autoScroll.deactivate() }
+        var redirected = [CGEvent]()
+        let redirect = PointerRedirectsToScrollTransformer { redirected.append($0) }
+        let pipeline: [EventTransformer] = [autoScroll, redirect]
+        let context = EventTransformerContext(device: nil)
+        let anchor = CGPoint(x: 100, y: 100)
+        let point = CGPoint(x: 130, y: 100)
+
+        XCTAssertNil(try pipeline.transform(mouseEvent(type: .otherMouseDown, location: anchor), in: context))
+        let move = try pipeline.transform(mouseEvent(type: .otherMouseDragged, location: point), in: context)
+        XCTAssertEqual(move?.type, .mouseMoved)
+        XCTAssertEqual(move?.location, point)
+        XCTAssertTrue(redirected.isEmpty)
+
+        XCTAssertNil(try pipeline.transform(mouseEvent(type: .otherMouseUp, location: point), in: context))
+        XCTAssertNil(try pipeline.transform(mouseEvent(type: .mouseMoved, location: point), in: context))
+        XCTAssertEqual(redirected.count, 1)
+    }
+
     func testLongPressToggleReplaysShortClick() throws {
         let timer = LongPressTimerHarness()
         var replayedEvents = [CGEventType]()
