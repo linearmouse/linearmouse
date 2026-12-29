@@ -105,6 +105,18 @@ final class SmoothedScrollingTransformerTests: XCTestCase {
         XCTAssertGreaterThan(abs(scaledView.deltaYPt), abs(baselineView.deltaYPt))
     }
 
+    func testSlowModifierFeedsFractionalLineToSmoothingOnFirstTick() throws {
+        let configuration = Scheme.Scrolling.Smoothed.Preset.smooth.defaultConfiguration
+        let baseline = try firstDiscreteEmission(configuration: configuration)
+        let slowed = try firstDiscreteEmission(
+            configuration: configuration,
+            modifiers: .init(vertical: .init(option: .changeSpeed(scale: 0.5)))
+        )
+        XCTAssertGreaterThan(abs(slowed.deltaYPt), 0)
+        XCTAssertLessThan(abs(slowed.deltaYPt), abs(baseline.deltaYPt))
+        XCTAssertEqual(slowed.event.flags, [])
+    }
+
     func testShiftOrientationSwitchClearsPreviousAxisMomentum() throws {
         var emittedEvents: [CGEvent] = []
         var now = 0.0
@@ -603,7 +615,8 @@ final class SmoothedScrollingTransformerTests: XCTestCase {
     }
 
     private func firstDiscreteEmission(
-        configuration: Scheme.Scrolling.Smoothed
+        configuration: Scheme.Scrolling.Smoothed,
+        modifiers: ModifierActionsTransformer.Modifiers? = nil
     ) throws -> ScrollWheelEventView {
         var emittedEvents: [CGEvent] = []
         var now = 0.0
@@ -622,7 +635,14 @@ final class SmoothedScrollingTransformerTests: XCTestCase {
             wheel3: 0
         ))
 
-        XCTAssertNil(transformer.transform(event, in: EventTransformerContext(device: nil)))
+        if let modifiers {
+            event.flags = [.maskAlternate]
+            let actions = ModifierActionsTransformer(modifiers: modifiers, smoothing: transformer)
+            XCTAssertNil(actions.transform(event, in: EventTransformerContext(device: nil)))
+        } else {
+            event.flags = []
+            XCTAssertNil(transformer.transform(event, in: EventTransformerContext(device: nil)))
+        }
 
         now = 1.0 / 120.0
         transformer.tick()
