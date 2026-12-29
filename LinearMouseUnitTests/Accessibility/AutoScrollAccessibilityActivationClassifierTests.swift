@@ -198,7 +198,9 @@ final class AutoScrollAccessibilityActivationClassifierTests: XCTestCase {
     ) -> AutoScrollActivationHit {
         let query = AccessibilityElementQuerySpy(path: path)
         return AutoScrollAccessibilityActivationClassifier(elementQuery: query) {}
-            .classify(at: CGPoint(x: 100, y: 100)).resolved.hit
+            .classify(at: CGPoint(x: 100, y: 100))
+            .resolved
+            .hit
     }
 
     func testWebContentNonPressableHitRetriesOriginalPointOnce() {
@@ -354,7 +356,10 @@ private final class AccessibilityElementQuerySpy: AccessibilityElementQuerying {
         return .success(nodes[index].subrole)
     }
 
-    func optionalElementValue(of attribute: CFString, on element: AXUIElement) -> AccessibilityQueryResult<AXUIElement?> {
+    func optionalElementValue(
+        of attribute: CFString,
+        on element: AXUIElement
+    ) -> AccessibilityQueryResult<AXUIElement?> {
         guard attribute == kAXParentAttribute as CFString,
               let index = pathIndex(of: element),
               index + 1 < pathElements.count else {
@@ -373,7 +378,10 @@ private final class AccessibilityElementQuerySpy: AccessibilityElementQuerying {
 
     // swiftlint:enable discouraged_optional_collection
 
-    func optionalAttributeValue(of attribute: CFString, on element: AXUIElement) -> AccessibilityQueryResult<CFTypeRef?> {
+    func optionalAttributeValue(
+        of attribute: CFString,
+        on element: AXUIElement
+    ) -> AccessibilityQueryResult<CFTypeRef?> {
         guard attribute == "AXDOMClassList" as CFString,
               let index = pathIndex(of: element),
               let domClass = nodes[index].domClass else {
