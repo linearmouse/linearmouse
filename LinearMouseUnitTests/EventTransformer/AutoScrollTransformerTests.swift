@@ -398,6 +398,33 @@ final class AutoScrollTransformerTests: XCTestCase {
         XCTAssertFalse(transformer.isAutoscrollActive)
     }
 
+    func testLongPressToggleUsesConfiguredDuration() throws {
+        let timer = LongPressTimerHarness()
+        var trigger = Mapping()
+        trigger.button = .mouse(2)
+        let transformer = AutoScrollTransformer(
+            trigger: trigger,
+            modes: [.toggle],
+            toggleActivation: .longPress,
+            longPressDuration: 0.2,
+            longPressTimerScheduler: timer.schedule,
+            activationHitProvider: { _ in nil }
+        ) { _ in }
+
+        XCTAssertNil(try transformer.transform(
+            mouseEvent(type: .otherMouseDown, location: CGPoint(x: 100, y: 100)),
+            in: .init(device: nil)
+        ))
+        XCTAssertEqual(timer.interval, 0.2)
+
+        XCTAssertTrue(transformer.matchesConfiguration(
+            trigger: trigger, modes: [.toggle], toggleActivation: .longPress, reverse: false, longPressDuration: 0.2
+        ))
+        XCTAssertFalse(transformer.matchesConfiguration(
+            trigger: trigger, modes: [.toggle], toggleActivation: .longPress, reverse: false, longPressDuration: 0.5
+        ))
+    }
+
     func testLongPressToggleActivatesAtButtonMappingThreshold() throws {
         let timer = LongPressTimerHarness()
         var replayedEvents = [CGEventType]()
