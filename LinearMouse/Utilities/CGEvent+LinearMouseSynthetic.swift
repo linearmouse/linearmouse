@@ -126,6 +126,7 @@ extension CGEvent {
     static let linearMouseSyntheticEventUserData: Int64 = 0x534D_4F4F_5448
     private static let hidButtonEventUserData: Int64 = 0x4849_4442_544E
     private static let gestureCleanupReleaseUserData: Int64 = 0x4745_5354_5552
+    private static let pointerRedirectedScrollUserData: Int64 = 0x5054_5253_4352
 
     var isLinearMouseSyntheticEvent: Bool {
         get {
@@ -148,6 +149,20 @@ extension CGEvent {
         }
         set {
             setIntegerValueField(.eventSourceUserData, value: newValue ? Self.hidButtonEventUserData : 0)
+        }
+    }
+
+    /// Scrolling made from pointer movement. It comes back through the event tap
+    /// and takes the same scrolling settings as a wheel, so it is not marked synthetic.
+    var isPointerRedirectedScroll: Bool {
+        get {
+            getIntegerValueField(.eventSourceUserData) == Self.pointerRedirectedScrollUserData
+        }
+        set {
+            setIntegerValueField(
+                .eventSourceUserData,
+                value: newValue ? Self.pointerRedirectedScrollUserData : 0
+            )
         }
     }
 

@@ -7,11 +7,18 @@ import SwiftUI
 extension ScrollingSettings.ModifierKeysSection {
     struct ModifierKeyActionPicker: View {
         var label: LocalizedStringKey
+        /// Whether there is a modifier key to ignore.
+        var offersIgnore = true
         @Binding var action: Scheme.Scrolling.Modifiers.Action?
+
+        var actionTypes: [ActionType] {
+            // The configuration file can set it anyway, and the picker must show it.
+            ActionType.allCases.filter { $0 != .ignore || offersIgnore || action?.kind == .ignore }
+        }
 
         var body: some View {
             Picker(label, selection: $action.kind) {
-                ForEach(ActionType.allCases) { type in
+                ForEach(actionTypes) { type in
                     type.label.tag(type)
                     if type == .defaultAction || type == .noAction {
                         Divider()

@@ -102,6 +102,31 @@ final class EventTransformerManagerTests: XCTestCase {
             XCTAssertEqual(scroll.type, .scrollWheel)
             XCTAssertEqual(scroll.getIntegerValueField(.scrollWheelEventPointDeltaAxis1), 5)
             XCTAssertEqual(scroll.getIntegerValueField(.scrollWheelEventPointDeltaAxis2), -3)
+            XCTAssertTrue(scroll.isPointerRedirectedScroll)
+            // It still takes the scrolling settings that skip synthetic events.
+            XCTAssertFalse(scroll.isLinearMouseSyntheticEvent)
+        }
+    }
+
+    func testOnlyAWheelThatPinchesOnItsOwnKeepsHighResolutionUnitsWithoutAModifierKey() {
+        typealias Mode = LogitechHighResolutionWheelNormalizer.AxisMode
+        func mode(
+            _ action: Scheme.Scrolling.Modifiers.Action?,
+            distance: Scheme.Scrolling.Distance? = nil,
+            smoothed: Scheme.Scrolling.Smoothed? = nil
+        ) -> Mode {
+            EventTransformerManager.highResolutionWheelNormalizerMode(
+                distance: distance, smoothed: smoothed, unmodified: action
+            )
+        }
+        for action in [Scheme.Scrolling.Modifiers.Action.pinchZoom, .pinchZoomReversed] {
+            XCTAssertEqual(mode(action), .lowResolutionWithModifierKey)
+            XCTAssertEqual(mode(action, distance: .auto), .lowResolutionWithModifierKey)
+            XCTAssertEqual(mode(action, distance: .line(3)), .passthrough)
+            XCTAssertEqual(mode(action, smoothed: .init(enabled: true)), .passthrough)
+        }
+        for action in [nil, Scheme.Scrolling.Modifiers.Action.auto, .zoom, .alterOrientation, .changeSpeed(scale: 2)] {
+            XCTAssertEqual(mode(action), .lowResolution)
         }
     }
 

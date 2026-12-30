@@ -961,13 +961,15 @@ class EventTransformerManager {
 
         if device != nil {
             let highResolutionWheelNormalizer = LogitechHighResolutionWheelNormalizer(
-                verticalMode: highResolutionWheelNormalizerMode(
+                verticalMode: Self.highResolutionWheelNormalizerMode(
                     distance: scheme.scrolling.distance.vertical,
-                    smoothed: smoothed.vertical
+                    smoothed: smoothed.vertical,
+                    unmodified: scheme.scrolling.modifiers.vertical?.unmodified
                 ),
-                horizontalMode: highResolutionWheelNormalizerMode(
+                horizontalMode: Self.highResolutionWheelNormalizerMode(
                     distance: scheme.scrolling.distance.horizontal,
-                    smoothed: smoothed.horizontal
+                    smoothed: smoothed.horizontal,
+                    unmodified: scheme.scrolling.modifiers.horizontal?.unmodified
                 )
             )
             if highResolutionWheelNormalizer.normalizesAnyAxis {
@@ -986,9 +988,10 @@ class EventTransformerManager {
             if let modifiers = scheme.scrolling.$modifiers {
                 // Zoom counts high-resolution detents itself only when the vertical
                 // wheel was left unnormalized; normalized events are already per detent.
-                let readsHighResolutionUnits = highResolutionWheelNormalizerMode(
+                let readsHighResolutionUnits = Self.highResolutionWheelNormalizerMode(
                     distance: scheme.scrolling.distance.vertical,
-                    smoothed: smoothed.vertical
+                    smoothed: smoothed.vertical,
+                    unmodified: modifiers.vertical?.unmodified
                 ) == .passthrough
                 eventTransformer.append(ModifierActionsTransformer(
                     modifiers: modifiers,
@@ -1114,9 +1117,10 @@ class EventTransformerManager {
         }
     }
 
-    private func highResolutionWheelNormalizerMode(
+    static func highResolutionWheelNormalizerMode(
         distance: Scheme.Scrolling.Distance?,
-        smoothed: Scheme.Scrolling.Smoothed?
+        smoothed: Scheme.Scrolling.Smoothed?,
+        unmodified: Scheme.Scrolling.Modifiers.Action?
     ) -> LogitechHighResolutionWheelNormalizer.AxisMode {
         if smoothed != nil {
             return .passthrough
@@ -1126,7 +1130,9 @@ class EventTransformerManager {
         case .some(.line), .some(.pixel):
             return .passthrough
         case .some(.auto), nil:
-            return .lowResolution
+            // Detents would turn a wheel that pinches on its own into visible steps.
+            // Actions with a modifier key still count detents.
+            return unmodified?.isPinchZoom == true ? .lowResolutionWithModifierKey : .lowResolution
         }
     }
 

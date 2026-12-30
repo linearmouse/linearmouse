@@ -44,6 +44,7 @@ class PointerRedirectsToScrollTransformer: EventTransformer {
             wheel2: Int32(scrollX),
             wheel3: 0
         ) {
+            scrollEvent.isPointerRedirectedScroll = true
             eventSink(scrollEvent)
         }
     }

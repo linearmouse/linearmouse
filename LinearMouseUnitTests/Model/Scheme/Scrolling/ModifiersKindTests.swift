@@ -68,4 +68,31 @@ final class ModifiersKindTests: XCTestCase {
             #"{"type":"pinchZoomReversed"}"#
         )
     }
+
+    func testUnmodifiedActionDecodesEncodesAndMerges() throws {
+        let json = #"{"unmodified":{"type":"pinchZoom"},"command":{"type":"zoom"}}"#
+        let modifiers = try JSONDecoder().decode(Scheme.Scrolling.Modifiers.self, from: Data(json.utf8))
+        XCTAssertEqual(modifiers, .init(unmodified: .pinchZoom, command: .zoom))
+        XCTAssertEqual(
+            try JSONDecoder().decode(Scheme.Scrolling.Modifiers.self, from: JSONEncoder().encode(modifiers)),
+            modifiers
+        )
+
+        var merged = Scheme.Scrolling.Modifiers(command: .auto, shift: .ignore)
+        modifiers.merge(into: &merged)
+        XCTAssertEqual(merged, .init(unmodified: .pinchZoom, command: .zoom, shift: .ignore))
+    }
+
+    func testPinchZoomScaleDecodesEncodesAndMerges() throws {
+        let json = #"{"pinchZoomScale":0.5}"#
+        let modifiers = try JSONDecoder().decode(Scheme.Scrolling.Modifiers.self, from: Data(json.utf8))
+        XCTAssertEqual(modifiers, .init(pinchZoomScale: 0.5))
+        XCTAssertEqual(try String(bytes: JSONEncoder().encode(modifiers), encoding: .utf8), json)
+
+        var merged = Scheme.Scrolling.Modifiers(command: .pinchZoom, pinchZoomScale: 2)
+        modifiers.merge(into: &merged)
+        XCTAssertEqual(merged, .init(command: .pinchZoom, pinchZoomScale: 0.5))
+        Scheme.Scrolling.Modifiers(command: .zoom).merge(into: &merged)
+        XCTAssertEqual(merged, .init(command: .zoom, pinchZoomScale: 0.5))
+    }
 }
