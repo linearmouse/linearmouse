@@ -63,9 +63,11 @@ public class KeyCodeResolver {
     }
 
     private func updateMapping() {
-        var newMapping = Self.mergeCharacterMappings(
-            characterMappingsProvider(false) + [Self.ansiCharacterMapping]
+        let layoutMappings = characterMappingsProvider(false)
+        let characterMapping = Self.mergeCharacterMappings(
+            layoutMappings + [Self.ansiCharacterMapping]
         )
+        var newMapping = characterMapping
         var newCommandMapping = Self.mergeCharacterMappings(
             characterMappingsProvider(true) + [Self.ansiCharacterMapping]
         )
@@ -137,11 +139,20 @@ public class KeyCodeResolver {
         // mapping fills layout-independent keys and any characters without a Command variant.
         newCommandMapping = Self.mergeCharacterMappings([newCommandMapping, newMapping])
 
-        for (keyString, keyCode) in newMapping {
-            guard let key = Key(rawValue: keyString) else {
-                continue
+        // Several keys can share a key code, e.g. "ü" and the ANSI fallback "[" on German. Prefer
+        // named keys, then the active layout, then the fallback, so dictionary order does not decide.
+        let reversedMappingCandidates = [
+            newMapping.filter { characterMapping[$0.key] == nil },
+            Self.mergeCharacterMappings(layoutMappings),
+            characterMapping
+        ]
+        for mapping in reversedMappingCandidates {
+            for (keyString, keyCode) in mapping where newReversedMapping[keyCode] == nil {
+                guard let key = Key(rawValue: keyString) else {
+                    continue
+                }
+                newReversedMapping[keyCode] = key
             }
-            newReversedMapping[keyCode] = key
         }
 
         mappingLock.withLock {

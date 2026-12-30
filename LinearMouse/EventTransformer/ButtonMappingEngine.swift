@@ -6,12 +6,12 @@ import Foundation
 
 /// Shared timing and movement policy for structured button mappings.
 ///
-/// These values live outside individual mappings. Configurable swipe settings
-/// come from the matched scheme and are shared with the recorder.
+/// These values live outside individual mappings. Configurable long-press and
+/// swipe settings come from the matched scheme.
 struct ButtonMappingPolicy: Equatable {
     static let `default` = Self(
         chordWindow: 0.08,
-        longPressDuration: 0.5,
+        longPressDuration: Scheme.Buttons.LongPress().effectiveTimeInterval,
         swipeThreshold: Scheme.Buttons.Swipe.defaultThreshold,
         swipeDeadZone: 40
     )
@@ -22,8 +22,12 @@ struct ButtonMappingPolicy: Equatable {
     var swipeDeadZone: Double
     var lockPointer = false
 
-    static func configured(by swipe: Scheme.Buttons.Swipe) -> Self {
+    static func configured(
+        by swipe: Scheme.Buttons.Swipe,
+        longPress: Scheme.Buttons.LongPress = .init()
+    ) -> Self {
         var policy = Self.default
+        policy.longPressDuration = longPress.effectiveTimeInterval
         policy.swipeThreshold = swipe.effectiveThreshold
         policy.lockPointer = swipe.lockPointer ?? false
         return policy

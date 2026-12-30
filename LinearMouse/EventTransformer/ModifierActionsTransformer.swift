@@ -26,6 +26,9 @@ class ModifierActionsTransformer {
     private let keySimulator: KeySimulating
     /// Tells Glide about "change speed" and Shift swaps (see `GlideModifierHandoff`).
     private let glideHandoff: GlideModifierHandoff?
+    private let smoothing: SmoothedScrollingTransformer?
+    // A held speed modifier can span pauses longer than a scroll gesture.
+    private var wheelRemainders: [ScrollInput.Axis: WheelRemainder] = [:]
     private let zoomSteps: ScrollActionRecognizer
     private let highResolutionWheelMultiplier: (EventTransformerContext) -> Int?
     private let monotonicClock: () -> UInt64
@@ -36,6 +39,7 @@ class ModifierActionsTransformer {
 
     init(
         modifiers: Modifiers,
+        smoothing: SmoothedScrollingTransformer? = nil,
         keySimulator: KeySimulating? = nil,
         scrollGesture: ScrollGestureOwnership = .init(),
         glideHandoff: GlideModifierHandoff? = nil,
@@ -47,6 +51,7 @@ class ModifierActionsTransformer {
         zoomShortcut: @escaping (Bool) -> KeyEquivalentResolver.Shortcut? = defaultZoomShortcut
     ) {
         self.modifiers = modifiers
+        self.smoothing = smoothing
         self.keySimulator = keySimulator ?? Self.defaultKeySimulator
         self.glideHandoff = glideHandoff
         // Zoom is an incremental control like volume: it steps with the
@@ -81,12 +86,45 @@ extension ModifierActionsTransformer: EventTransformer {
         }
 
         guard event.type == .scrollWheel else {
+            if event.type == .flagsChanged {
+                wheelRemainders.removeAll()
+            }
             return event
         }
 
         // A speed factor only ever applies to the event that set it.
         glideHandoff?.reset()
 
+        let flags = event.flags
+        var slowdown = 1.0
+        guard let input = applyModifiers(event, in: context, slowdown: &slowdown) else {
+            return nil
+        }
+        // Glide takes its own axes' share of a slowdown and glides that much less per
+        // click (see `GlideModifierHandoff`); only the other axes are slowed below.
+        let glidedAxes: Set<ScrollInput.Axis> = slowdown < 1
+            ? glideHandoff?.recordSlowdown(slowdown, for: ScrollWheelEventView(input)) ?? []
+            : []
+        // Smoothing can consume fractional lines directly. Only round the remaining wheel output.
+        var output = input
+        if let smoothing {
+            guard let remaining = smoothing.transform(input, in: context, scale: slowdown) else {
+                return nil
+            }
+            output = remaining
+        }
+        if slowdown < 1 {
+            return slowWheel(output, factor: slowdown, flags: flags, leaving: glidedAxes)
+        }
+        wheelRemainders.removeAll()
+        return output
+    }
+
+    private func applyModifiers(
+        _ event: CGEvent,
+        in context: EventTransformerContext,
+        slowdown: inout Double
+    ) -> CGEvent? {
         let scrollWheelEventView = ScrollWheelEventView(event)
         let axis = scrollWheelEventView.modifierAxis
         if let activePinchAxis {
@@ -123,6 +161,18 @@ extension ModifierActionsTransformer: EventTransformer {
         ]
         var event = event
         for case let (flag, action) in actions where event.flags.contains(flag) {
+            if case let .changeSpeed(scale)? = action, scale > 0, scale < 1,
+               !scrollWheelEventView.continuous, phase == nil, scrollWheelEventView.momentumPhase == .none {
+                slowdown *= scale.asTruncatedDouble
+                event.flags.remove(flag)
+                continue
+            }
+            // Zoom consumes the event before smoothing or whole-line delivery can apply the factor.
+            if slowdown < 1, action == .zoom || action == .zoomReversed ||
+                action == .pinchZoom || action == .pinchZoomReversed {
+                scrollWheelEventView.scale(factor: slowdown)
+                slowdown = 1
+            }
             if let action, action != .auto {
                 guard let handledEvent = handleModifierKeyAction(
                     for: event, action: action, routingAxis: axis, in: context
@@ -135,6 +185,66 @@ extension ModifierActionsTransformer: EventTransformer {
         }
         glideHandoff?.applyToAxesWithoutGlide(of: ScrollWheelEventView(event))
         return event
+    }
+
+    /// Each column of ScrollWheelEventView.matrixValue contains lines, fixed-point lines,
+    /// points and HID movement. Their ratios can change from tick to tick after speed adjustment.
+    private struct WheelRemainder {
+        let flags: CGEventFlags
+        let direction: FloatingPointSign
+        var pending = SIMD4<Double>.zero
+
+        mutating func consume(_ tick: SIMD4<Double>) -> SIMD4<Double> {
+            pending += tick
+            let lines = floor(abs(pending.x) + 1e-9)
+            guard lines >= 1 else {
+                return .zero
+            }
+
+            // Only the last tick can straddle the whole-line boundary. Keep its unused
+            // share and carry rounding error at the precision of the Core Graphics fields.
+            let remainder = max(0, abs(pending.x) - lines)
+            var output = pending - tick * (remainder / abs(tick.x))
+            output.x = direction == .minus ? -lines : lines
+            output.y = (output.y * 65_536).rounded() / 65_536
+            output.z = output.z.rounded()
+            pending -= output
+            return output
+        }
+    }
+
+    /// `glidedAxes` are left untouched: Glide counts their notch and applies the factor itself.
+    private func slowWheel(
+        _ event: CGEvent,
+        factor: Double,
+        flags: CGEventFlags,
+        leaving glidedAxes: Set<ScrollInput.Axis> = []
+    ) -> CGEvent? {
+        let view = ScrollWheelEventView(event)
+        func scale(_ input: SIMD4<Double>, axis: ScrollInput.Axis) -> SIMD4<Double> {
+            guard !glidedAxes.contains(axis) else {
+                return input
+            }
+            let tick = input * factor
+            guard tick.x != 0 else {
+                return tick
+            }
+            var state = WheelRemainder(flags: flags, direction: tick.x.sign)
+            if let previous = wheelRemainders[axis], previous.flags == flags, previous.direction == tick.x.sign {
+                state = previous
+            }
+            let output = state.consume(tick)
+            wheelRemainders[axis] = state
+            return output
+        }
+
+        let input = view.matrixValue
+        let x = scale(input[0], axis: .horizontal)
+        let y = scale(input[1], axis: .vertical)
+        (view.deltaX, view.deltaXFixedPt, view.deltaXPt, view.ioHidScrollX) = (Int64(x.x), x.y, x.z, x.w)
+        (view.deltaY, view.deltaYFixedPt, view.deltaYPt, view.ioHidScrollY) = (Int64(y.x), y.y, y.z, y.w)
+        return view.deltaX == 0 && view.deltaY == 0 && view.deltaXPt == 0 && view.deltaYPt == 0 &&
+            view.deltaXFixedPt == 0 && view.deltaYFixedPt == 0 ? nil : event
     }
 
     private func handleModifierKeyAction(
@@ -261,6 +371,8 @@ extension ModifierActionsTransformer: EventTransformer {
 
 extension ModifierActionsTransformer: Deactivatable {
     func deactivate() {
+        smoothing?.deactivate()
+        wheelRemainders.removeAll()
         // A reused route must not resume an earlier gesture's zoom progress.
         // Gesture ownership is shared and stays with the momentum tail.
         zoomSteps.discardMovement()

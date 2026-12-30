@@ -489,6 +489,27 @@ final class GlideModifierHandoff {
         return true
     }
 
+    /// Records a slowdown (a "change speed" factor below 1, which
+    /// `ModifierActionsTransformer` applies after every other modifier action)
+    /// for the axes of a notched wheel event that Glide takes over, and returns
+    /// them; the caller slows only the other axes.
+    func recordSlowdown(_ factor: Double, for view: ScrollWheelEventView) -> Set<ScrollInput.Axis> {
+        guard GlideScrollingTransformer.isNotchedWheel(view) else {
+            return []
+        }
+        var axes: Set<ScrollInput.Axis> = []
+        if glidesHorizontal, view.deltaXSignum != 0 {
+            axes.insert(.horizontal)
+        }
+        if glidesVertical, view.deltaYSignum != 0 {
+            axes.insert(.vertical)
+        }
+        if !axes.isEmpty {
+            self.factor *= factor
+        }
+        return axes
+    }
+
     /// Notes that a modifier swapped vertical and horizontal.
     func noteAxesSwapped() {
         swapsAxes.toggle()

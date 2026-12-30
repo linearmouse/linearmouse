@@ -41751,6 +41751,40 @@
         }
       }
     },
+    "Long press duration" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Long press duration"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thời gian nhấn giữ"
+          }
+        }
+      }
+    },
+    "Long Press Settings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Long Press Settings"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cài đặt nhấn giữ"
+          }
+        }
+      }
+    },
     "Long press:" : {
       "localizations" : {
         "af" : {

@@ -577,6 +577,20 @@ final class GlideChangeSpeedTests: XCTestCase {
         XCTAssertEqual(result.exactY, 1.2, accuracy: 0.01)
     }
 
+    func testSlowdownOnAnAxisWithoutGlideStillAddsUpWholeLines() throws {
+        // Glide is vertical only. A 0.5× sideways click keeps the regular
+        // behaviour for that axis: two half clicks make one whole line.
+        let click = { try self.lineEvent(vertical: 0, horizontal: 1, flags: .maskAlternate) }
+        let result = try run(
+            [click(), click()],
+            modifiers: .init(option: .changeSpeed(scale: 0.5))
+        )
+        XCTAssertEqual(result.passed.count, 1)
+        let passed = try XCTUnwrap(result.passed.first)
+        XCTAssertEqual(ScrollWheelEventView(passed).deltaX, 1)
+        XCTAssertEqual(result.x, 0)
+    }
+
     func testPendingSpeedIsAppliedBeforeAnActionThatConsumesTheEvent() throws {
         // Pinch zoom and similar actions read the event and never reach Glide,
         // so a speed recorded for Glide is applied to the event first.
