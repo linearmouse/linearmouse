@@ -134,6 +134,11 @@
           "description": "Legacy gesture configuration, migrated to button mappings on startup. Use mappings with swipe outcomes for new configurations.",
           "title": "Gesture button (deprecated)"
         },
+        "longPress": {
+          "$ref": "#/definitions/Scheme.Buttons.LongPress",
+          "description": "Recognition settings shared by all long presses in this scheme, including Auto Scroll activation.",
+          "title": "Long-press settings"
+        },
         "mappings": {
           "description": "Assign actions to buttons, chords, long presses, swipes, and wheel gestures.",
           "items": {
@@ -456,6 +461,20 @@
       "required": [
         "button"
       ],
+      "type": "object"
+    },
+    "Scheme.Buttons.LongPress": {
+      "additionalProperties": false,
+      "properties": {
+        "duration": {
+          "default": 500,
+          "description": "How long a button must be held, in milliseconds, to recognize a long press. Values outside the range are clamped.",
+          "maximum": 1000,
+          "minimum": 100,
+          "title": "Long-press duration",
+          "type": "number"
+        }
+      },
       "type": "object"
     },
     "Scheme.Buttons.Mapping": {

@@ -31,6 +31,7 @@ final class AutoScrollTransformer {
     private let modes: [Scheme.Buttons.AutoScroll.Mode]
     private let toggleActivation: Scheme.Buttons.AutoScroll.ToggleActivation
     private let reverse: Bool
+    private let longPressDuration: TimeInterval
     private let scheduleLongPressTimer: LongPressTimerScheduler
     private let activationHitProvider: ActivationHitProvider?
     private let scrollTargetResolver: ScrollTargetResolver?
@@ -124,6 +125,7 @@ final class AutoScrollTransformer {
         modes: [Scheme.Buttons.AutoScroll.Mode],
         toggleActivation: Scheme.Buttons.AutoScroll.ToggleActivation = .shortPress,
         reverse: Bool = false,
+        longPressDuration: TimeInterval = ButtonMappingPolicy.default.longPressDuration,
         longPressTimerScheduler: @escaping LongPressTimerScheduler = AutoScrollTransformer
             .scheduleEventThreadLongPressTimer,
         activationHitProvider: ActivationHitProvider? = nil,
@@ -134,6 +136,7 @@ final class AutoScrollTransformer {
         self.modes = modes
         self.toggleActivation = toggleActivation
         self.reverse = reverse
+        self.longPressDuration = longPressDuration
         scheduleLongPressTimer = longPressTimerScheduler
         self.activationHitProvider = activationHitProvider
         self.scrollTargetResolver = scrollTargetResolver
@@ -483,7 +486,7 @@ extension AutoScrollTransformer: EventTransformer {
         longPressTimerGeneration &+= 1
         let generation = longPressTimerGeneration
         longPressTimerCancellation = scheduleLongPressTimer(
-            ButtonMappingPolicy.default.longPressDuration
+            longPressDuration
         ) { [weak self] in
             self?.longPressThresholdReached(generation: generation)
         }
@@ -930,11 +933,13 @@ extension AutoScrollTransformer {
         trigger: Scheme.Buttons.Mapping,
         modes: [Scheme.Buttons.AutoScroll.Mode],
         toggleActivation: Scheme.Buttons.AutoScroll.ToggleActivation,
-        reverse: Bool
+        reverse: Bool,
+        longPressDuration: TimeInterval
     ) -> Bool {
         self.trigger == trigger &&
             self.modes == modes &&
             self.toggleActivation == toggleActivation &&
-            self.reverse == reverse
+            self.reverse == reverse &&
+            self.longPressDuration == longPressDuration
     }
 }
