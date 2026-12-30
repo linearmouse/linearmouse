@@ -27,12 +27,23 @@ struct ElecomTrackballHandler: InputReportHandler {
         let productID: Int
     }
 
-    private static let supportedProducts: Set<Product> = [
-        .init(vendorID: 0x056E, productID: 0x010C), // ELECOM HUGE TrackBall
-        .init(vendorID: 0x056E, productID: 0x011C), // ELECOM HUGE Trackball (Wireless)
-        .init(vendorID: 0x056E, productID: 0x01AA), // ELECOM HUGE PLUS (Wired)
-        .init(vendorID: 0x056E, productID: 0x01AB), // ELECOM HUGE PLUS (Wireless)
-        .init(vendorID: 0x056E, productID: 0x01AC) // ELECOM HUGE PLUS (Bluetooth)
+    /// The report ID that carries mouse input. It depends on the connection type, and the same
+    /// ID can carry unrelated data on other connections, so each handler reads only one.
+    enum MouseReportID: UInt8 {
+        case usb = 0x01
+        case bluetooth = 0x03
+    }
+
+    private static let supportedProducts: [MouseReportID: Set<Product>] = [
+        .usb: [
+            .init(vendorID: 0x056E, productID: 0x010C), // ELECOM HUGE TrackBall
+            .init(vendorID: 0x056E, productID: 0x011C), // ELECOM HUGE Trackball (Wireless)
+            .init(vendorID: 0x056E, productID: 0x01AA), // ELECOM HUGE PLUS (Wired)
+            .init(vendorID: 0x056E, productID: 0x01AB) // ELECOM HUGE PLUS (Wireless)
+        ],
+        .bluetooth: [
+            .init(vendorID: 0x056E, productID: 0x01AC) // ELECOM HUGE PLUS (Bluetooth)
+        ]
     ]
 
     /// Report format: | Bits 0-4 (HID Button usages 1-5) | Undeclared masks (3 bits) |
@@ -45,14 +56,19 @@ struct ElecomTrackballHandler: InputReportHandler {
     /// the buttons macOS recognizes.
     private static let fnButtonBits = 5 ... 7
 
+    private let mouseReportID: MouseReportID
     private let emit: MouseButtonEmitter
 
-    init(emit: @escaping MouseButtonEmitter = SyntheticMouseButtonEventEmitter.postHIDButton) {
+    init(
+        mouseReportID: MouseReportID = .usb,
+        emit: @escaping MouseButtonEmitter = SyntheticMouseButtonEventEmitter.postHIDButton
+    ) {
+        self.mouseReportID = mouseReportID
         self.emit = emit
     }
 
     func matches(vendorID: Int, productID: Int) -> Bool {
-        Self.supportedProducts.contains(.init(vendorID: vendorID, productID: productID))
+        Self.supportedProducts[mouseReportID]?.contains(.init(vendorID: vendorID, productID: productID)) ?? false
     }
 
     func alwaysNeedsReportObservation() -> Bool {
@@ -65,8 +81,8 @@ struct ElecomTrackballHandler: InputReportHandler {
         defer { next(context) }
 
         // Byte 0 is the report ID, byte 1 holds the button states.
-        // Mouse input uses report ID 0x01, or 0x03 on HUGE PLUS over Bluetooth.
-        guard context.report.count >= 2, [0x01, 0x03].contains(context.report[0]) else {
+        // Other report IDs don't hold button states and must not affect held buttons.
+        guard context.report.count >= 2, context.report[0] == mouseReportID.rawValue else {
             return
         }
 

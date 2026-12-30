@@ -325,9 +325,19 @@ final class InputReportHandlerTests: XCTestCase {
     }
 
     func testElecomHandlerMatchesHugePlusBluetooth01AC() {
-        let handler = ElecomTrackballHandler()
+        let handler = ElecomTrackballHandler(mouseReportID: .bluetooth)
 
         XCTAssertTrue(handler.matches(vendorID: 0x056E, productID: 0x01AC))
+    }
+
+    func testElecomHandlersDoNotMatchProductsUsingOtherReportID() {
+        let usbHandler = ElecomTrackballHandler(mouseReportID: .usb)
+        let bluetoothHandler = ElecomTrackballHandler(mouseReportID: .bluetooth)
+
+        XCTAssertFalse(usbHandler.matches(vendorID: 0x056E, productID: 0x01AC))
+        for productID in [0x010C, 0x011C, 0x01AA, 0x01AB] {
+            XCTAssertFalse(bluetoothHandler.matches(vendorID: 0x056E, productID: productID))
+        }
     }
 
     func testElecomHandlerDoesNotMatchOtherDevice() {
@@ -392,7 +402,7 @@ final class InputReportHandlerTests: XCTestCase {
     func testElecomHandlerDetectsFnButtonsInBluetoothReport() {
         for (mask, button) in [(UInt8(0x20), 5), (UInt8(0x40), 6), (UInt8(0x80), 7)] {
             let recorder = EmissionRecorder()
-            let handler = ElecomTrackballHandler(emit: recorder.emit)
+            let handler = ElecomTrackballHandler(mouseReportID: .bluetooth, emit: recorder.emit)
             let report = Data([0x03, mask, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00])
             let context = InputReportContext(report: report, lastButtonStates: 0x00)
 
@@ -401,6 +411,35 @@ final class InputReportHandlerTests: XCTestCase {
             XCTAssertEqual(recorder.events.map(\.button), [button])
             XCTAssertEqual(recorder.events.map(\.down), [true])
             XCTAssertEqual(context.lastButtonStates, mask)
+        }
+    }
+
+    func testElecomHandlerEmitsReleaseInBluetoothReport() {
+        let recorder = EmissionRecorder()
+        let handler = ElecomTrackballHandler(mouseReportID: .bluetooth, emit: recorder.emit)
+        let context = InputReportContext(report: Data([0x03, 0x00]), lastButtonStates: 0x20)
+
+        handler.handleReport(context) { _ in }
+
+        XCTAssertEqual(recorder.events.map(\.button), [5])
+        XCTAssertEqual(recorder.events.map(\.down), [false])
+        XCTAssertEqual(context.lastButtonStates, 0x00)
+    }
+
+    /// A report with another ID must not release a held button.
+    func testElecomHandlerIgnoresMismatchedReportIDWhileButtonIsHeld() {
+        for (mouseReportID, otherReportID) in [
+            (ElecomTrackballHandler.MouseReportID.usb, UInt8(0x03)),
+            (.bluetooth, UInt8(0x01))
+        ] {
+            let recorder = EmissionRecorder()
+            let handler = ElecomTrackballHandler(mouseReportID: mouseReportID, emit: recorder.emit)
+            let context = InputReportContext(report: Data([otherReportID, 0x00]), lastButtonStates: 0x20)
+
+            handler.handleReport(context) { _ in }
+
+            XCTAssertTrue(recorder.events.isEmpty)
+            XCTAssertEqual(context.lastButtonStates, 0x20)
         }
     }
 

@@ -92,7 +92,8 @@ enum InputReportHandlerRegistry {
     static let handlers: [InputReportHandler] = [
         GenericSideButtonHandler(),
         KensingtonSlimbladeHandler(),
-        ElecomTrackballHandler()
+        ElecomTrackballHandler(mouseReportID: .usb),
+        ElecomTrackballHandler(mouseReportID: .bluetooth)
     ]
 
     static func handlers(for vendorID: Int, productID: Int) -> [InputReportHandler] {
