@@ -125,6 +125,7 @@ extension LogitechControlIdentity {
 extension CGEvent {
     static let linearMouseSyntheticEventUserData: Int64 = 0x534D_4F4F_5448
     private static let hidButtonEventUserData: Int64 = 0x4849_4442_544E
+    private static let highResolutionScrollEventUserData: Int64 = 0x4849_5343_524C
     private static let gestureCleanupReleaseUserData: Int64 = 0x4745_5354_5552
 
     var isLinearMouseSyntheticEvent: Bool {
@@ -148,6 +149,21 @@ extension CGEvent {
         }
         set {
             setIntegerValueField(.eventSourceUserData, value: newValue ? Self.hidButtonEventUserData : 0)
+        }
+    }
+
+    /// Physical side wheel movement reconstructed from HID++ reports. It still needs
+    /// every scroll setting applied, so it does not count as a synthetic event. Its
+    /// fixed-point delta holds the movement in (fractional) wheel steps.
+    var isLinearMouseHighResolutionScrollEvent: Bool {
+        get {
+            getIntegerValueField(.eventSourceUserData) == Self.highResolutionScrollEventUserData
+        }
+        set {
+            setIntegerValueField(
+                .eventSourceUserData,
+                value: newValue ? Self.highResolutionScrollEventUserData : 0
+            )
         }
     }
 

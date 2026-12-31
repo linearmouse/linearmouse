@@ -479,6 +479,12 @@ declare namespace Scheme {
      * @description Enable finer vertical wheel steps on supported Logitech HID++ mice.
      */
     highResolutionWheel?: boolean;
+
+    /**
+     * @title High resolution horizontal wheel
+     * @description Enable finer horizontal wheel steps on Logitech HID++ mice with a supported side wheel.
+     */
+    highResolutionHorizontalWheel?: boolean;
   };
 
   type Buttons = {

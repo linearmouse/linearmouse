@@ -42,6 +42,7 @@ final class LogitechHighResolutionWheelNormalizer: EventTransformer {
     func transform(_ event: CGEvent, in context: EventTransformerContext) -> CGEvent? {
         guard event.type == .scrollWheel,
               !event.isLinearMouseSyntheticEvent,
+              !event.isLinearMouseHighResolutionScrollEvent,
               let multiplier = highResolutionWheelMultiplier(context),
               multiplier > 1 else {
             return event

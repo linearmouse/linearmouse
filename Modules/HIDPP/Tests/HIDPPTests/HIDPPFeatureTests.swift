@@ -166,4 +166,39 @@ final class HIDPPFeatureTests: XCTestCase {
         let report = try XCTUnwrap(device.reports.last)
         XCTAssertEqual([UInt8](report)[4], 0x06)
     }
+
+    func testDivertsThumbWheelWithoutChangingItsDirection() throws {
+        let device = MockHIDPPDevice()
+        device.responseProvider = { report in
+            switch [UInt8](report)[3] {
+            case 0x08:
+                return Data([0x11, 0xFF, 0x12, 0x08, 0x00, 0x12, 0x00, 0x78, 0x01, 0x00])
+            case 0x18:
+                return Data([0x11, 0xFF, 0x12, 0x18, 0x00, 0x03, 0x00])
+            case 0x28:
+                return Data([0x11, 0xFF, 0x12, 0x28, 0x01, 0x01, 0x00])
+            default:
+                return nil
+            }
+        }
+        let transport = try XCTUnwrap(HIDPPTransport(device: device, deviceIndex: nil))
+        let wheel = ThumbWheel(transport: transport, featureIndex: 0x12)
+
+        XCTAssertEqual(
+            wheel.info(),
+            .init(nativeResolution: 18, divertedResolution: 120, positiveRotationScrollsRight: true)
+        )
+        XCTAssertTrue(wheel.setDiverted(true))
+        let report = try [UInt8](XCTUnwrap(device.reports.last))
+        XCTAssertEqual(Array(report[4 ... 5]), [0x01, 0x01])
+    }
+
+    func testReadsSignedThumbWheelRotation() throws {
+        let transport = try XCTUnwrap(HIDPPTransport(device: MockHIDPPDevice(), deviceIndex: nil))
+        let wheel = ThumbWheel(transport: transport, featureIndex: 0x12)
+
+        XCTAssertEqual(wheel.rotation(from: [0x11, 0xFF, 0x12, 0x00, 0xFF, 0xFD, 0x00], deviceIndices: [0xFF]), -3)
+        XCTAssertNil(wheel.rotation(from: [0x11, 0xFF, 0x12, 0x18, 0x00, 0x03, 0x00], deviceIndices: [0xFF]))
+        XCTAssertNil(wheel.rotation(from: [0x11, 0x01, 0x12, 0x00, 0x00, 0x03, 0x00], deviceIndices: [0xFF]))
+    }
 }

@@ -15,6 +15,7 @@ class LinearScrollingHorizontalTransformer: EventTransformer {
     private let highResolutionWheelMultiplier: (EventTransformerContext) -> Int?
     private let now: () -> TimeInterval
     private var highResolutionWheelCounter = LogitechHighResolutionWheelScrollCounter()
+    private var pointDeltas = SmoothedScrollPointDeltaAccumulator()
 
     init(
         distance: Scheme.Scrolling.Distance,
@@ -70,7 +71,10 @@ class LinearScrollingHorizontalTransformer: EventTransformer {
             let pixelValue = highResolutionPixelUnits(from: view, in: context) * value.asTruncatedDouble
 
             view.continuous = true
-            view.deltaXPt = pixelValue
+            // Fine movements lose too much when each one is truncated to whole points.
+            view.deltaXPt = event.isLinearMouseHighResolutionScrollEvent
+                ? pointDeltas.horizontalPointDelta(for: pixelValue)
+                : pixelValue
             view.deltaXFixedPt = pixelValue
             view.deltaYPt = 0
             view.deltaYFixedPt = 0
@@ -88,8 +92,13 @@ class LinearScrollingHorizontalTransformer: EventTransformer {
         return event
     }
 
+    private func multiplier(for view: ScrollWheelEventView, in context: EventTransformerContext) -> Int? {
+        // These events carry fractional steps; any fine enough unit counts them.
+        view.event.isLinearMouseHighResolutionScrollEvent ? 120 : highResolutionWheelMultiplier(context)
+    }
+
     private func lowResolutionUnits(from view: ScrollWheelEventView, in context: EventTransformerContext) -> Int? {
-        guard let multiplier = highResolutionWheelMultiplier(context),
+        guard let multiplier = multiplier(for: view, in: context),
               multiplier > 1 else {
             return Int(view.deltaXSignum)
         }
@@ -109,7 +118,7 @@ class LinearScrollingHorizontalTransformer: EventTransformer {
         from view: ScrollWheelEventView,
         in context: EventTransformerContext
     ) -> Double {
-        guard let multiplier = highResolutionWheelMultiplier(context),
+        guard let multiplier = multiplier(for: view, in: context),
               multiplier > 1 else {
             return Double(view.deltaXSignum)
         }

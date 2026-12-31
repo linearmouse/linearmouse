@@ -79451,6 +79451,16 @@
         }
       }
     },
+    "Use finer horizontal wheel steps on supported Logitech mice." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Używaj dokładniejszych poziomych kroków kółka w obsługiwanych myszach Logitech."
+          }
+        }
+      }
+    },
     "Use finer vertical wheel steps on supported Logitech mice." : {
       "localizations" : {
         "af" : {

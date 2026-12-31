@@ -285,7 +285,8 @@ class EventTransformerManager {
         let effectiveSelection = selection.mergingDevice(from: activeInteraction?.1.selection)
         let mouseButtonTransition = mouseButtonTransition(for: cgEvent)
 
-        if sourcePid != nil, bypassEventsFromOtherApplications, !cgEvent.isLinearMouseSyntheticEvent {
+        if sourcePid != nil, bypassEventsFromOtherApplications, !cgEvent.isLinearMouseSyntheticEvent,
+           !cgEvent.isLinearMouseHighResolutionScrollEvent {
             if let (_, interaction) = activeInteraction,
                interactionOwnsContinuation(cgEvent, interaction: interaction) {
                 // The owner must still receive its release even when the event

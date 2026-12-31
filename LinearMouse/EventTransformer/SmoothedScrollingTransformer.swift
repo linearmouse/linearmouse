@@ -197,6 +197,10 @@ final class SmoothedScrollingTransformer: EventTransformer, Deactivatable {
     }
 
     private func deltaXInPixels(from view: ScrollWheelEventView, in context: EventTransformerContext) -> Double {
+        if view.event.isLinearMouseHighResolutionScrollEvent {
+            return view.deltaXFixedPt * SmoothedScrollEventDelivery.inputLineStepInPoints
+        }
+
         guard let multiplier = highResolutionWheelMultiplier(context),
               multiplier > 1,
               !view.continuous else {
