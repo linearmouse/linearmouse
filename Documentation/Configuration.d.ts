@@ -489,6 +489,12 @@ declare namespace Scheme {
     mappings?: Buttons.Mapping[];
 
     /**
+     * @title Long-press settings
+     * @description Recognition settings shared by all long presses in this scheme, including Auto Scroll activation.
+     */
+    longPress?: Buttons.LongPress;
+
+    /**
      * @title Swipe settings
      * @description Recognition settings shared by all swipe mappings in this scheme.
      */
@@ -529,6 +535,17 @@ declare namespace Scheme {
   };
 
   namespace Buttons {
+    type LongPress = {
+      /**
+       * @title Long-press duration
+       * @description How long a button must be held, in milliseconds, to recognize a long press. Values outside the range are clamped.
+       * @default 500
+       * @minimum 100
+       * @maximum 1000
+       */
+      duration?: number;
+    };
+
     type Swipe = {
       /**
        * @title Swipe trigger distance

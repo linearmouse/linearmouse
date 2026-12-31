@@ -31,6 +31,19 @@ extension ButtonsSettingsState {
         return mapping
     }
 
+    var longPressDuration: Double {
+        get { mergedScheme.buttons.longPress.effectiveDuration }
+        set { scheme.buttons.longPress.duration = newValue }
+    }
+
+    var hasLongPressSettingsOverride: Bool {
+        scheme.buttons.$longPress != nil
+    }
+
+    func resetLongPressSettings() {
+        scheme.buttons.$longPress = nil
+    }
+
     var swipeThreshold: Double {
         get { mergedScheme.buttons.swipe.effectiveThreshold }
         set { scheme.buttons.swipe.threshold = newValue }

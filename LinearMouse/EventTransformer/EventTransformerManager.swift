@@ -35,8 +35,9 @@ class EventTransformerManager {
         var modes: [Scheme.Buttons.AutoScroll.Mode]
         var toggleActivation: Scheme.Buttons.AutoScroll.ToggleActivation
         var reverse: Bool
+        var longPressDuration: TimeInterval
 
-        init?(_ autoScroll: Scheme.Buttons.AutoScroll?) {
+        init?(_ autoScroll: Scheme.Buttons.AutoScroll?, longPress: Scheme.Buttons.LongPress) {
             guard let autoScroll,
                   autoScroll.enabled ?? false,
                   let trigger = autoScroll.trigger,
@@ -48,6 +49,7 @@ class EventTransformerManager {
             modes = autoScroll.normalizedModes
             toggleActivation = autoScroll.normalizedToggleActivation
             reverse = autoScroll.reverse ?? false
+            longPressDuration = longPress.effectiveTimeInterval
         }
     }
 
@@ -909,7 +911,10 @@ class EventTransformerManager {
         } else {
             nil
         }
-        let autoScrollConfiguration = AutoScrollConfiguration(scheme.buttons.$autoScroll)
+        let autoScrollConfiguration = AutoScrollConfiguration(
+            scheme.buttons.$autoScroll,
+            longPress: scheme.buttons.longPress
+        )
         let autoScrollTransformer = autoScrollTransformer(for: autoScrollConfiguration)
 
         if scheme.buttons.switchPrimaryButtonAndSecondaryButtons == true {
@@ -945,7 +950,7 @@ class EventTransformerManager {
             eventTransformer.append(ButtonMappingTransformer(
                 mappings: buttonMappings,
                 universalBackForward: scheme.buttons.universalBackForward,
-                policy: .configured(by: scheme.buttons.swipe),
+                policy: .configured(by: scheme.buttons.swipe, longPress: scheme.buttons.longPress),
                 scrollRecognizer: scrollRecognizer,
                 gestureTransformer: gestureTransformer,
                 warpPointer: warpPointer,
@@ -974,24 +979,25 @@ class EventTransformerManager {
         // modifier actions or smoothing can consume or reshape it.
         eventTransformer.append(ButtonMappingScrollRecordingTransformer())
 
-        if let modifiers = scheme.scrolling.$modifiers,
-           hasSmoothedScrolling {
-            // Zoom counts high-resolution detents itself only when the vertical
-            // wheel was left unnormalized; normalized events are already per detent.
-            let readsHighResolutionUnits = highResolutionWheelNormalizerMode(
-                distance: scheme.scrolling.distance.vertical,
-                smoothed: smoothed.vertical
-            ) == .passthrough
-            eventTransformer.append(ModifierActionsTransformer(
-                modifiers: modifiers,
-                scrollGesture: scrollGesture
-            ) { readsHighResolutionUnits ? $0.device?.highResolutionWheelNormalizationMultiplier : nil })
-        }
-
         if hasSmoothedScrolling {
-            eventTransformer.append(SmoothedScrollingTransformer(
+            let smoothing = SmoothedScrollingTransformer(
                 smoothed: smoothed
-            ) { [postEvent] in postEvent($0, .cgSessionEventTap) })
+            ) { [postEvent] in postEvent($0, .cgSessionEventTap) }
+            if let modifiers = scheme.scrolling.$modifiers {
+                // Zoom counts high-resolution detents itself only when the vertical
+                // wheel was left unnormalized; normalized events are already per detent.
+                let readsHighResolutionUnits = highResolutionWheelNormalizerMode(
+                    distance: scheme.scrolling.distance.vertical,
+                    smoothed: smoothed.vertical
+                ) == .passthrough
+                eventTransformer.append(ModifierActionsTransformer(
+                    modifiers: modifiers,
+                    smoothing: smoothing,
+                    scrollGesture: scrollGesture
+                ) { readsHighResolutionUnits ? $0.device?.highResolutionWheelNormalizationMultiplier : nil })
+            } else {
+                eventTransformer.append(smoothing)
+            }
         }
 
         if let distance = scheme.scrolling.distance.horizontal {
@@ -1149,7 +1155,8 @@ class EventTransformerManager {
             trigger: configuration.trigger,
             modes: configuration.modes,
             toggleActivation: configuration.toggleActivation,
-            reverse: configuration.reverse
+            reverse: configuration.reverse,
+            longPressDuration: configuration.longPressDuration
         )
     }
 
@@ -1175,6 +1182,7 @@ class EventTransformerManager {
             modes: configuration.modes,
             toggleActivation: configuration.toggleActivation,
             reverse: configuration.reverse,
+            longPressDuration: configuration.longPressDuration,
             scrollTargetResolver: AutoScrollScrollTarget.resolve
         ) { [postEvent] in postEvent($0, .cgSessionEventTap) }
         transformer.onPointerMotionRequirementChanged = { [weak self] in
