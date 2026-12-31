@@ -44,6 +44,38 @@ final class PointerTests: XCTestCase {
 
         XCTAssertEqual(json["redirectsToScroll"] as? Bool, true)
         XCTAssertNil(json["redirectsToScrollTrigger"])
+        XCTAssertNil(json["redirectsToScrollTriggerMode"])
+    }
+
+    func testRedirectsToScrollTriggerModeRoundTrips() throws {
+        for mode in Scheme.Pointer.RedirectsToScrollTriggerMode.allCases {
+            var pointer = Scheme.Pointer()
+            pointer.redirectsToScroll = true
+            pointer.redirectsToScrollTrigger = .init(input: .button(.mouse(3)))
+            pointer.redirectsToScrollTriggerMode = mode
+
+            let data = try JSONEncoder().encode(pointer)
+            let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+            XCTAssertEqual(json["redirectsToScrollTriggerMode"] as? String, mode.rawValue)
+            XCTAssertEqual(try JSONDecoder().decode(Scheme.Pointer.self, from: data), pointer)
+        }
+    }
+
+    func testMergeRedirectsToScrollTriggerMode() throws {
+        var pointer = Scheme.Pointer()
+        pointer.redirectsToScroll = true
+        pointer.redirectsToScrollTrigger = .init(input: .button(.mouse(3)))
+        pointer.redirectsToScrollTriggerMode = .toggle
+
+        Scheme.Pointer().merge(into: &pointer)
+        XCTAssertEqual(pointer.redirectsToScrollTriggerMode, .toggle)
+
+        var override = Scheme.Pointer()
+        override.redirectsToScrollTriggerMode = .sticky
+        override.merge(into: &pointer)
+
+        XCTAssertTrue(try XCTUnwrap(pointer.redirectsToScroll))
+        XCTAssertEqual(pointer.redirectsToScrollTriggerMode, .sticky)
     }
 
     func testMappingTriggerIsTheSharedTrigger() throws {

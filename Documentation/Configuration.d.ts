@@ -454,9 +454,16 @@ declare namespace Scheme {
 
     /**
      * @title Redirects to scroll trigger
-     * @description If set, pointer movements are redirected to scroll events only while this trigger is held. A quick click without moving the pointer is sent as a normal click; otherwise the trigger press is not sent to applications. Requires redirectsToScroll to be true.
+     * @description If set, pointer movements are redirected to scroll events using this trigger according to redirectsToScrollTriggerMode (holding by default). In hold mode, a quick click without moving the pointer is sent as a normal click; otherwise the trigger press is not sent to applications. Requires redirectsToScroll to be true.
      */
     redirectsToScrollTrigger?: Pointer.RedirectsToScrollTrigger;
+
+    /**
+     * @title Redirects to scroll trigger mode
+     * @description How redirectsToScrollTrigger controls scroll redirection: "hold" converts only while held, "toggle" switches converting on and off with each press, and "sticky" toggles on click and switches temporarily while held.
+     * @default "hold"
+     */
+    redirectsToScrollTriggerMode?: Pointer.RedirectsToScrollTriggerMode;
   };
 
   namespace Pointer {
@@ -471,6 +478,8 @@ declare namespace Scheme {
        */
       modifiers?: Buttons.Mapping.Modifier[];
     };
+
+    type RedirectsToScrollTriggerMode = "hold" | "toggle" | "sticky";
   }
 
   type Logitech = {
