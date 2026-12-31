@@ -10,6 +10,12 @@ import Foundation
 /// keeps its own function. Once the pointer moves past a small tolerance, or the
 /// button is held longer than a long press, the press is consumed: releasing it
 /// then never clicks, even if nothing was scrolled.
+///
+/// One instance is shared by every route with the same trigger, so holding the
+/// trigger on one device also redirects movement from another, such as a
+/// keyboard's mouse button with a trackball. The release is matched by button
+/// only: a button event without a sender is attributed to the last active
+/// device, which during the hold is usually the other device.
 final class PointerRedirectsToScrollTriggerTransformer {
     typealias Redirect = (CGEvent) -> Void
     typealias MonotonicClock = () -> UInt64
@@ -100,7 +106,7 @@ extension PointerRedirectsToScrollTriggerTransformer: EventTransformer {
         }
 
         if isMouseUp(event) {
-            return handleMouseUp(event, in: context)
+            return handleMouseUp(event)
         }
 
         switch event.type {
@@ -146,7 +152,7 @@ extension PointerRedirectsToScrollTriggerTransformer: EventTransformer {
         }
     }
 
-    private func handleMouseUp(_ event: CGEvent, in context: EventTransformerContext) -> CGEvent? {
+    private func handleMouseUp(_ event: CGEvent) -> CGEvent? {
         switch state {
         case .idle:
             return event
@@ -162,11 +168,12 @@ extension PointerRedirectsToScrollTriggerTransformer: EventTransformer {
                 return nil
             }
 
-            // Replay through the deferred sink so the press and release reach
-            // the remaining stages and the system in order.
+            // Replay both halves through the press's deferred sink so they reach
+            // the remaining stages and the system in order, on one route. The
+            // release can arrive through another device's route, whose later
+            // stages never saw the press.
             pending.press.sink(pending.press.event)
-            let releaseSink = context.deferredEventSink ?? fallbackEventSink
-            releaseSink(event.copy() ?? event)
+            pending.press.sink(event.copy() ?? event)
             return nil
 
         case let .redirecting(button):
