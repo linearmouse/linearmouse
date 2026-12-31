@@ -17,6 +17,7 @@ public enum HIDPPConstants {
 
 public enum HIDPPFeatureID: UInt16, Sendable {
     case root = 0x0000
+    case deviceInformation = 0x0003
     case deviceName = 0x0005
     case deviceFriendlyName = 0x0007
     case batteryStatus = 0x1000
@@ -26,6 +27,8 @@ public enum HIDPPFeatureID: UInt16, Sendable {
     case adcMeasurement = 0x1F20
     case hiresWheel = 0x2121
     case adjustableDPI = 0x2201
+    case reportRate = 0x8060
+    case onboardProfiles = 0x8100
 
     public var bytes: [UInt8] {
         [UInt8(rawValue >> 8), UInt8(rawValue & 0xFF)]

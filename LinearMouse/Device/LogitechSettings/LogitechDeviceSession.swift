@@ -233,6 +233,7 @@ final class LogitechDeviceSession {
         var adjustableDPI: FeatureAccess<AdjustableDPI>?
         var hiResWheel: FeatureAccess<HiResWheel>?
         var dpiCancellationSource = CancellationSource()
+        var compositeDPI: CancellationToken?
         var hiResWheelCancellationSource = CancellationSource()
         var sensorDPI: Int?
         var initialDPIState: InitialDPIState?
@@ -475,7 +476,13 @@ final class LogitechDeviceSession {
     }
 
     var isDPIApplyRunning: Bool {
-        dpiApplyCoordinator.isRunning
+        withState { state in
+            dpiApplyCoordinator.isRunning || Self.hasCompositeDPI(state)
+        }
+    }
+
+    private static func hasCompositeDPI(_ state: State) -> Bool {
+        state.compositeDPI == state.dpiCancellationSource.token && ordinaryHardwareIOIsAdmitted(state)
     }
 
     var isHiResWheelApplyRunning: Bool {
@@ -551,6 +558,54 @@ final class LogitechDeviceSession {
             operation: operation,
             onCancelled: onCancelled
         )
+    }
+
+    /// Reserve the slot atomically with the running-state check. Keep the reservation
+    /// through main-thread delivery, so an unrelated configuration reload cannot
+    /// reapply the old DPI between invalidation, readback and configuration commit.
+    /// An explicit new target, suspension or teardown still supersedes the token.
+    func runCompositeDPIOperation<Value>(
+        _ operation: @escaping (CancellationToken) throws -> Value,
+        completion: @escaping (Result<Value, Error>?) -> Void,
+        afterFailure: @escaping (Error) -> Void = { _ in }
+    ) {
+        let source = CancellationSource()
+        let previous = withState { state -> CancellationSource? in
+            guard Self.ordinaryHardwareIOIsAdmitted(state), !dpiApplyCoordinator.isRunning,
+                  !Self.hasCompositeDPI(state), !state.dpiRestoreRetryNeeded else {
+                return nil
+            }
+            let previous = state.dpiCancellationSource
+            state.dpiCancellationSource = source
+            state.compositeDPI = source.token
+            state.adjustableDPI = nil
+            return previous
+        }
+        guard let previous else {
+            DispatchQueue.main.async { completion(nil) }
+            return
+        }
+        previous.cancel()
+        let token = source.token
+        perform { [self] in
+            let result = allowsConfiguredDPIOperation(for: token) ? Result { try operation(token) } : nil
+            DispatchQueue.main.async { [self] in
+                // Never hide a failure (notably a failed rollback) behind late cancellation.
+                if case .success? = result, !allowsConfiguredDPIOperation(for: token) {
+                    completion(nil)
+                } else {
+                    completion(result)
+                }
+                withState { state in
+                    if state.compositeDPI == token { state.compositeDPI = nil }
+                }
+                // Only the current owner may attempt a device-bound DPI repair
+                // after release. A newer target or suspension cancels the token.
+                if case let .failure(error)? = result, allowsConfiguredDPIOperation(for: token) {
+                    afterFailure(error)
+                }
+            }
+        }
     }
 
     func startHiResWheelApply(
@@ -789,6 +844,29 @@ final class LogitechDeviceSession {
                 return
             }
             state.sensorDPI = dpi
+        }
+    }
+
+    /// A composite operation (e.g. polling rate plus DPI) uses its own transport.
+    /// Invalidate the old confirmation before writing and accept a readback only
+    /// for this operation's target, without replacing the original restore value.
+    func updateSensorDPI(_ dpi: Int?, for lease: TargetLease, managed: Bool) -> Bool {
+        withState { state in
+            guard Self.ordinaryHardwareIOIsAdmitted(state),
+                  Self.leaseIsCurrent(
+                      lease, token: state.dpiCancellationSource.token, route: state.discovery?.route
+                  ),
+                  managed == (state.initialDPIState != nil), !state.dpiRestoreRetryNeeded else {
+                return false
+            }
+            if let initial = state.initialDPIState {
+                guard Self.initialState(initial, matches: lease),
+                      Self.initialStateRelation(initial, to: state.discovery?.route) == .compatible else {
+                    return false
+                }
+            }
+            state.sensorDPI = dpi
+            return true
         }
     }
 

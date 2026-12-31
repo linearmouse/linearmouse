@@ -1,0 +1,875 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Add DPI" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить DPI"
+          }
+        }
+      }
+    },
+    "Apply" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Применить"
+          }
+        }
+      }
+    },
+    "Applying these settings requires temporary computer control. The mouse profile stays intact." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для этих значений потребуется временное управление с Mac. Встроенный профиль останется без изменений."
+          }
+        }
+      }
+    },
+    "Back" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назад"
+          }
+        }
+      }
+    },
+    "Battery" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заряд батареи"
+          }
+        }
+      }
+    },
+    "Buttons" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопки"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отмена"
+          }
+        }
+      }
+    },
+    "Presets changed or could not be read. Reload before saving." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Профили изменились или недоступны. Перед сохранением перезагрузи их."
+          }
+        }
+      }
+    },
+    "Cannot read the LinearMouse configuration." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось прочитать настройки LinearMouse."
+          }
+        }
+      }
+    },
+    "Close" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрыть"
+          }
+        }
+      }
+    },
+    "Computer control · temporary settings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Управление с Mac · временные настройки"
+          }
+        }
+      }
+    },
+    "Connect one LIGHTSPEED receiver, wake the mouse and click Refresh. Close other hardware editors first." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключи один приёмник LIGHTSPEED, разбуди мышь и нажми «Обновить». Закрой другие программы настройки оборудования."
+          }
+        }
+      }
+    },
+    "Could not verify the mouse. Refresh, or turn the mouse off and on to reload its onboard profile." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось проверить состояние мыши. Обнови данные или выключи и включи мышь, чтобы загрузить встроенный профиль."
+          }
+        }
+      }
+    },
+    "Current DPI" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущий DPI"
+          }
+        }
+      }
+    },
+    "Custom action" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другое действие"
+          }
+        }
+      }
+    },
+    "Cycle DPI" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перебор ступеней DPI"
+          }
+        }
+      }
+    },
+    "DPI button" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопка DPI"
+          }
+        }
+      }
+    },
+    "DPI shift" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Временная смена DPI"
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить"
+          }
+        }
+      }
+    },
+    "Delete this Mac preset?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить профиль с Mac?"
+          }
+        }
+      }
+    },
+    "Delete…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить…"
+          }
+        }
+      }
+    },
+    "Disabled" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отключена"
+          }
+        }
+      }
+    },
+    "Edit LinearMouse shortcuts…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настроить комбинации в LinearMouse…"
+          }
+        }
+      }
+    },
+    "Forward" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вперёд"
+          }
+        }
+      }
+    },
+    "Front side" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Передняя боковая"
+          }
+        }
+      }
+    },
+    "G304 / G305 settings…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройки G304 / G305…"
+          }
+        }
+      }
+    },
+    "Hz" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гц"
+          }
+        }
+      }
+    },
+    "Left" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Левая"
+          }
+        }
+      }
+    },
+    "LinearMouse · button clicks" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LinearMouse · нажатия кнопок"
+          }
+        }
+      }
+    },
+    "Load profile" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузить профиль"
+          }
+        }
+      }
+    },
+    "Load the onboard mouse profile?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузить встроенный профиль мыши?"
+          }
+        }
+      }
+    },
+    "Mac preset" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Профиль Mac"
+          }
+        }
+      }
+    },
+    "Middle click" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Средняя кнопка"
+          }
+        }
+      }
+    },
+    "New preset" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый профиль"
+          }
+        }
+      }
+    },
+    "No click shortcuts for this device." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для этого устройства нет комбинаций с нажатием кнопок."
+          }
+        }
+      }
+    },
+    "Onboard control · factory profile" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Встроенная память · заводской профиль"
+          }
+        }
+      }
+    },
+    "Onboard control · mouse profile" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Встроенная память · профиль мыши"
+          }
+        }
+      }
+    },
+    "Onboard profile restored. The mouse confirmed the values above." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Встроенный профиль восстановлен. Мышь подтвердила значения выше."
+          }
+        }
+      }
+    },
+    "Pointer & presets" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Указатель и профили"
+          }
+        }
+      }
+    },
+    "Polling rate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Частота опроса"
+          }
+        }
+      }
+    },
+    "Preset loaded. Click Apply to change the mouse." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Профиль загружен. Чтобы изменить настройки мыши, нажми «Применить»."
+          }
+        }
+      }
+    },
+    "Preset removed from this Mac." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Профиль удалён с Mac."
+          }
+        }
+      }
+    },
+    "Primary click" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Основной клик"
+          }
+        }
+      }
+    },
+    "Quick DPI" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрый DPI"
+          }
+        }
+      }
+    },
+    "Quick DPI values are stored in Mac presets. They do not reprogram the physical DPI button." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрые значения DPI хранятся в профилях Mac. Они не меняют работу физической кнопки DPI."
+          }
+        }
+      }
+    },
+    "Reading mouse…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читаю данные…"
+          }
+        }
+      }
+    },
+    "Rear side" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задняя боковая"
+          }
+        }
+      }
+    },
+    "Refresh" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновить"
+          }
+        }
+      }
+    },
+    "Remove DPI" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убрать DPI"
+          }
+        }
+      }
+    },
+    "Return to onboard profile…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вернуть встроенный профиль…"
+          }
+        }
+      }
+    },
+    "Right" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правая"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить"
+          }
+        }
+      }
+    },
+    "Save preset on this Mac" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить профиль на этом Mac"
+          }
+        }
+      }
+    },
+    "Saved on this Mac. The mouse has not been changed." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранено на Mac. Настройки самой мыши не изменились."
+          }
+        }
+      }
+    },
+    "Save…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить…"
+          }
+        }
+      }
+    },
+    "Secondary click" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Контекстное меню"
+          }
+        }
+      }
+    },
+    "Shortcuts" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Комбинации"
+          }
+        }
+      }
+    },
+    "Switch and apply" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переключить и применить"
+          }
+        }
+      }
+    },
+    "Temporary DPI and polling rate will be replaced. Mac presets will stay saved." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Временные значения DPI и частоты будут заменены. Профили на Mac сохранятся."
+          }
+        }
+      }
+    },
+    "The DPI button may behave differently. Returning to the onboard profile or power cycling the mouse can reset temporary values. No flash memory is written." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопка DPI может работать иначе. При возврате к встроенному профилю или перезапуске мыши временные значения могут сброситься. Записи во встроенную память не будет."
+          }
+        }
+      }
+    },
+    "The active profile could not be read. Changes are disabled." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось прочитать активный профиль мыши. Изменения отключены."
+          }
+        }
+      }
+    },
+    "The change did not take effect. Previous settings were restored. Click Refresh." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменения не применились. Прежние настройки восстановлены. Нажми «Обновить»."
+          }
+        }
+      }
+    },
+    "The mouse confirmed both settings." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мышь подтвердила оба значения."
+          }
+        }
+      }
+    },
+    "The mouse or its settings changed. Refresh before applying." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мышь или её настройки изменились. Обнови данные перед применением."
+          }
+        }
+      }
+    },
+    "The selected values are not supported by this mouse." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мышь не поддерживает выбранные значения."
+          }
+        }
+      }
+    },
+    "These are hardware assignments. LinearMouse applies shortcuts and gestures separately." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Здесь показаны аппаратные назначения. Комбинации и жесты LinearMouse применяются отдельно."
+          }
+        }
+      }
+    },
+    "These values require computer control. Refresh and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для этих значений нужно управление с Mac. Обнови данные и повтори попытку."
+          }
+        }
+      }
+    },
+    "This panel requires an original G304 or G305 LIGHTSPEED (4074)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Панель работает с оригинальными G304 и G305 LIGHTSPEED (4074)."
+          }
+        }
+      }
+    },
+    "Unique name, up to 40 characters" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уникальное имя до 40 символов"
+          }
+        }
+      }
+    },
+    "Unsupported DPI" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неподдерживаемый DPI"
+          }
+        }
+      }
+    },
+    "Unsupported polling rate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неподдерживаемая частота опроса"
+          }
+        }
+      }
+    },
+    "Select the same mouse and app again before editing shortcuts." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перед редактированием комбинаций снова выбери ту же мышь и приложение."
+          }
+        }
+      }
+    },
+    "Applying or restoring a profile also updates Hardware DPI for this mouse." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При применении или восстановлении профиля обновится и аппаратный DPI этой мыши."
+          }
+        }
+      }
+    },
+    "Confirming DPI…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подтверждение DPI…"
+          }
+        }
+      }
+    },
+    "Reload presets" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перезагрузить профили"
+          }
+        }
+      }
+    },
+    "This preset changed. Save your draft under a new name." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Профиль изменился. Сохрани черновик под новым именем."
+          }
+        }
+      }
+    },
+    "The mouse reported %ld DPI before a newer setting took priority. Refresh to check." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мышь сообщила %ld DPI, но затем настройка изменилась. Нажми «Обновить», чтобы проверить текущее значение."
+          }
+        }
+      }
+    },
+    "Use computer control?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перейти на управление с Mac?"
+          }
+        }
+      }
+    },
+    "Wheel click" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажатие колёсика"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -308,6 +308,14 @@ extension SchemeState {
         }
     }
 
+    /// Keep the app/display filters, but pin both logical and receiver matches to the sheet's device.
+    func matchContext(for device: Device) -> Scheme.MatchContext {
+        let (app, processPath, processName) = extractAppComponents(from: currentApp)
+        return Scheme.MatchContext(
+            device: device, app: app, display: currentDisplay, processName: processName, processPath: processPath
+        )
+    }
+
     var mergedScheme: Scheme {
         guard let deviceMatcher else {
             return Scheme()
