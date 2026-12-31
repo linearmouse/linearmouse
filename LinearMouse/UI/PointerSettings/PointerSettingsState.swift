@@ -147,6 +147,28 @@ class PointerSettingsState: ObservableObject {
         schemeState.mergedScheme
     }
 
+    var speedModifierKey: Scheme.Trigger.Modifier? {
+        get { mergedScheme.pointer.speedModifier?.unwrapped?.key }
+        set {
+            guard let newValue else {
+                scheme.pointer.speedModifier = .unset
+                return
+            }
+            let scale = mergedScheme.pointer.speedModifier?.unwrapped?.scale ?? 0.25
+            scheme.pointer.speedModifier = .value(.init(key: newValue, scale: scale))
+        }
+    }
+
+    var speedModifierScale: Double {
+        get { mergedScheme.pointer.speedModifier?.unwrapped?.effectiveScale ?? 0.25 }
+        set {
+            guard let key = speedModifierKey else {
+                return
+            }
+            scheme.pointer.speedModifier = .value(.init(key: key, scale: Decimal(newValue).rounded(2)))
+        }
+    }
+
     var focusFollowsMouse: Bool {
         get { mergedScheme.pointer.focusFollowsMouse ?? false }
         set { scheme.pointer.focusFollowsMouse = newValue }

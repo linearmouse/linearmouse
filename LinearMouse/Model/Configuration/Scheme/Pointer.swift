@@ -47,6 +47,19 @@ extension Scheme {
 
         @Clamp<Speed> var speed: Unsettable<Decimal>?
 
+        struct SpeedModifier: Codable, Equatable {
+            static let scaleRange = 0.05 ... 4.0
+
+            var key: Trigger.Modifier
+            var scale: Decimal
+
+            var effectiveScale: Double {
+                scale.asTruncatedDouble.clamped(to: Self.scaleRange)
+            }
+        }
+
+        var speedModifier: Unsettable<SpeedModifier>?
+
         var hardwareDPI: Int?
 
         /// Match application conditions against the window under the pointer.
@@ -61,6 +74,13 @@ extension Scheme {
 }
 
 extension Scheme.Pointer {
+    var activeSpeedModifier: SpeedModifier? {
+        guard let modifier = speedModifier?.unwrapped, modifier.effectiveScale != 1 else {
+            return nil
+        }
+        return modifier
+    }
+
     func merge(into pointer: inout Self) {
         if let acceleration {
             pointer.acceleration = acceleration
@@ -68,6 +88,10 @@ extension Scheme.Pointer {
 
         if let speed {
             pointer.speed = speed
+        }
+
+        if let speedModifier {
+            pointer.speedModifier = speedModifier
         }
 
         if let hardwareDPI {

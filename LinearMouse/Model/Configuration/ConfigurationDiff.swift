@@ -10,14 +10,20 @@ struct ConfigurationDiff {
     let current: Configuration
 
     var affectsEventTransformers: Bool {
+        changesEventTransformers(includingSpeedModifier: true)
+    }
+
+    func changesEventTransformers(includingSpeedModifier: Bool) -> Bool {
         changes { scheme in
             var result = Scheme(if: scheme.if)
             result.$scrolling = scheme.$scrolling
             result.$buttons = scheme.$buttons
+            result.pointer.speedModifier = includingSpeedModifier ? scheme.pointer.speedModifier : nil
             result.pointer.redirectsToScroll = scheme.pointer.redirectsToScroll
             result.pointer.redirectsToScrollTrigger = scheme.pointer.redirectsToScrollTrigger
             let hasSettings = scheme.scrolling != Scheme.Scrolling()
                 || scheme.buttons != Scheme.Buttons()
+                || result.pointer.speedModifier != nil
                 || scheme.pointer.redirectsToScroll != nil
                 || scheme.pointer.redirectsToScrollTrigger != nil
             return hasSettings ? result : nil

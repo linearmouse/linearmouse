@@ -7,9 +7,28 @@ import os.log
 
 struct EventTransformerContext {
     var device: Device?
+    /// Preserve the input flags through remapping and deferred replay.
+    var physicalModifierFlags: CGEventFlags?
+    /// All events drained from one buffer share a token. A live continuation has no token.
+    final class ReplayBatch {
+        /// A buffered stream may resume through several routes before it drains.
+        var pointerMotion: PointerSpeedModifierTransformer.ReplayMotion?
+    }
+
+    typealias Continuation = (CGEvent, ReplayBatch?) -> Void
+    var replayBatch: ReplayBatch?
+    fileprivate var resumeEvent: Continuation?
     var deferredEventSink: ((CGEvent) -> Void)?
     /// Reconcile route ownership after a timer resumes a suspended pipeline.
     var didTransformDeferredEvent: (() -> Void)?
+
+    func continuation(fallback: @escaping (CGEvent) -> Void) -> Continuation {
+        if let resumeEvent {
+            return resumeEvent
+        }
+        let sink = deferredEventSink ?? fallback
+        return { event, _ in sink(event) }
+    }
 
     init(device: Device?, deferredEventSink: ((CGEvent) -> Void)? = nil) {
         self.device = device
@@ -98,6 +117,10 @@ protocol LogitechControlInteractionCanceling {
 extension [EventTransformer]: EventTransformer {
     func transform(_ event: CGEvent, in context: EventTransformerContext) -> CGEvent? {
         var event = event
+        var context = context
+        if context.physicalModifierFlags == nil, event.type.isPointerMotion || event.type == .flagsChanged {
+            context.physicalModifierFlags = event.flags
+        }
 
         for (index, transformer) in enumerated() {
             // Earlier stages can rewrite the event type, so decide at each stage.
@@ -110,12 +133,16 @@ extension [EventTransformer]: EventTransformer {
                 // Retain only the tail: retaining the buffering stage would form
                 // a cycle. Keep every later stage since replay can change type.
                 let remainingTransformers = Array(dropFirst(index + 1))
-                transformerContext.deferredEventSink = { deferredEvent in
+                let resume: EventTransformerContext.Continuation = { [context] deferredEvent, batch in
                     defer { context.didTransformDeferredEvent?() }
-                    if let transformedEvent = remainingTransformers.transform(deferredEvent, in: context) {
+                    var replayContext = context
+                    replayContext.replayBatch = batch ?? context.replayBatch
+                    if let transformedEvent = remainingTransformers.transform(deferredEvent, in: replayContext) {
                         finalSink(transformedEvent)
                     }
                 }
+                transformerContext.resumeEvent = resume
+                transformerContext.deferredEventSink = { resume($0, .init()) }
             }
             guard let transformedEvent = transformer.transform(event, in: transformerContext) else {
                 return nil

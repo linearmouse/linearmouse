@@ -30,6 +30,28 @@ class ScreenManager: ObservableObject {
         screenNameLock.withLock { focusDisplays.first { $0.bounds.contains(point) }?.name }
     }
 
+    /// Keep scaled movement on a display, including when the pointer reaches a gap between screens.
+    func constrainedPointerLocation(_ point: CGPoint, from original: CGPoint) -> CGPoint {
+        screenNameLock.withLock {
+            Self.constrainedPointerLocation(point, from: original, displays: focusDisplays)
+        }
+    }
+
+    static func constrainedPointerLocation(
+        _ point: CGPoint,
+        from original: CGPoint,
+        displays: [(bounds: CGRect, name: String)]
+    ) -> CGPoint {
+        guard !displays.contains(where: { $0.bounds.contains(point) }),
+              let bounds = displays.first(where: { $0.bounds.contains(original) })?.bounds else {
+            return point
+        }
+        return CGPoint(
+            x: point.x.clamped(to: bounds.minX ... (bounds.maxX - 1)),
+            y: point.y.clamped(to: bounds.minY ... (bounds.maxY - 1))
+        )
+    }
+
     private var _currentScreenNameSnapshot: String?
     var currentScreenNameSnapshot: String? {
         screenNameLock.withLock { _currentScreenNameSnapshot }

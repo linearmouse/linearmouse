@@ -5,6 +5,26 @@
 import XCTest
 
 final class PointerTests: XCTestCase {
+    func testSpeedModifierRoundTripsAndCanOverrideAnInheritedSetting() throws {
+        let json = #"{"speedModifier":{"key":"option","scale":0.25}}"#
+        var pointer = try JSONDecoder().decode(Scheme.Pointer.self, from: Data(json.utf8))
+        XCTAssertEqual(pointer.activeSpeedModifier, .init(key: .option, scale: 0.25))
+        let encoded = try JSONEncoder().encode(pointer)
+        XCTAssertEqual(try JSONDecoder().decode(Scheme.Pointer.self, from: encoded), pointer)
+
+        Scheme.Pointer().merge(into: &pointer)
+        XCTAssertEqual(pointer.activeSpeedModifier?.effectiveScale, 0.25)
+        let disabled = try JSONDecoder().decode(Scheme.Pointer.self, from: Data(#"{"speedModifier":"unset"}"#.utf8))
+        disabled.merge(into: &pointer)
+        XCTAssertNil(pointer.activeSpeedModifier)
+        XCTAssertEqual(pointer.speedModifier, .unset)
+    }
+
+    func testSpeedModifierLimitsPreventFreezingThePointer() {
+        XCTAssertEqual(Scheme.Pointer.SpeedModifier(key: .command, scale: 0).effectiveScale, 0.05)
+        XCTAssertEqual(Scheme.Pointer.SpeedModifier(key: .shift, scale: 100).effectiveScale, 4)
+    }
+
     func testDecodeRedirectsToScrollTrigger() throws {
         let pointer = try JSONDecoder().decode(
             Scheme.Pointer.self,

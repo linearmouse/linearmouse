@@ -21,6 +21,7 @@ enum {
     kIOHIDEventTypeZoom = 8,
     kIOHIDEventTypeDigitizer = 11,
     kIOHIDEventTypeNavigationSwipe = 16,
+    kIOHIDEventTypePointer = 17,
     kIOHIDEventTypeForce = 32,
 };
 typedef uint32_t IOHIDEventType;
@@ -29,6 +30,10 @@ typedef double IOHIDFloat;
 typedef uint32_t IOHIDEventField;
 
 #define IOHIDEventFieldBase(type) (type << 16)
+
+#define kIOHIDEventFieldPointerBase IOHIDEventFieldBase(kIOHIDEventTypePointer)
+static const IOHIDEventField kIOHIDEventFieldPointerX = (kIOHIDEventFieldPointerBase | 0);
+static const IOHIDEventField kIOHIDEventFieldPointerY = (kIOHIDEventFieldPointerBase | 1);
 
 #define kIOHIDEventFieldScrollBase IOHIDEventFieldBase(kIOHIDEventTypeScroll)
 static const IOHIDEventField kIOHIDEventFieldScrollX = (kIOHIDEventFieldScrollBase | 0);
