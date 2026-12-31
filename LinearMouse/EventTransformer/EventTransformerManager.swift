@@ -886,12 +886,29 @@ class EventTransformerManager {
             }
         }
 
+        // Glide scrolling (see Documentation/Glide.md). Glide takes over an axis
+        // before smoothed scrolling does: where Glide is on, Smoothed is off.
+        let glide = Scheme.Scrolling.Bidirectional(
+            vertical: scheme.scrolling.glide.vertical?.isEnabled == true ? scheme.scrolling.glide.vertical : nil,
+            horizontal: scheme.scrolling.glide.horizontal?.isEnabled == true ? scheme.scrolling.glide.horizontal : nil
+        )
+        let hasGlideScrolling = glide.vertical != nil || glide.horizontal != nil
+        // Tells Glide what modifier keys did to a click (a "change speed"
+        // factor, which Glide's notch counting would otherwise lose, and
+        // Shift swapping the axes).
+        let glideHandoff = hasGlideScrolling ? GlideModifierHandoff(glide: glide) : nil
         let smoothed = Scheme.Scrolling.Bidirectional(
-            vertical: scheme.scrolling.smoothed.vertical?.isEnabled == true ? scheme.scrolling.smoothed.vertical : nil,
-            horizontal: scheme.scrolling.smoothed.horizontal?.isEnabled == true ? scheme.scrolling.smoothed
-                .horizontal : nil
+            vertical: glide.vertical == nil && scheme.scrolling.smoothed.vertical?.isEnabled == true
+                ? scheme.scrolling.smoothed.vertical : nil,
+            horizontal: glide.horizontal == nil && scheme.scrolling.smoothed.horizontal?.isEnabled == true
+                ? scheme.scrolling.smoothed.horizontal : nil
         )
         let hasSmoothedScrolling = smoothed.vertical != nil || smoothed.horizontal != nil
+        // Axes whose wheel input is reshaped by smoothed or glide scrolling.
+        // Line/pixel distance, acceleration and speed are skipped on these axes,
+        // exactly as they already were for smoothed scrolling.
+        let animatesVertical = smoothed.vertical != nil || glide.vertical != nil
+        let animatesHorizontal = smoothed.horizontal != nil || glide.horizontal != nil
         let buttonMappings = (scheme.buttons.mappings ?? []).map { mapping in
             var mapping = mapping
             mapping.normalizeAsStructured()
@@ -963,11 +980,11 @@ class EventTransformerManager {
             let highResolutionWheelNormalizer = LogitechHighResolutionWheelNormalizer(
                 verticalMode: highResolutionWheelNormalizerMode(
                     distance: scheme.scrolling.distance.vertical,
-                    smoothed: smoothed.vertical
+                    animated: animatesVertical
                 ),
                 horizontalMode: highResolutionWheelNormalizerMode(
                     distance: scheme.scrolling.distance.horizontal,
-                    smoothed: smoothed.horizontal
+                    animated: animatesHorizontal
                 )
             )
             if highResolutionWheelNormalizer.normalizesAnyAxis {
@@ -979,29 +996,60 @@ class EventTransformerManager {
         // modifier actions or smoothing can consume or reshape it.
         eventTransformer.append(ButtonMappingScrollRecordingTransformer())
 
-        if hasSmoothedScrolling {
-            let smoothing = SmoothedScrollingTransformer(
-                smoothed: smoothed
-            ) { [postEvent] in postEvent($0, .cgSessionEventTap) }
-            if let modifiers = scheme.scrolling.$modifiers {
-                // Zoom counts high-resolution detents itself only when the vertical
-                // wheel was left unnormalized; normalized events are already per detent.
-                let readsHighResolutionUnits = highResolutionWheelNormalizerMode(
+        // Smoothed scrolling runs inside the modifier stage, so a "change speed"
+        // slowdown reaches it before whole-line rounding (#1566).
+        let smoothing = hasSmoothedScrolling
+            ? SmoothedScrollingTransformer(smoothed: smoothed) { [postEvent] in postEvent($0, .cgSessionEventTap) }
+            : nil
+        if let modifiers = scheme.scrolling.$modifiers,
+           hasSmoothedScrolling || hasGlideScrolling {
+            // Zoom counts high-resolution detents itself only when the vertical
+            // wheel was left unnormalized; normalized events are already per detent.
+            let readsHighResolutionUnits = highResolutionWheelNormalizerMode(
+                distance: scheme.scrolling.distance.vertical,
+                animated: animatesVertical
+            ) == .passthrough
+            eventTransformer.append(ModifierActionsTransformer(
+                modifiers: modifiers,
+                smoothing: smoothing,
+                scrollGesture: scrollGesture,
+                glideHandoff: glideHandoff
+            ) { readsHighResolutionUnits ? $0.device?.highResolutionWheelNormalizationMultiplier : nil })
+        } else if let smoothing {
+            eventTransformer.append(smoothing)
+        }
+
+        // Glide scrolling: runs after modifier actions (so Shift-to-scroll-sideways
+        // applies). Smoothed scrolling only touches its own axes, so the order
+        // between the two does not matter.
+        if hasGlideScrolling {
+            // Wheels the normalizer above already turned into one step per
+            // notch; Shift can move such a step onto a gliding direction.
+            let normalizesWheels = device != nil
+            let normalizedWheels = (
+                horizontal: normalizesWheels && highResolutionWheelNormalizerMode(
+                    distance: scheme.scrolling.distance.horizontal,
+                    animated: animatesHorizontal
+                ) == .lowResolution,
+                vertical: normalizesWheels && highResolutionWheelNormalizerMode(
                     distance: scheme.scrolling.distance.vertical,
-                    smoothed: smoothed.vertical
-                ) == .passthrough
-                eventTransformer.append(ModifierActionsTransformer(
-                    modifiers: modifiers,
-                    smoothing: smoothing,
-                    scrollGesture: scrollGesture
-                ) { readsHighResolutionUnits ? $0.device?.highResolutionWheelNormalizationMultiplier : nil })
-            } else {
-                eventTransformer.append(smoothing)
-            }
+                    animated: animatesVertical
+                ) == .lowResolution
+            )
+            // A trailing closure would bind to `highResolutionWheelMultiplier`,
+            // the first closure parameter, not to `eventSink`.
+            // swiftlint:disable trailing_closure
+            eventTransformer.append(GlideScrollingTransformer(
+                glide: glide,
+                modifierHandoff: glideHandoff,
+                normalizedWheels: normalizedWheels,
+                eventSink: { [postEvent] in postEvent($0, .cgSessionEventTap) }
+            ))
+            // swiftlint:enable trailing_closure
         }
 
         if let distance = scheme.scrolling.distance.horizontal {
-            if smoothed.horizontal == nil {
+            if !animatesHorizontal {
                 eventTransformer.append(LinearScrollingHorizontalTransformer(
                     distance: distance
                 ))
@@ -1009,7 +1057,7 @@ class EventTransformerManager {
         }
 
         if let distance = scheme.scrolling.distance.vertical {
-            if smoothed.vertical == nil {
+            if !animatesVertical {
                 eventTransformer.append(LinearScrollingVerticalTransformer(
                     distance: distance
                 ))
@@ -1017,12 +1065,12 @@ class EventTransformerManager {
         }
 
         let acceleration = Scheme.Scrolling.Bidirectional<Decimal>(
-            vertical: smoothed.vertical == nil ? scheme.scrolling.acceleration.vertical : nil,
-            horizontal: smoothed.horizontal == nil ? scheme.scrolling.acceleration.horizontal : nil
+            vertical: !animatesVertical ? scheme.scrolling.acceleration.vertical : nil,
+            horizontal: !animatesHorizontal ? scheme.scrolling.acceleration.horizontal : nil
         )
         let speed = Scheme.Scrolling.Bidirectional<Decimal>(
-            vertical: smoothed.vertical == nil ? scheme.scrolling.speed.vertical : nil,
-            horizontal: smoothed.horizontal == nil ? scheme.scrolling.speed.horizontal : nil
+            vertical: !animatesVertical ? scheme.scrolling.speed.vertical : nil,
+            horizontal: !animatesHorizontal ? scheme.scrolling.speed.horizontal : nil
         )
 
         if acceleration.vertical ?? 1 != 1 || acceleration.horizontal ?? 1 != 1 ||
@@ -1058,7 +1106,7 @@ class EventTransformerManager {
         }
 
         if let modifiers = scheme.scrolling.$modifiers,
-           !hasSmoothedScrolling {
+           !hasSmoothedScrolling, !hasGlideScrolling {
             // Earlier stages already turn high-resolution wheel input into
             // one event per detent, or into pixel events for pixel distances.
             eventTransformer.append(ModifierActionsTransformer(
@@ -1116,9 +1164,9 @@ class EventTransformerManager {
 
     private func highResolutionWheelNormalizerMode(
         distance: Scheme.Scrolling.Distance?,
-        smoothed: Scheme.Scrolling.Smoothed?
+        animated: Bool
     ) -> LogitechHighResolutionWheelNormalizer.AxisMode {
-        if smoothed != nil {
+        if animated {
             return .passthrough
         }
 
