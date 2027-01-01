@@ -101,6 +101,7 @@ class StatusItem: NSObject, NSMenuDelegate {
     private var batteryItems = [NSMenuItem]()
     private var batterySeparatorItem: NSMenuItem?
     private var isMenuOpen = false
+    private var originalButtonEvents: NSEvent.EventTypeMask?
 
     override init() {
         super.init()
@@ -338,14 +339,40 @@ class StatusItem: NSObject, NSMenuDelegate {
             application.bundleIdentifier
     }
 
+    private func updateMenuBinding() {
+        guard !isMenuOpen else {
+            return
+        }
+
+        // AppKit handles clicks itself while the native menu is attached.
+        if Defaults[.menuBarQuickAction] == .none {
+            if let originalButtonEvents {
+                statusItem.button?.sendAction(on: originalButtonEvents)
+                self.originalButtonEvents = nil
+            }
+            if statusItem.menu !== menu {
+                statusItem.menu = menu
+            }
+        } else {
+            statusItem.menu = nil
+            if originalButtonEvents == nil, let button = statusItem.button {
+                let previous = button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+                originalButtonEvents = .init(rawValue: UInt64(truncatingIfNeeded: previous))
+            }
+        }
+    }
+
     private func setup() {
-        statusItem.menu = menu
+        Defaults.observe(.menuBarQuickAction) { [weak self] _ in
+            self?.updateMenuBinding()
+        }
+        .tieToLifetime(of: self)
 
         BatteryDeviceMonitor.shared
             .$devices
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
-                guard let self, self.statusItem.menu != nil else {
+                guard let self else {
                     return
                 }
 
@@ -397,14 +424,38 @@ class StatusItem: NSObject, NSMenuDelegate {
     func menuDidClose(_: NSMenu) {
         isMenuOpen = false
         rebuildMenuItems(includeBatteryItems: false)
+        updateMenuBinding()
+    }
+
+    private func showMenu() {
+        statusItem.menu = menu
+        statusItem.button?.performClick(nil)
     }
 
     @objc private func statusItemAction(sender _: NSStatusBarButton) {
-        guard !AccessibilityPermission.enabled else {
+        guard AccessibilityPermission.enabled else {
+            AccessibilityPermissionWindow.shared.bringToFront()
             return
         }
 
-        AccessibilityPermissionWindow.shared.bringToFront()
+        let action = Defaults[.menuBarQuickAction].resolved(
+            for: NSApp.currentEvent,
+            trigger: Defaults[.menuBarQuickActionTrigger]
+        )
+        switch action {
+        case .none:
+            showMenu()
+        case .openSettings:
+            openSettings()
+        case .configureCurrentApp:
+            openSettingsForFrontmostApplication()
+        case .reloadConfiguration:
+            reloadConfiguration()
+        case .toggleVerticalScrollingDirection:
+            if !MenuBarQuickAction.toggleVerticalScrollingForSelectedTarget() {
+                showMenu()
+            }
+        }
     }
 
     @objc private func openSettings() {

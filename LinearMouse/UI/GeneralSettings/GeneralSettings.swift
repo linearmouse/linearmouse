@@ -37,6 +37,9 @@ struct GeneralSettings: View {
                         }
                         .padding(.leading, 20)
                         .modifier(PickerViewModifier())
+
+                        MenuBarQuickActionSettings()
+                            .padding(.leading, 20)
                     }
 
                     Toggle(isOn: $showInDock) {

@@ -5201,6 +5201,28 @@
         }
       }
     },
+    "Active device" : {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前活跃设备"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前使用中的裝置"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前使用中的裝置"
+          }
+        }
+      }
+    },
     "Action" : {
       "localizations" : {
         "af" : {
@@ -14229,6 +14251,28 @@
         }
       }
     },
+    "Changes the selected target’s default direction when possible. Otherwise, the menu opens." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换所选目标的默认滚动方向。无法安全更改时，会打开菜单。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切換所選目標的預設捲動方向。無法安全更改時，會打開選單。"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切換所選目標的預設捲動方向。無法安全更改時，會開啟選單。"
+          }
+        }
+      }
+    },
     "Check for updates automatically" : {
       "localizations" : {
         "af" : {
@@ -18102,6 +18146,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "為 %@ 配置…"
+          }
+        }
+      }
+    },
+    "Configure for the current app" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为当前应用配置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為目前的 App 配置"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為目前的 App 配置"
           }
         }
       }
@@ -43494,6 +43560,28 @@
         }
       }
     },
+    "Menu bar quick action" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "菜单栏快捷操作"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選單列快速動作"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選單列快速動作"
+          }
+        }
+      }
+    },
     "Middle" : {
       "comment" : "Middle mouse button",
       "localizations" : {
@@ -48204,6 +48292,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未選取裝置。"
+          }
+        }
+      }
+    },
+    "None" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無"
           }
         }
       }
@@ -76239,6 +76349,50 @@
         }
       }
     },
+    "Target device" : {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目标设备"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目標裝置"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目標裝置"
+          }
+        }
+      }
+    },
+    "The other button opens the menu." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另一按键将打开菜单。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按一下另一個按鈕即可打開選單。"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按一下另一個按鈕即可開啟選單。"
+          }
+        }
+      }
+    },
     "The trigger is already assigned." : {
       "localizations" : {
         "af" : {
@@ -77310,6 +77464,28 @@
         }
       }
     },
+    "Toggle vertical scrolling direction" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换纵向滚动方向"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切換縱向捲動方向"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切換縱向捲動方向"
+          }
+        }
+      }
+    },
     "Tracking speed" : {
       "localizations" : {
         "af" : {
@@ -77948,6 +78124,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "觸發條件"
+          }
+        }
+      }
+    },
+    "Trigger button" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "触发方式"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "觸發方式"
+          }
+        },
+        "zh-Hant-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "觸發方式"
           }
         }
       }
