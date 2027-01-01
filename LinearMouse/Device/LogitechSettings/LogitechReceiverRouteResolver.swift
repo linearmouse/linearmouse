@@ -1,5 +1,5 @@
 // MIT License
-// Copyright (c) 2021-2026 LinearMouse
+// Copyright (c) 2021-2027 LinearMouse
 
 enum LogitechReceiverRouteResolver {
     static func requiresDiscovery(for device: VendorSpecificDeviceContext) -> Bool {
