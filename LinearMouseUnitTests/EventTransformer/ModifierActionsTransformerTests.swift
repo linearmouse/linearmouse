@@ -1,5 +1,5 @@
 // MIT License
-// Copyright (c) 2021-2026 LinearMouse
+// Copyright (c) 2021-2027 LinearMouse
 
 import GestureKit
 import KeyKit
@@ -770,6 +770,101 @@ final class ModifierActionsTransformerTests: XCTestCase {
         reverse.flags = .maskCommand
         XCTAssertNil(transformer.transform(reverse, in: .init(device: nil)))
         XCTAssertEqual(commands, [.spaceLeft, .spaceLeft, .spaceRight])
+    }
+
+    func testCommandCooldownAndMissionControlSurviveRouteChanges() throws {
+        var commands = [ModifierActionsTransformer.ScrollActionCommand]()
+        var now: UInt64 = 0
+        let state = ModifierActionsTransformer.CommandState()
+        let modifiers = Scheme.Scrolling.Modifiers(command: .switchDesktop, shift: .missionControl)
+        func route() -> ModifierActionsTransformer {
+            ModifierActionsTransformer(
+                modifiers: .init(vertical: modifiers, horizontal: modifiers),
+                commandState: state,
+                monotonicClock: { now }
+            ) { commands.append($0) }
+        }
+
+        let first = route()
+        let wheel = try scrollEvent(vertical: 1)
+        wheel.flags = .maskCommand
+        let gesture = try XCTUnwrap(CGEvent(
+            scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: 32, wheel2: 0, wheel3: 0
+        ))
+        gesture.flags = .maskCommand
+        let view = ScrollWheelEventView(gesture)
+        view.deltaYPt = 32
+        view.scrollPhase = .changed
+        XCTAssertNil(first.transform(wheel, in: .init(device: nil)))
+        XCTAssertNil(first.transform(gesture, in: .init(device: nil)))
+        wheel.flags = .maskShift
+        XCTAssertNil(first.transform(wheel, in: .init(device: nil)))
+        first.deactivate()
+
+        now = 30_000_000
+        let second = route()
+        XCTAssertNil(second.transform(wheel, in: .init(device: nil)))
+        wheel.flags = .maskCommand
+        XCTAssertNil(second.transform(wheel, in: .init(device: nil)))
+        XCTAssertNil(second.transform(gesture, in: .init(device: nil)))
+        XCTAssertEqual(commands, [.spaceLeft, .spaceLeft, .missionControl])
+
+        state.reset()
+        commands.removeAll()
+        XCTAssertNil(second.transform(wheel, in: .init(device: nil)))
+        XCTAssertNil(second.transform(gesture, in: .init(device: nil)))
+        wheel.flags = .maskShift
+        XCTAssertNil(second.transform(wheel, in: .init(device: nil)))
+        XCTAssertEqual(commands, [.spaceLeft, .spaceLeft, .missionControl])
+    }
+
+    func testMissionControlWaitsForGestureEndAcrossLongPauses() throws {
+        var commands = [ModifierActionsTransformer.ScrollActionCommand]()
+        var now: UInt64 = 0
+        let modifiers = Scheme.Scrolling.Modifiers(shift: .missionControl)
+        let transformer = ModifierActionsTransformer(
+            modifiers: .init(vertical: modifiers, horizontal: modifiers),
+            monotonicClock: { now }
+        ) { commands.append($0) }
+        let event = try XCTUnwrap(CGEvent(
+            scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: 32, wheel2: 0, wheel3: 0
+        ))
+        event.flags = .maskShift
+        let view = ScrollWheelEventView(event)
+        view.deltaYPt = 32
+        view.scrollPhase = .began
+        XCTAssertNil(transformer.transform(event, in: .init(device: nil)))
+        now = 400_000_000
+        view.scrollPhase = .changed
+        XCTAssertNil(transformer.transform(event, in: .init(device: nil)))
+        XCTAssertEqual(commands, [.missionControl])
+
+        for phase in [CGScrollPhase.ended, .cancelled] {
+            view.scrollPhase = phase
+            XCTAssertNil(transformer.transform(event, in: .init(device: nil)))
+            view.scrollPhase = .changed
+            XCTAssertNil(transformer.transform(event, in: .init(device: nil)))
+        }
+        XCTAssertEqual(commands, [.missionControl, .missionControl, .missionControl])
+    }
+
+    func testPulseCoalescingIsIndependentForEachAction() throws {
+        var commands = [ModifierActionsTransformer.ScrollActionCommand]()
+        var now: UInt64 = 0
+        let modifiers = Scheme.Scrolling.Modifiers(option: .changeBrightness, control: .changeVolume)
+        let transformer = ModifierActionsTransformer(
+            modifiers: .init(vertical: modifiers, horizontal: modifiers),
+            monotonicClock: { now }
+        ) { commands.append($0) }
+        let event = try scrollEvent(horizontal: -1)
+        event.flags = .maskControl
+        XCTAssertNil(transformer.transform(event, in: .init(device: nil)))
+        now = 30_000_000
+        event.flags = .maskAlternate
+        XCTAssertNil(transformer.transform(event, in: .init(device: nil)))
+        event.flags = .maskControl
+        XCTAssertNil(transformer.transform(event, in: .init(device: nil)))
+        XCTAssertEqual(commands, [.volumeUp, .brightnessUp])
     }
 
     func testMissionControlTriggersOncePerScrollBurst() throws {
