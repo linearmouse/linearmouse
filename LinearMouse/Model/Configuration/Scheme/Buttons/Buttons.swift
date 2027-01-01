@@ -1,5 +1,5 @@
 // MIT License
-// Copyright (c) 2021-2026 LinearMouse
+// Copyright (c) 2021-2027 LinearMouse
 
 import Foundation
 
@@ -17,6 +17,8 @@ extension Scheme {
             case backOnly
             case forwardOnly
         }
+
+        var clickThrough: Bool?
 
         var universalBackForward: UniversalBackForward?
 
@@ -44,6 +46,10 @@ extension Scheme.Buttons {
 
         if let swipe = $swipe {
             swipe.merge(into: &buttons.swipe)
+        }
+
+        if let clickThrough {
+            buttons.clickThrough = clickThrough
         }
 
         if let universalBackForward {
@@ -81,6 +87,7 @@ extension Scheme.Buttons {
         case mappings
         case longPress
         case swipe
+        case clickThrough
         case universalBackForward
         case switchPrimaryButtonAndSecondaryButtons
         case clickDebouncing
@@ -97,6 +104,7 @@ extension Scheme.Buttons {
         }
         _longPress = try container.decode(ImplicitOptional<LongPress>.self, forKey: .longPress)
         _swipe = try container.decode(ImplicitOptional<Swipe>.self, forKey: .swipe)
+        clickThrough = try container.decodeIfPresent(Bool.self, forKey: .clickThrough)
         universalBackForward = try container.decodeIfPresent(
             UniversalBackForward.self,
             forKey: .universalBackForward
@@ -123,6 +131,7 @@ extension Scheme.Buttons {
         try container.encodeIfPresent(normalizedMappings, forKey: .mappings)
         try container.encode(_longPress, forKey: .longPress)
         try container.encode(_swipe, forKey: .swipe)
+        try container.encodeIfPresent(clickThrough, forKey: .clickThrough)
         try container.encodeIfPresent(universalBackForward, forKey: .universalBackForward)
         try container.encodeIfPresent(
             switchPrimaryButtonAndSecondaryButtons,

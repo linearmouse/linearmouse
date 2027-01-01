@@ -501,6 +501,13 @@ declare namespace Scheme {
     swipe?: Buttons.Swipe;
 
     /**
+     * @title Click through inactive applications
+     * @description Focus another application before forwarding an unmodified left click.
+     * @default false
+     */
+    clickThrough?: boolean;
+
+    /**
      * @title Universal back and forward
      * @description If the value is true, the back and forward side buttons will be enabled in Safari and some other apps that do not handle these side buttons correctly. If the value is "backOnly" or "forwardOnly", only universal back or universal forward will be enabled.
      * @default false
