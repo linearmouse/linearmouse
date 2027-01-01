@@ -1,5 +1,5 @@
 // MIT License
-// Copyright (c) 2021-2026 LinearMouse
+// Copyright (c) 2021-2027 LinearMouse
 
 import Combine
 import Defaults
@@ -85,8 +85,13 @@ class EventTransformerManager {
     private var activeInteractions = [InteractionKey: ActiveInteraction]()
     /// Switching Spaces can select a different app route during one wheel stroke.
     /// Share its cooldown by physical device rather than by app/display configuration.
-    private var scrollThrottles = [InteractionKey: ScrollActionThrottle]()
-    private var scrollGestures = [InteractionKey: ScrollGestureOwnership]()
+    private struct ScrollState {
+        let throttle = ScrollActionThrottle()
+        let gesture = ScrollGestureOwnership()
+        let modifierCommands = ModifierActionsTransformer.CommandState()
+    }
+
+    private var scrollStates = [InteractionKey: ScrollState]()
 
     private struct RouteSelection {
         var device: Device?
@@ -873,9 +878,16 @@ class EventTransformerManager {
         )
 
         let scrollKey = device.map { InteractionKey.device($0.id) } ?? .unidentified
-        let scrollGesture = scrollGestures[scrollKey] ?? ScrollGestureOwnership()
-        scrollGestures[scrollKey] = scrollGesture
+        let scrollState = scrollStates[scrollKey] ?? ScrollState()
+        scrollStates[scrollKey] = scrollState
+        let scrollGesture = scrollState.gesture
         var eventTransformer: [EventTransformer] = [ScrollGestureTransformer(ownership: scrollGesture)]
+
+        if let device,
+           SmartbuySideWheelTransformer.supports(device),
+           let registryID = device.pointerDevice.registryID {
+            eventTransformer.append(SmartbuySideWheelTransformer(senderID: registryID))
+        }
 
         if let reverse = scheme.scrolling.$reverse {
             let vertical = reverse.vertical ?? false
@@ -945,7 +957,7 @@ class EventTransformerManager {
         // Otherwise smoothing/distance settings change shortcut trigger frequency.
         if !buttonMappings.isEmpty {
             let scrollRecognizer = ScrollActionRecognizer(
-                throttle: scrollThrottle(for: device), gesture: scrollGesture
+                throttle: scrollState.throttle, gesture: scrollGesture
             )
             eventTransformer.append(ButtonMappingTransformer(
                 mappings: buttonMappings,
@@ -993,7 +1005,8 @@ class EventTransformerManager {
                 eventTransformer.append(ModifierActionsTransformer(
                     modifiers: modifiers,
                     smoothing: smoothing,
-                    scrollGesture: scrollGesture
+                    scrollGesture: scrollGesture,
+                    commandState: scrollState.modifierCommands
                 ) { readsHighResolutionUnits ? $0.device?.highResolutionWheelNormalizationMultiplier : nil })
             } else {
                 eventTransformer.append(smoothing)
@@ -1063,7 +1076,8 @@ class EventTransformerManager {
             // one event per detent, or into pixel events for pixel distances.
             eventTransformer.append(ModifierActionsTransformer(
                 modifiers: modifiers,
-                scrollGesture: scrollGesture
+                scrollGesture: scrollGesture,
+                commandState: scrollState.modifierCommands
             ))
         }
 
@@ -1278,25 +1292,13 @@ class EventTransformerManager {
         }
     }
 
-    private func scrollThrottle(for device: Device?) -> ScrollActionThrottle {
-        let key = device.map { InteractionKey.device($0.id) } ?? .unidentified
-        if let throttle = scrollThrottles[key] {
-            return throttle
-        }
-        let throttle = ScrollActionThrottle()
-        scrollThrottles[key] = throttle
-        return throttle
-    }
-
     private func resetScrollState() {
-        for throttle in scrollThrottles.values {
-            throttle.reset()
+        for state in scrollStates.values {
+            state.throttle.reset()
+            state.gesture.release()
+            state.modifierCommands.reset()
         }
-        scrollThrottles.removeAll()
-        for gesture in scrollGestures.values {
-            gesture.release()
-        }
-        scrollGestures.removeAll()
+        scrollStates.removeAll()
     }
 
     private func forceResetState() {

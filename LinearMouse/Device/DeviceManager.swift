@@ -924,15 +924,20 @@ class DeviceManager: ObservableObject {
     }
 
     func deviceFromCGEvent(_ cgEvent: CGEvent) -> Device? {
-        // Issue: https://github.com/linearmouse/linearmouse/issues/677#issuecomment-1938208542
-        guard ![.flagsChanged, .keyDown, .keyUp].contains(cgEvent.type),
-              let ioHIDEvent = CGEventCopyIOHIDEvent(cgEvent) else {
-            return eventDeviceSnapshot.device(for: nil)
+        // A composite device's keyboard interface can share the same HID event
+        // service as its pointer interface. Prefer the identified sender only
+        // for pointer events and the Smartbuy side-wheel quirk; keep the
+        // historical last-active-device routing for keyboard events from other
+        // composite devices (issue #677).
+        if let ioHIDEvent = CGEventCopyIOHIDEvent(cgEvent),
+           let device = eventDeviceSnapshot.identifiedDevice(for: IOHIDEventGetSenderID(ioHIDEvent)) {
+            let isKeyboardEvent = [.flagsChanged, .keyDown, .keyUp].contains(cgEvent.type)
+            if !isKeyboardEvent || device.usesSmartbuySideWheelKeyboardQuirk {
+                return device
+            }
         }
 
-        // EventThread must not read either manager's live device dictionary:
-        // main-thread removal can release its storage during a lookup.
-        return eventDeviceSnapshot.device(for: IOHIDEventGetSenderID(ioHIDEvent))
+        return eventDeviceSnapshot.device(for: nil)
     }
 
     private func invalidatePointerSchemes() {

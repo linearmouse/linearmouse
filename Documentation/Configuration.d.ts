@@ -366,6 +366,34 @@ declare namespace Scheme {
       };
 
       /**
+       * @description Change the volume.
+       */
+      type ChangeVolume = {
+        type: "changeVolume";
+      };
+
+      /**
+       * @description Change the display brightness.
+       */
+      type ChangeBrightness = {
+        type: "changeBrightness";
+      };
+
+      /**
+       * @description Switch between desktops.
+       */
+      type SwitchDesktop = {
+        type: "switchDesktop";
+      };
+
+      /**
+       * @description Show Mission Control when scrolling up and the current application's windows when scrolling down. Triggered once per continuous scroll gesture.
+       */
+      type MissionControl = {
+        type: "missionControl";
+      };
+
+      /**
        * @description Zoom in and out using ⌘+ and ⌘-.
        */
       type Zoom = {
@@ -400,6 +428,10 @@ declare namespace Scheme {
         | PreventDefault
         | AlterOrientation
         | ChangeSpeed
+        | ChangeVolume
+        | ChangeBrightness
+        | SwitchDesktop
+        | MissionControl
         | Zoom
         | ZoomReversed
         | PinchZoom

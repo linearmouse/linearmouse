@@ -19,6 +19,10 @@ extension Scheme.Scrolling.Modifiers {
         case preventDefault
         case alterOrientation
         case changeSpeed(scale: Decimal)
+        case changeVolume
+        case changeBrightness
+        case switchDesktop
+        case missionControl
         case zoom
         case zoomReversed
         case pinchZoom
@@ -67,6 +71,10 @@ extension Scheme.Scrolling.Modifiers.Action: Codable {
         case preventDefault
         case alterOrientation
         case changeSpeed
+        case changeVolume
+        case changeBrightness
+        case switchDesktop
+        case missionControl
         case zoom
         case zoomReversed
         case pinchZoom
@@ -89,6 +97,14 @@ extension Scheme.Scrolling.Modifiers.Action: Codable {
         case .changeSpeed:
             let scale = try container.decode(Decimal.self, forKey: .scale)
             self = .changeSpeed(scale: scale)
+        case .changeVolume:
+            self = .changeVolume
+        case .changeBrightness:
+            self = .changeBrightness
+        case .switchDesktop:
+            self = .switchDesktop
+        case .missionControl:
+            self = .missionControl
         case .zoom:
             self = .zoom
         case .zoomReversed:
@@ -115,6 +131,14 @@ extension Scheme.Scrolling.Modifiers.Action: Codable {
         case let .changeSpeed(scale):
             try container.encode(ActionType.changeSpeed, forKey: .type)
             try container.encode(scale, forKey: .scale)
+        case .changeVolume:
+            try container.encode(ActionType.changeVolume, forKey: .type)
+        case .changeBrightness:
+            try container.encode(ActionType.changeBrightness, forKey: .type)
+        case .switchDesktop:
+            try container.encode(ActionType.switchDesktop, forKey: .type)
+        case .missionControl:
+            try container.encode(ActionType.missionControl, forKey: .type)
         case .zoom:
             try container.encode(ActionType.zoom, forKey: .type)
         case .zoomReversed:

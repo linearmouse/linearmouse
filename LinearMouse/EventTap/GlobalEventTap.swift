@@ -141,6 +141,11 @@ class GlobalEventTap {
                 let token = try EventTap.observe(eventTypes, onInvalidated: onInvalidated) { [weak self] in
                     self?.callback($1)
                 }
+                // Sample after the keyboard tap is installed but before this
+                // event-thread block returns and callbacks can run: no modifier
+                // change is missed between the sample and observation, and no
+                // synthetic scroll-action hotkey can be captured.
+                ModifierState.shared.resample()
                 return (token, motionToken)
             }
         }) else {
