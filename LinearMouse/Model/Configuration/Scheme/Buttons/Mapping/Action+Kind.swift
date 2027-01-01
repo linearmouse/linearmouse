@@ -1,5 +1,5 @@
 // MIT License
-// Copyright (c) 2021-2026 LinearMouse
+// Copyright (c) 2021-2027 LinearMouse
 
 extension Scheme.Buttons.Mapping.Action {
     enum Kind: Equatable, Hashable {
