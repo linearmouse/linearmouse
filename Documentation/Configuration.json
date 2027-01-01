@@ -128,6 +128,12 @@
           "description": "Ignore rapid clicks with a certain time period.",
           "title": "Debounce button clicks"
         },
+        "clickThrough": {
+          "default": false,
+          "description": "Focus another application before forwarding an unmodified left click.",
+          "title": "Click through inactive applications",
+          "type": "boolean"
+        },
         "gesture": {
           "$ref": "#/definitions/Scheme.Buttons.Gesture",
           "deprecated": true,

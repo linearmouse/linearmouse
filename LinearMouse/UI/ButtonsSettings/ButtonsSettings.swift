@@ -1,11 +1,12 @@
 // MIT License
-// Copyright (c) 2021-2026 LinearMouse
+// Copyright (c) 2021-2027 LinearMouse
 
 import AppKit
 import SwiftUI
 
 struct ButtonsSettings: View {
     @Environment(\.layoutDirection) private var layoutDirection
+    @ObservedObject private var buttons: ButtonsSettingsState = .shared
     @ObservedObject private var settingsState: SettingsState = .shared
 
     var body: some View {
@@ -28,6 +29,16 @@ struct ButtonsSettings: View {
             UniversalBackForwardSection()
 
             SwitchPrimaryAndSecondaryButtonsSection()
+
+            Section {
+                Toggle(isOn: $buttons.clickThrough) {
+                    withDescription {
+                        Text("Click through inactive apps")
+                        Text("Use the first left click to activate another app and interact with it.")
+                    }
+                }
+            }
+            .modifier(SectionViewModifier())
 
             ClickDebouncingSection()
 

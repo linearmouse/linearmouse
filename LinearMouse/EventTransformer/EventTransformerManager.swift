@@ -1,5 +1,5 @@
 // MIT License
-// Copyright (c) 2021-2026 LinearMouse
+// Copyright (c) 2021-2027 LinearMouse
 
 import Combine
 import Defaults
@@ -1079,6 +1079,11 @@ class EventTransformerManager {
         if let redirectsToScroll = scheme.pointer.redirectsToScroll, redirectsToScroll,
            scheme.pointer.redirectsToScrollTrigger == nil {
             eventTransformer.append(PointerRedirectsToScrollTransformer(redirect: redirectPointerToScroll))
+        }
+
+        // Only focus for clicks that survived mappings and debouncing.
+        if scheme.buttons.clickThrough == true {
+            eventTransformer.append(ClickThroughTransformer())
         }
 
         let route = TransformerRoute(

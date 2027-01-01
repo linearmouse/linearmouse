@@ -16602,6 +16602,16 @@
         }
       }
     },
+    "Click through inactive apps" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ersten Klick in inaktiven Apps ausführen"
+          }
+        }
+      }
+    },
     "Click to record" : {
       "localizations" : {
         "af" : {
@@ -79875,6 +79885,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "改為按住後再按"
+          }
+        }
+      }
+    },
+    "Use the first left click to activate another app and interact with it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der erste Linksklick aktiviert die andere App und führt die angeklickte Aktion aus."
           }
         }
       }
