@@ -270,7 +270,21 @@ class EventTransformerManager {
         withMouseLocationPid mouseLocationPid: pid_t?,
         withDisplay display: String?
     ) -> EventTransformerResolution {
-        let device = DeviceManager.shared.deviceFromCGEvent(cgEvent)
+        let bypassesOtherApplications = sourcePid != nil
+            && bypassEventsFromOtherApplications
+            && !cgEvent.isLinearMouseSyntheticEvent
+        let bypassedSourceBundleIdentifier: String?
+        if !bypassesOtherApplications,
+           let sourceBundleIdentifier = sourcePid?.bundleIdentifier,
+           Self.shouldBypassSourceApplication(sourceBundleIdentifier) {
+            bypassedSourceBundleIdentifier = sourceBundleIdentifier
+        } else {
+            bypassedSourceBundleIdentifier = nil
+        }
+        let device = DeviceManager.shared.deviceFromCGEvent(
+            cgEvent,
+            mutatingPressedDevices: !bypassesOtherApplications && bypassedSourceBundleIdentifier == nil
+        )
         let pid = mouseLocationPid ?? targetPid
         let selection = RouteSelection(
             device: device,
@@ -285,7 +299,7 @@ class EventTransformerManager {
         let effectiveSelection = selection.mergingDevice(from: activeInteraction?.1.selection)
         let mouseButtonTransition = mouseButtonTransition(for: cgEvent)
 
-        if sourcePid != nil, bypassEventsFromOtherApplications, !cgEvent.isLinearMouseSyntheticEvent {
+        if bypassesOtherApplications {
             if let (_, interaction) = activeInteraction,
                interactionOwnsContinuation(cgEvent, interaction: interaction) {
                 // The owner must still receive its release even when the event
@@ -307,8 +321,7 @@ class EventTransformerManager {
             )
             return .init(transformer: [], context: .init(device: nil))
         }
-        if let sourceBundleIdentifier = sourcePid?.bundleIdentifier,
-           Self.shouldBypassSourceApplication(sourceBundleIdentifier) {
+        if let sourceBundleIdentifier = bypassedSourceBundleIdentifier {
             if let (_, interaction) = activeInteraction,
                interactionOwnsContinuation(cgEvent, interaction: interaction) {
                 return drainingResolution(

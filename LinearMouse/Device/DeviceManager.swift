@@ -212,6 +212,7 @@ class DeviceManager: ObservableObject {
 
         state = .suspending
         pointerDeviceToDevice.values.forEach { $0.releaseSyntheticInputReportButtons() }
+        eventDeviceSnapshot.resetPressedDevices()
         receiverWakeRediscoveryRequests.removeAll()
         receiverWakeHardwareSuspensions.removeAll()
         let request = DeviceManagerSuspensionRequest()
@@ -733,6 +734,7 @@ class DeviceManager: ObservableObject {
         }
 
         manager.stopObservation()
+        eventDeviceSnapshot.resetPressedDevices()
         state = .stopped
         stopRequest = nil
 
@@ -923,16 +925,68 @@ class DeviceManager: ObservableObject {
         eventDeviceSnapshot.identifiedDevice(for: senderID)
     }
 
-    func deviceFromCGEvent(_ cgEvent: CGEvent) -> Device? {
+    func resetPressedDevices() {
+        eventDeviceSnapshot.resetPressedDevices()
+    }
+
+    func deviceFromCGEvent(_ cgEvent: CGEvent, mutatingPressedDevices: Bool = false) -> Device? {
         // Issue: https://github.com/linearmouse/linearmouse/issues/677#issuecomment-1938208542
-        guard ![.flagsChanged, .keyDown, .keyUp].contains(cgEvent.type),
-              let ioHIDEvent = CGEventCopyIOHIDEvent(cgEvent) else {
+        guard ![.flagsChanged, .keyDown, .keyUp].contains(cgEvent.type) else {
             return eventDeviceSnapshot.device(for: nil)
         }
 
         // EventThread must not read either manager's live device dictionary:
         // main-thread removal can release its storage during a lookup.
-        return eventDeviceSnapshot.device(for: IOHIDEventGetSenderID(ioHIDEvent))
+        return Self.device(
+            from: cgEvent,
+            senderID: CGEventCopyIOHIDEvent(cgEvent).map { IOHIDEventGetSenderID($0) },
+            in: eventDeviceSnapshot,
+            mutatingPressedDevices: mutatingPressedDevices
+        )
+    }
+
+    static func buttonEvent(for cgEvent: CGEvent) -> (button: Int64, phase: EventDeviceButtonPhase)? {
+        switch cgEvent.type {
+        case .leftMouseDown:
+            return (Int64(CGMouseButton.left.rawValue), .pressed)
+        case .leftMouseDragged:
+            return (Int64(CGMouseButton.left.rawValue), .dragged)
+        case .leftMouseUp:
+            return (Int64(CGMouseButton.left.rawValue), .released)
+        case .rightMouseDown:
+            return (Int64(CGMouseButton.right.rawValue), .pressed)
+        case .rightMouseDragged:
+            return (Int64(CGMouseButton.right.rawValue), .dragged)
+        case .rightMouseUp:
+            return (Int64(CGMouseButton.right.rawValue), .released)
+        case .otherMouseDown:
+            return (cgEvent.getIntegerValueField(.mouseEventButtonNumber), .pressed)
+        case .otherMouseDragged:
+            return (cgEvent.getIntegerValueField(.mouseEventButtonNumber), .dragged)
+        case .otherMouseUp:
+            return (cgEvent.getIntegerValueField(.mouseEventButtonNumber), .released)
+        default:
+            return nil
+        }
+    }
+
+    static func device<T: AnyObject>(
+        from cgEvent: CGEvent,
+        senderID: UInt64?,
+        in snapshot: EventDeviceSnapshot<T>,
+        mutatingPressedDevices: Bool = true
+    ) -> T? {
+        guard !cgEvent.isLinearMouseSyntheticEvent || cgEvent.isLinearMouseHIDButtonEvent,
+              let buttonEvent = buttonEvent(for: cgEvent) else {
+            return snapshot.device(for: senderID)
+        }
+
+        return snapshot.device(
+            for: senderID,
+            button: buttonEvent.button,
+            phase: buttonEvent.phase,
+            mutatingPressedDevices: mutatingPressedDevices
+        )
     }
 
     private func invalidatePointerSchemes() {

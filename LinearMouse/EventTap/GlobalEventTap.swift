@@ -107,6 +107,7 @@ class GlobalEventTap {
         eventThread.onWillStop = {
             EventTransformerManager.shared.onPointerMotionRequirementsChanged = nil
             EventTransformerManager.shared.resetForRestart()
+            DeviceManager.shared.resetPressedDevices()
             FocusFollowsMouseController.shared.onEnabledChanged = nil
             FocusFollowsMouseController.shared.stop()
             WindowInfoCache.shared.invalidate()
