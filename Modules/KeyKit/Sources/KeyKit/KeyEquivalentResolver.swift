@@ -119,7 +119,10 @@ public final class KeyEquivalentResolver {
             ) else {
                 return nil
             }
-            event.flags = shortcut.modifierFlags
+            event.flags = KeySimulator.replacingKeyboardModifierFlags(
+                in: event.flags,
+                with: shortcut.modifierFlags
+            )
             event.setIntegerValueField(.keyboardEventKeyboardType, value: Int64(source.keyboardType))
             guard let nsEvent = NSEvent(cgEvent: event) else {
                 return nil
@@ -138,15 +141,39 @@ public final class KeyEquivalentResolver {
         reserved: [Shortcut],
         matching: (Shortcut) -> String?
     ) -> [String: Shortcut] {
-        // Main typing keys, including ISO and JIS. Prefer these over the numeric keypad.
-        let keyCodes = Array(CGKeyCode(0) ..< 0x33) + [CGKeyCode(kVK_JIS_Yen), CGKeyCode(kVK_JIS_Underscore)]
-        let modifierSets: [CGEventFlags] = [
-            .maskCommand, [.maskCommand, .maskShift],
-            [.maskCommand, .maskAlternate], [.maskCommand, .maskShift, .maskAlternate]
+        // Main typing keys, including ISO and JIS. Prefer these over the numeric keypad when
+        // the same modifier set matches, but try unshifted keypad keys before adding Shift or
+        // Option so shortcuts such as Command-+ do not collide with Command-Shift-= bindings.
+        let mainKeyCodes = Array(CGKeyCode(0) ..< 0x33) + [CGKeyCode(kVK_JIS_Yen), CGKeyCode(kVK_JIS_Underscore)]
+        let keypadKeyCodes = [
+            kVK_ANSI_KeypadDecimal,
+            kVK_ANSI_KeypadMultiply,
+            kVK_ANSI_KeypadPlus,
+            kVK_ANSI_KeypadDivide,
+            kVK_ANSI_KeypadMinus,
+            kVK_ANSI_KeypadEquals,
+            kVK_ANSI_Keypad0,
+            kVK_ANSI_Keypad1,
+            kVK_ANSI_Keypad2,
+            kVK_ANSI_Keypad3,
+            kVK_ANSI_Keypad4,
+            kVK_ANSI_Keypad5,
+            kVK_ANSI_Keypad6,
+            kVK_ANSI_Keypad7,
+            kVK_ANSI_Keypad8,
+            kVK_ANSI_Keypad9,
+            kVK_JIS_KeypadComma
+        ].map(CGKeyCode.init)
+        let candidateGroups: [(modifierFlags: CGEventFlags, keyCodes: [CGKeyCode])] = [
+            (.maskCommand, mainKeyCodes),
+            (.maskCommand, keypadKeyCodes),
+            ([.maskCommand, .maskShift], mainKeyCodes),
+            ([.maskCommand, .maskAlternate], mainKeyCodes),
+            ([.maskCommand, .maskShift, .maskAlternate], mainKeyCodes)
         ]
         var result: [String: Shortcut] = [:]
         let equivalents = Set(keyEquivalents)
-        for modifiers in modifierSets {
+        for (modifiers, keyCodes) in candidateGroups {
             for keyCode in keyCodes {
                 let shortcut = Shortcut(keyCode: keyCode, modifierFlags: modifiers)
                 guard !reserved.contains(shortcut),
